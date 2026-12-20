@@ -45,14 +45,14 @@ ${products
   if (type === "categories.xml") {
     const categories = await prisma.category.findMany({
       where: { isPublished: true, noIndex: false },
-      select: { slug: true, updatedAt: true },
+      select: { slug: true, updatedAt: true, parent: { select: { slug: true } } },
     });
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${categories
   .map(
     (c) => `  <url>
-    <loc>${siteUrl}/category/${escXml(c.slug)}</loc>
+    <loc>${siteUrl}/categories/${c.parent ? `${escXml(c.parent.slug)}/` : ""}${escXml(c.slug)}</loc>
     <lastmod>${c.updatedAt.toISOString()}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -115,7 +115,7 @@ ${blogs
       where: { isPublished: true, noIndex: false },
       select: { slug: true, updatedAt: true },
     });
-    const staticPublic = ["", "/shop", "/products", "/collections", "/new-arrivals", "/best-sellers", "/offers", "/faqs", "/contact-us"];
+    const staticPublic = ["", "/shop", "/products", "/collections", "/new-arrivals", "/best-sellers", "/offers", "/guides", "/gift-finder", "/corporate-gifting", "/help-center", "/cities", "/international-gifting", "/faqs", "/contact-us"];
     const now = new Date().toISOString();
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

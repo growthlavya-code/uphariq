@@ -1,57 +1,72 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Star, CheckCircle2, Calendar } from "lucide-react";
+import { ArrowRight, Star, CheckCircle2, Calendar, Sparkles, Gift, Compass } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { MotionHero } from "@/components/storefront/MotionHero";
 import { ProductCard } from "@/components/storefront/ProductCard";
-import { buildFaqJsonLd } from "@/lib/seo";
+import { buildFaqJsonLd, buildWebPageJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [sections, collections, featuredProducts, blogs, globalFaqs, reviews] = await Promise.all([
-    prisma.homepageSection.findMany({
-      where: { isVisible: true, status: "PUBLISHED" },
-      orderBy: { sortOrder: "asc" },
-    }),
-    prisma.collection.findMany({
-      where: { isPublished: true, isFeatured: true },
-      orderBy: { sortOrder: "asc" },
-      take: 6,
-      include: {
-        products: {
-          take: 1,
-          include: { product: { include: { media: { orderBy: { position: "asc" }, take: 1 } } } },
+  const [sections, categories, collections, bestSellers, newArrivals, blogs, globalFaqs, reviews] =
+    await Promise.all([
+      prisma.homepageSection.findMany({
+        where: { isVisible: true, status: "PUBLISHED" },
+        orderBy: { sortOrder: "asc" },
+      }),
+      prisma.category.findMany({
+        where: { isPublished: true, parentId: null },
+        orderBy: { sortOrder: "asc" },
+        include: { _count: { select: { products: true } } },
+      }),
+      prisma.collection.findMany({
+        where: { isPublished: true, isFeatured: true },
+        orderBy: { sortOrder: "asc" },
+        take: 6,
+        include: {
+          products: {
+            take: 1,
+            include: { product: { include: { media: { orderBy: { position: "asc" }, take: 1 } } } },
+          },
+          _count: { select: { products: true } },
         },
-        _count: { select: { products: true } },
-      },
-    }),
-    prisma.product.findMany({
-      where: { status: "ACTIVE" },
-      orderBy: [{ isBestSeller: "desc" }, { isFeatured: "desc" }],
-      take: 8,
-      include: {
-        category: { select: { name: true, slug: true } },
-        media: { orderBy: { position: "asc" }, take: 2 },
-        variants: { orderBy: { position: "asc" } },
-      },
-    }),
-    prisma.blogPost.findMany({
-      where: { status: "PUBLISHED" },
-      orderBy: { publishedAt: "desc" },
-      take: 3,
-    }),
-    prisma.productFaq.findMany({
-      where: { scope: "GLOBAL", isPublished: true },
-      orderBy: { sortOrder: "asc" },
-    }),
-    prisma.review.findMany({
-      where: { isApproved: true },
-      orderBy: { createdAt: "desc" },
-      take: 3,
-    }),
-  ]);
+      }),
+      prisma.product.findMany({
+        where: { status: "ACTIVE", isBestSeller: true },
+        take: 4,
+        include: {
+          category: { select: { name: true, slug: true } },
+          media: { orderBy: { position: "asc" }, take: 2 },
+          variants: { orderBy: { position: "asc" } },
+        },
+      }),
+      prisma.product.findMany({
+        where: { status: "ACTIVE" },
+        orderBy: { createdAt: "desc" },
+        take: 4,
+        include: {
+          category: { select: { name: true, slug: true } },
+          media: { orderBy: { position: "asc" }, take: 2 },
+          variants: { orderBy: { position: "asc" } },
+        },
+      }),
+      prisma.blogPost.findMany({
+        where: { status: "PUBLISHED" },
+        orderBy: { publishedAt: "desc" },
+        take: 3,
+      }),
+      prisma.productFaq.findMany({
+        where: { scope: "GLOBAL", isPublished: true },
+        orderBy: { sortOrder: "asc" },
+      }),
+      prisma.review.findMany({
+        where: { isApproved: true },
+        orderBy: { createdAt: "desc" },
+        take: 3,
+      }),
+    ]);
 
   const byKey = new Map(sections.map((s) => [s.key, s]));
   const hero = byKey.get("hero-banner");
@@ -60,31 +75,34 @@ export default async function HomePage() {
   const trustItems = ((trust?.config as { items?: { title: string; desc: string }[] })?.items) || [];
   const story = byKey.get("brand-story");
   const storyCfg = (story?.config as Record<string, string>) || {};
-  const spaces = byKey.get("space-guide");
-  const spaceItems = ((spaces?.config as { spaces?: { title: string; desc: string; href: string; image: string }[] })?.spaces) || [];
-  const occasions = byKey.get("occasion-gifts");
-  const occasionItems = ((occasions?.config as { occasions?: { title: string; desc: string; href: string }[] })?.occasions) || [];
 
-  const serializedProducts = featuredProducts.map((p) => ({
-    ...p,
-    regularPrice: Number(p.regularPrice),
-    salePrice: p.salePrice ? Number(p.salePrice) : null,
-    ratingAverage: Number(p.ratingAverage),
-    variants: p.variants.map((v) => ({ ...v, price: Number(v.price) })),
-  }));
+  const serialize = (list: typeof bestSellers) =>
+    list.map((p) => ({
+      ...p,
+      regularPrice: Number(p.regularPrice),
+      salePrice: p.salePrice ? Number(p.salePrice) : null,
+      ratingAverage: Number(p.ratingAverage),
+      variants: p.variants.map((v) => ({ ...v, price: Number(v.price) })),
+    }));
 
+  const bestSellerCards = serialize(bestSellers);
+  const newArrivalCards = serialize(newArrivals);
   const faqJsonLd = globalFaqs.length ? buildFaqJsonLd(globalFaqs) : null;
+  const webPageJsonLd = buildWebPageJsonLd({
+    name: "Uphariq — Personalised Photo Frames, Divine Wall Art & Gifts Online India",
+    description:
+      "Shop 300 GSM matte-laminated photo frames, Hindu devotional art, pooja room decor, and personalised gifts dispatched from Jodhpur across India.",
+    path: "/",
+  });
 
   return (
     <StorefrontShell>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageJsonLd) }} />
       {faqJsonLd && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       )}
 
-      {/* 1. CMS Hero Banner */}
+      {/* 1 & 2. Hero Banner + Clear Brand Positioning + Main Shopping CTA */}
       {hero && (
         <MotionHero
           title={hero.title}
@@ -92,234 +110,304 @@ export default async function HomePage() {
           desktopBanner={heroCfg.desktopBanner || "/brand/hero-desktop.jpg"}
           ctaText={heroCfg.ctaText || "Shop Personalised Gifts"}
           ctaHref={heroCfg.ctaHref || "/shop"}
-          secondaryCtaText={heroCfg.secondaryCtaText || "Explore Collections"}
-          secondaryCtaHref={heroCfg.secondaryCtaHref || "/collections"}
+          secondaryCtaText="Try Gift Finder"
+          secondaryCtaHref="/gift-finder"
         />
       )}
 
-      {/* 2. Featured Art & Gift Collections */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      {/* 3. Shop by Category */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="flex items-end justify-between mb-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">
-              Curated Categories
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">Browse Departments</p>
             <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f] mt-1">
-              Explore Uphariq Art & Gift Collections
+              Shop by Category
             </h2>
           </div>
-          <Link
-            href="/collections"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#23211f] hover:text-[#8c6239]"
-          >
-            View All Collections <ArrowRight className="w-4 h-4" />
+          <Link href="/shop" className="text-sm font-medium text-[#23211f] hover:text-[#8c6239] inline-flex items-center gap-1">
+            All Products <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {collections.map((c) => {
-            const cover =
-              c.heroImage || c.products[0]?.product.media[0]?.url || "/brand/hero-desktop.jpg";
-            return (
-              <Link
-                key={c.id}
-                href={`/collections/${c.slug}`}
-                className="group relative rounded-2xl overflow-hidden bg-[#23211f] aspect-[4/3] flex items-end p-6 shadow-sm hover:shadow-xl transition-all"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={cover}
-                  alt={c.title}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
-                <div className="relative z-10 text-white">
-                  <p className="text-[11px] uppercase tracking-widest text-[#e1c3a5]">
-                    {c._count.products} Designs
-                  </p>
-                  <h3 className="font-heading text-xl font-semibold mt-0.5">{c.title}</h3>
-                </div>
-              </Link>
-            );
-          })}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          {categories.map((cat) => (
+            <Link
+              key={cat.id}
+              href={`/categories/${cat.slug}`}
+              className="group bg-white rounded-2xl border border-[#e5ddd3] p-5 hover:border-[#23211f] transition-all flex flex-col justify-between gap-2"
+            >
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-[#8c6239] font-semibold">
+                  {cat._count.products} Designs
+                </p>
+                <h3 className="font-heading font-semibold text-base text-[#23211f] mt-1 group-hover:text-[#8c6239]">
+                  {cat.name}
+                </h3>
+                <p className="text-xs text-[#5b534b] mt-1 line-clamp-2">{cat.description}</p>
+              </div>
+              <span className="text-xs font-semibold text-[#23211f] pt-1">Explore →</span>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* 3. Featured Best-Selling Frames */}
-      <section className="bg-white border-y border-[#e5ddd3] py-16">
+      {/* 4. Shop by Occasion */}
+      <section className="bg-[#f3efe9] border-y border-[#e5ddd3] py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">
-                Most Loved Across India
-              </p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">Meaningful Celebrations</p>
               <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f] mt-1">
-                Spiritual & Personalised Wall Frames
+                Shop by Occasion
               </h2>
             </div>
-            <Link
-              href="/shop"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#23211f] hover:text-[#8c6239]"
-            >
-              Browse All 24 Designs <ArrowRight className="w-4 h-4" />
+            <Link href="/gift-finder" className="inline-flex items-center gap-1.5 text-xs font-semibold bg-[#23211f] text-white px-4 py-2 rounded-full">
+              <Compass className="w-3.5 h-3.5" /> Interactive Gift Finder
             </Link>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {serializedProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            {[
+              { title: "Birthday Gifts", href: "/collections/birthday-gifts" },
+              { title: "Anniversary Gifts", href: "/collections/anniversary-gifts" },
+              { title: "Wedding Gifts", href: "/collections/wedding-gifts" },
+              { title: "Housewarming", href: "/collections/housewarming-gifts" },
+              { title: "Diwali Gifts", href: "/collections/diwali-gifts" },
+              { title: "Raksha Bandhan", href: "/collections/raksha-bandhan-gifts" },
+            ].map((occ) => (
+              <Link
+                key={occ.href}
+                href={occ.href}
+                className="bg-white rounded-2xl p-4 border border-[#e5ddd3] hover:border-[#23211f] text-center transition-colors"
+              >
+                <p className="font-heading font-semibold text-sm text-[#23211f]">{occ.title}</p>
+                <p className="text-[11px] text-[#8c6239] mt-1">View Ideas →</p>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 4. Why Customers Trust Uphariq */}
-      {trustItems.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f]">
-              {trust?.title}
-            </h2>
-            <p className="text-sm sm:text-base text-[#5b534b] mt-2">{trust?.subtitle}</p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {trustItems.map((item, i) => (
-              <div
-                key={i}
-                className="bg-white rounded-2xl p-6 border border-[#e9e2d9] flex items-start gap-3.5"
-              >
-                <CheckCircle2 className="w-5 h-5 text-[#8c6239] shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="font-heading font-semibold text-base text-[#23211f]">{item.title}</h3>
-                  <p className="text-sm text-[#5b534b] mt-1 leading-relaxed">{item.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 5. Brand Story */}
-      {story && (
-        <section className="bg-[#23211f] text-[#f3efe9] py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-6 space-y-5">
-              <p className="text-xs uppercase tracking-[0.22em] text-[#d4b08c]">Our Philosophy</p>
-              <h2 className="font-editorial text-3xl sm:text-5xl font-semibold leading-tight text-white">
-                {story.title}
-              </h2>
-              <p className="text-base text-[#d9cfc3] leading-relaxed">{storyCfg.body}</p>
-              <p className="font-editorial italic text-xl text-[#e1c3a5]">{story.subtitle}</p>
-              <Link
-                href={storyCfg.ctaHref || "/about-us"}
-                className="inline-flex items-center gap-2 bg-[#faf8f5] text-[#23211f] px-6 py-3 rounded-full text-sm font-semibold hover:bg-[#e7dfd5]"
-              >
-                {storyCfg.ctaText || "About Uphariq"} <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-            <div className="lg:col-span-6">
-              <div className="rounded-3xl overflow-hidden border border-[#3d3731] aspect-[4/3]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={storyCfg.image || "/brand/hero-desktop.jpg"}
-                  alt="Uphariq Framed Wall Art in an Indian Living Room"
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 6. Perfect For Every Space */}
-      {spaceItems.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">
-              Shop By Room
-            </p>
+      {/* 5. Best Sellers */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="flex items-end justify-between mb-8">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">Curated Favorites</p>
             <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f] mt-1">
-              {spaces?.title}
+              Best Sellers
             </h2>
+          </div>
+          <Link href="/best-sellers" className="text-sm font-medium text-[#23211f] hover:text-[#8c6239] inline-flex items-center gap-1">
+            All Best Sellers <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {bestSellerCards.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      </section>
+
+      {/* 6. Featured Collections */}
+      <section className="bg-white border-y border-[#e5ddd3] py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between mb-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">Curated Galleries</p>
+              <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f] mt-1">
+                Featured Collections
+              </h2>
+            </div>
+            <Link href="/collections" className="text-sm font-medium text-[#23211f] hover:text-[#8c6239] inline-flex items-center gap-1">
+              All Collections <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {spaceItems.map((sp, i) => (
-              <Link
-                key={i}
-                href={sp.href}
-                className="group bg-white rounded-2xl border border-[#e9e2d9] overflow-hidden hover:shadow-md transition-all"
-              >
-                <div className="aspect-[16/10] overflow-hidden bg-[#f3efe9]">
+            {collections.map((c) => {
+              const cover = c.heroImage || c.products[0]?.product.media[0]?.url || "/brand/hero-desktop.jpg";
+              return (
+                <Link
+                  key={c.id}
+                  href={`/collections/${c.slug}`}
+                  className="group relative rounded-2xl overflow-hidden bg-[#23211f] aspect-[4/3] flex items-end p-6 shadow-sm hover:shadow-xl transition-all"
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={sp.image}
-                    alt={sp.title}
+                    src={cover}
+                    alt={c.title}
                     loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500"
                   />
-                </div>
-                <div className="p-5">
-                  <h3 className="font-heading font-semibold text-base text-[#23211f] group-hover:text-[#8c6239]">
-                    {sp.title}
-                  </h3>
-                  <p className="text-xs text-[#5b534b] mt-1 leading-relaxed">{sp.desc}</p>
-                </div>
-              </Link>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+                  <div className="relative z-10 text-white">
+                    <p className="text-[11px] uppercase tracking-widest text-[#e1c3a5]">{c._count.products} Designs</p>
+                    <h3 className="font-heading text-xl font-semibold mt-0.5">{c.title}</h3>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Shop by Budget */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="text-center max-w-xl mx-auto mb-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">Transparent INR Tiers</p>
+          <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f] mt-1">
+            Shop by Budget
+          </h2>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { label: "Gifts Under ₹500", sub: "300 GSM matte posters & prints", href: "/collections/gifts-under-500" },
+            { label: "Gifts Under ₹1,000", sub: "8×12 & 12×18 ready-to-hang frames", href: "/collections/gifts-under-1000" },
+            { label: "Gifts Under ₹2,000", sub: "Curated frames & pair bundles", href: "/collections/gifts-under-2000" },
+            { label: "Premium Framed Gifts", sub: "Large 12×18 prints & custom plaques", href: "/collections/premium-gifts" },
+          ].map((b) => (
+            <Link
+              key={b.href}
+              href={b.href}
+              className="bg-white rounded-2xl border border-[#e5ddd3] p-5 hover:border-[#23211f] transition-colors"
+            >
+              <p className="font-heading font-semibold text-base text-[#23211f]">{b.label}</p>
+              <p className="text-xs text-[#5b534b] mt-1">{b.sub}</p>
+              <span className="inline-block text-xs font-semibold text-[#8c6239] mt-3">Browse Tier →</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 8. New Arrivals */}
+      <section className="bg-white border-y border-[#e5ddd3] py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between mb-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">Latest Releases</p>
+              <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f] mt-1">
+                New Arrivals
+              </h2>
+            </div>
+            <Link href="/new-arrivals" className="text-sm font-medium text-[#23211f] hover:text-[#8c6239] inline-flex items-center gap-1">
+              View All New <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {newArrivalCards.map((p) => (
+              <ProductCard key={p.id} product={p} />
             ))}
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
-      {/* 7. Occasion Gifting */}
-      {occasionItems.length > 0 && (
-        <section className="bg-[#f3efe9] border-y border-[#e5ddd3] py-16">
+      {/* 9. Shop by Recipient */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="mb-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">Thoughtful Matching</p>
+          <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f] mt-1">
+            Shop by Recipient
+          </h2>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          {[
+            { label: "For Parents", href: "/collections/gifts-for-parents" },
+            { label: "For Couples", href: "/collections/gifts-for-couples" },
+            { label: "For Him", href: "/collections/gifts-for-him" },
+            { label: "For Her", href: "/collections/gifts-for-her" },
+            { label: "For Friends", href: "/collections/gifts-for-friends" },
+            { label: "For Employees", href: "/collections/gifts-for-employees" },
+          ].map((r) => (
+            <Link
+              key={r.href}
+              href={r.href}
+              className="bg-white rounded-2xl p-4 border border-[#e5ddd3] hover:border-[#23211f] text-center"
+            >
+              <p className="font-heading font-semibold text-sm text-[#23211f]">{r.label}</p>
+              <p className="text-[11px] text-[#797068] mt-1">Curated Picks →</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 10 & 11. Personalized Products Spotlight + Promotional Campaign */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-[#f3efe9] border border-[#e5ddd3] rounded-3xl p-8 flex flex-col justify-between gap-4">
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239] inline-flex items-center gap-1.5">
+              <Gift className="w-4 h-4" /> Personalised Frames
+            </p>
+            <h2 className="font-editorial text-3xl font-semibold text-[#23211f]">
+              Add a Blessing Note or Custom Engraved Plaque
+            </h2>
+            <p className="text-sm text-[#544c44] leading-relaxed">
+              Every eligible Uphariq frame includes a complimentary printed gift message card, plus an optional engraved name &amp; milestone date plaque (+₹99 clearly shown before checkout).
+            </p>
+          </div>
+          <div>
+            <Link href="/collections/personalized-gifts" className="inline-flex items-center gap-2 bg-[#23211f] text-white px-6 py-3 rounded-full text-xs font-semibold">
+              Explore Personalised Gifts <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="bg-[#23211f] text-[#faf8f5] rounded-3xl p-8 flex flex-col justify-between gap-4">
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d4b08c] inline-flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4" /> Active Store Offer
+            </p>
+            <h2 className="font-editorial text-3xl font-semibold text-white">
+              Buy 2+ Frames &amp; Save 15% Automatically
+            </h2>
+            <p className="text-sm text-[#d9cfc3] leading-relaxed">
+              Building a gallery wall or gifting for a family milestone? Automatic 15% multi-frame savings apply in your bag alongside free pan-India shipping above ₹499.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/offers" className="inline-flex items-center gap-2 bg-[#d4b08c] text-[#23211f] px-6 py-3 rounded-full text-xs font-semibold">
+              View Active Offers
+            </Link>
+            <Link href="/corporate-gifting" className="inline-flex items-center gap-2 border border-[#5a5149] text-white px-5 py-3 rounded-full text-xs font-semibold">
+              Bulk / Corporate Quotes
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 12. Verified Brand Advantages */}
+      {trustItems.length > 0 && (
+        <section className="bg-white border-y border-[#e5ddd3] py-14">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-10">
               <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f]">
-                {occasions?.title}
+                Why Customers Trust Uphariq
               </h2>
-              <p className="text-sm text-[#5b534b] mt-2">{occasions?.subtitle}</p>
+              <p className="text-sm text-[#5b534b] mt-2">Real materials, transparent pricing, and careful Jodhpur dispatch.</p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {occasionItems.map((occ, i) => (
-                <Link
-                  key={i}
-                  href={occ.href}
-                  className="bg-white rounded-2xl p-6 border border-[#e5ddd3] hover:border-[#23211f] transition-colors flex flex-col justify-between gap-4"
-                >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {trustItems.map((item, i) => (
+                <div key={i} className="bg-[#faf8f5] rounded-2xl p-5 border border-[#e9e2d9] flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-[#8c6239] shrink-0 mt-0.5" />
                   <div>
-                    <h3 className="font-heading font-semibold text-base text-[#23211f]">{occ.title}</h3>
-                    <p className="text-xs text-[#5b534b] mt-2 leading-relaxed">{occ.desc}</p>
+                    <h3 className="font-heading font-semibold text-sm text-[#23211f]">{item.title}</h3>
+                    <p className="text-xs text-[#5b534b] mt-1 leading-relaxed">{item.desc}</p>
                   </div>
-                  <span className="text-xs font-semibold text-[#8c6239] inline-flex items-center gap-1">
-                    Explore Gifts <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </Link>
+                </div>
               ))}
             </div>
           </div>
         </section>
       )}
 
-      {/* 8. Authentic Customer Stories */}
+      {/* 13. Genuine Customer Reviews */}
       {reviews.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
           <div className="text-center max-w-xl mx-auto mb-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">
-              Verified Customer Stories
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">Verified Stories</p>
             <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f] mt-1">
-              What Our Customers Say
+              Genuine Customer Reviews
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {reviews.map((r) => (
-              <blockquote
-                key={r.id}
-                className="bg-white rounded-2xl p-6 border border-[#e5ddd3] flex flex-col justify-between gap-4"
-              >
+              <blockquote key={r.id} className="bg-white rounded-2xl p-6 border border-[#e5ddd3] flex flex-col justify-between gap-4">
                 <div className="space-y-3">
                   <div className="flex text-[#c48b3b]">
                     {Array.from({ length: r.rating }).map((_, idx) => (
@@ -338,21 +426,19 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 9. Latest From the Uphariq Blog */}
+      {/* 14. Featured Buying Guides & Journal */}
       {blogs.length > 0 && (
-        <section className="bg-white border-t border-[#e5ddd3] py-16">
+        <section className="bg-white border-y border-[#e5ddd3] py-14">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-end justify-between mb-10">
+            <div className="flex items-end justify-between mb-8">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">
-                  Guides & Inspiration
-                </p>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">Buying Research &amp; Vastu</p>
                 <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f] mt-1">
-                  Latest From the Uphariq Journal
+                  Featured Buying Guides
                 </h2>
               </div>
-              <Link href="/blog" className="text-sm font-medium text-[#23211f] hover:text-[#8c6239] inline-flex items-center gap-1">
-                All Articles <ArrowRight className="w-4 h-4" />
+              <Link href="/guides" className="text-sm font-medium text-[#23211f] hover:text-[#8c6239] inline-flex items-center gap-1">
+                Buying Guide Hub <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -365,24 +451,17 @@ export default async function HomePage() {
                   {b.featuredImage && (
                     <div className="aspect-[16/10] overflow-hidden bg-[#f3efe9]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={b.featuredImage}
-                        alt={b.featuredImageAlt || b.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
+                      <img src={b.featuredImage} alt={b.featuredImageAlt || b.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     </div>
                   )}
-                  <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                  <div className="p-5 flex-1 flex flex-col justify-between gap-2">
                     <div>
                       <p className="text-[11px] text-[#8c6239] font-medium flex items-center gap-1.5">
-                        <Calendar className="w-3 h-3" />
-                        {b.category} · {b.readingTimeMin} min read
+                        <Calendar className="w-3 h-3" /> {b.category} · {b.readingTimeMin} min read
                       </p>
-                      <h3 className="font-heading font-semibold text-base text-[#23211f] mt-1.5 line-clamp-2 group-hover:text-[#8c6239]">
+                      <h3 className="font-heading font-semibold text-base text-[#23211f] mt-1 line-clamp-2 group-hover:text-[#8c6239]">
                         {b.title}
                       </h3>
-                      <p className="text-xs text-[#5b534b] mt-2 line-clamp-2">{b.excerpt}</p>
                     </div>
                     <span className="text-xs font-semibold text-[#23211f]">Read Guide →</span>
                   </div>
@@ -393,27 +472,47 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 10. Global FAQs */}
+      {/* 15. Short Explanation of Uphariq (GEO Brand Entity Block) */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center space-y-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">About Uphariq</p>
+        <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f]">
+          {story?.title || "More Than Gifts, Pieces With Meaning"}
+        </h2>
+        <p className="text-sm sm:text-base text-[#544c44] leading-relaxed max-w-3xl mx-auto">
+          {storyCfg.body ||
+            "Uphariq Enterprises (Jodhpur, Rajasthan) designs and dispatches 300 GSM matte-laminated devotional wall art, botanical framed paintings, motivational quote frames, and personalised photo gifts for Indian families across every major city."}
+        </p>
+        <div className="pt-2 flex justify-center gap-4 text-xs font-semibold">
+          <Link href="/about-us" className="underline underline-offset-4 text-[#23211f]">Read Our Story</Link>
+          <Link href="/cities" className="underline underline-offset-4 text-[#8c6239]">Pan-India Delivery Guide</Link>
+        </div>
+      </section>
+
+      {/* 16. Relevant FAQs */}
       {globalFaqs.length > 0 && (
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="text-center mb-10">
-            <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f]">
+        <section className="bg-white border-t border-[#e5ddd3] py-14">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="font-editorial text-3xl font-semibold text-[#23211f] text-center mb-8">
               Frequently Asked Questions
             </h2>
-          </div>
-          <div className="space-y-3">
-            {globalFaqs.map((faq) => (
-              <details
-                key={faq.id}
-                className="group bg-white border border-[#e5ddd3] rounded-2xl p-5 open:shadow-sm"
-              >
-                <summary className="cursor-pointer list-none font-heading font-medium text-sm sm:text-base text-[#23211f] flex items-center justify-between gap-4">
-                  <span>{faq.question}</span>
-                  <span className="text-[#8c6239] text-lg group-open:rotate-45 transition-transform">+</span>
-                </summary>
-                <p className="mt-3 text-sm text-[#544c44] leading-relaxed">{faq.answer}</p>
-              </details>
-            ))}
+            <div className="space-y-3">
+              {globalFaqs.map((faq) => (
+                <details key={faq.id} className="group bg-[#faf8f5] border border-[#e5ddd3] rounded-2xl p-5">
+                  <summary className="cursor-pointer list-none font-heading font-medium text-sm sm:text-base text-[#23211f] flex items-center justify-between gap-4">
+                    <span>{faq.question}</span>
+                    <span className="text-[#8c6239] text-lg group-open:rotate-45 transition-transform">+</span>
+                  </summary>
+                  <p className="mt-3 text-sm text-[#544c44] leading-relaxed">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+            <p className="text-center mt-6 text-xs text-[#797068]">
+              Have more questions? Visit the{" "}
+              <Link href="/help-center" className="underline text-[#23211f] font-semibold">
+                Uphariq Help Center
+              </Link>
+              .
+            </p>
           </div>
         </section>
       )}

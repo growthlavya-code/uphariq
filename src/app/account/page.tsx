@@ -198,12 +198,47 @@ export default function AccountPage() {
                   </form>
                 </div>
 
-                {/* Privacy & Data Rights */}
+                {/* Return / Exchange Request & Privacy Controls */}
                 {data.customer && (
-                  <div className="bg-white rounded-2xl border border-[#e5ddd3] p-6 space-y-3">
+                  <div className="bg-white rounded-2xl border border-[#e5ddd3] p-6 space-y-4">
                     <h2 className="font-heading text-base font-semibold flex items-center gap-2">
-                      <Shield className="w-4 h-4 text-[#8c6239]" /> Privacy & Data Controls
+                      <Shield className="w-4 h-4 text-[#8c6239]" /> Returns, Support &amp; Privacy
                     </h2>
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const fd = new FormData(e.currentTarget);
+                        const res = await fetch("/api/returns", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            orderNumber: fd.get("orderNumber"),
+                            type: fd.get("type"),
+                            reason: fd.get("reason"),
+                          }),
+                        });
+                        const out = await res.json();
+                        showToast(res.ok ? "Return/Exchange request submitted!" : out.error || "Check order number");
+                        if (res.ok) {
+                          e.currentTarget.reset();
+                          load();
+                        }
+                      }}
+                      className="space-y-2 pb-3 border-b border-[#f0eae2]"
+                    >
+                      <p className="text-xs font-semibold text-[#23211f]">Request Return or Replacement</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        <input name="orderNumber" required placeholder="Order # (UPH-...)" className="text-xs px-3 py-2 border border-[#dcd2c6] rounded-lg" />
+                        <select name="type" className="text-xs px-3 py-2 border border-[#dcd2c6] rounded-lg">
+                          <option value="RETURN">Return / Refund</option>
+                          <option value="EXCHANGE">Replacement</option>
+                        </select>
+                      </div>
+                      <input name="reason" required placeholder="Reason (e.g. transit frame damage)" className="w-full text-xs px-3 py-2 border border-[#dcd2c6] rounded-lg" />
+                      <button type="submit" className="w-full py-2 rounded-lg bg-[#8c6239] text-white text-xs font-semibold">
+                        Submit Return Request
+                      </button>
+                    </form>
                     <button
                       type="button"
                       onClick={exportData}

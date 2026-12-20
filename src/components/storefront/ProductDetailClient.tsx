@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ShoppingBag,
   Heart,
@@ -71,6 +72,7 @@ interface ProductDetailProps {
 }
 
 export function ProductDetailClient({ product, relatedProducts }: ProductDetailProps) {
+  const router = useRouter();
   const { addToCart, wishlistIds, toggleWishlist, recordViewed, trackEvent, showToast } = useStore();
   const [activeImage, setActiveImage] = useState(product.media[0]?.url || "/brand/hero-desktop.jpg");
   const [zoomed, setZoomed] = useState(false);
@@ -369,10 +371,28 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
               type="button"
               disabled={!inStock}
               onClick={handleAdd}
-              className="flex-1 py-3.5 px-6 rounded-xl bg-[#23211f] text-white text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#3b3530] disabled:opacity-50 transition-colors"
+              className="flex-1 py-3.5 px-5 rounded-xl bg-[#23211f] text-white text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#3b3530] disabled:opacity-50 transition-colors"
             >
               <ShoppingBag className="w-4 h-4" />
               {inStock ? `Add to Bag · ${formatInr(unitPrice * quantity)}` : "Out of Stock"}
+            </button>
+            <button
+              type="button"
+              disabled={!inStock}
+              onClick={async () => {
+                const ok = await addToCart({
+                  variantId: selectedVariant.id,
+                  quantity,
+                  personalization:
+                    giftMessage.trim() || customName.trim()
+                      ? { giftMessage: giftMessage.trim() || undefined, customName: customName.trim() || undefined }
+                      : null,
+                });
+                if (ok) router.push("/checkout");
+              }}
+              className="px-5 py-3.5 rounded-xl bg-[#8c6239] text-white text-sm font-semibold hover:bg-[#734e2c] disabled:opacity-50 transition-colors"
+            >
+              Buy Now
             </button>
             <button
               type="button"
@@ -451,6 +471,62 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
             className="uphariq-prose text-sm"
             dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
           />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div className="bg-white rounded-2xl border border-[#e5ddd3] p-4 space-y-1.5">
+              <h3 className="font-heading font-semibold text-sm text-[#23211f]">What&apos;s in the Box</h3>
+              <ul className="list-disc list-inside text-[#544c44] space-y-1">
+                <li>1× 300 GSM Matte Laminated Art Print</li>
+                <li>Lightweight Glassfree Black Fiber Frame (on framed variants)</li>
+                <li>Pre-installed Wall Hanging Hook</li>
+                <li>Protective Corner Guards &amp; Gift-Safe Corrugated Box</li>
+              </ul>
+            </div>
+            <div className="bg-white rounded-2xl border border-[#e5ddd3] p-4 space-y-2">
+              <h3 className="font-heading font-semibold text-sm text-[#23211f]">Suitable Occasions &amp; Guides</h3>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { label: "Housewarming", href: "/collections/housewarming-gifts" },
+                  { label: "Diwali Gifts", href: "/collections/diwali-gifts" },
+                  { label: "Anniversary", href: "/collections/anniversary-gifts" },
+                  { label: "For Parents", href: "/collections/gifts-for-parents" },
+                ].map((o) => (
+                  <Link key={o.href} href={o.href} className="px-2.5 py-1 rounded-full bg-[#f3efe9] text-[#443e38] hover:bg-[#e5ddd3]">
+                    {o.label}
+                  </Link>
+                ))}
+              </div>
+              <Link href="/guides" className="inline-block text-[#8c6239] font-semibold underline pt-1">
+                Read Frame Sizing &amp; Vastu Buying Guides →
+              </Link>
+            </div>
+          </div>
+
+          {relatedProducts[0]?.variants[0] && selectedVariant && (
+            <div className="bg-[#f7f3ed] rounded-2xl border border-[#e5ddd3] p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8c6239]">
+                  Frequently Bought Together · Auto 15% Off (2+ Frames)
+                </p>
+                <p className="text-sm font-semibold text-[#23211f]">
+                  Pair with {relatedProducts[0].title.split("|")[0].trim()}
+                </p>
+                <p className="text-xs text-[#544c44]">
+                  Combined pair total before 15% bundle savings: {formatInr(Number(selectedVariant.price) + Number(relatedProducts[0].variants[0].price))}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  await addToCart({ variantId: selectedVariant.id, quantity: 1 });
+                  await addToCart({ variantId: relatedProducts[0].variants[0].id, quantity: 1 });
+                }}
+                className="shrink-0 px-4 py-2.5 rounded-xl bg-[#23211f] text-white text-xs font-semibold hover:bg-[#3b3530]"
+              >
+                Add Pair to Bag
+              </button>
+            </div>
+          )}
+
           {product.careInstructions && (
             <div className="bg-[#f7f3ed] rounded-2xl p-5 space-y-2 text-sm text-[#443e38]">
               <h3 className="font-heading font-semibold text-[#23211f]">Care & Hanging Instructions</h3>

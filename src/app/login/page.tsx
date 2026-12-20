@@ -100,11 +100,17 @@ export default function LoginPage() {
             <p>Customer: <code className="font-mono">priya.shah@example.com</code> / <code className="font-mono">UphariqUser@2026</code></p>
           </div>
 
-          <p className="text-center text-xs text-[#797068]">
-            New to Uphariq?{" "}
-            <Link href="/register" className="font-semibold text-[#23211f] underline">
-              Create an Account
+          <p className="text-center text-xs text-[#797068] space-x-3">
+            <Link href="/forgot-password" className="underline hover:text-[#23211f]">
+              Forgot Password?
             </Link>
+            <span>·</span>
+            <span>
+              New to Uphariq?{" "}
+              <Link href="/register" className="font-semibold text-[#23211f] underline">
+                Create an Account
+              </Link>
+            </span>
           </p>
         </div>
       </main>

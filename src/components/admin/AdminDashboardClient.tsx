@@ -81,6 +81,10 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [seoAudit, setSeoAudit] = useState<any>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [pageSeoEntries, setPageSeoEntries] = useState<any[]>([]);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [editingSeo, setEditingSeo] = useState<any>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [integrations, setIntegrations] = useState<any[]>([]);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [staffData, setStaffData] = useState<any>(null);
@@ -128,8 +132,12 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
         const res = await fetch("/api/admin/blogs");
         if (res.ok) setBlogs((await res.json()).posts || []);
       } else if (target === "seo") {
-        const res = await fetch("/api/admin/seo-audit");
-        if (res.ok) setSeoAudit(await res.json());
+        const [auditRes, pageRes] = await Promise.all([
+          fetch("/api/admin/seo-audit"),
+          fetch("/api/admin/page-seo"),
+        ]);
+        if (auditRes.ok) setSeoAudit(await auditRes.json());
+        if (pageRes.ok) setPageSeoEntries((await pageRes.json()).entries || []);
       } else if (target === "integrations") {
         const res = await fetch("/api/admin/integrations");
         if (res.ok) setIntegrations((await res.json()).integrations || []);
@@ -985,6 +993,83 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
                     </div>
                   ))
                 )}
+              </div>
+
+              {/* Central Page SEO & AI Search Manager (Section 31) */}
+              <div className={`rounded-2xl border p-5 space-y-4 ${cardClass}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-heading text-sm font-semibold">Central Page SEO &amp; AI Search Manager ({pageSeoEntries.length} Indexable Entities)</h3>
+                    <p className={`text-xs ${mutedClass}`}>Edit Meta Title, Meta Description, Canonical URL, and index/noindex rules across Products, Categories, Collections, Blogs &amp; Pages.</p>
+                  </div>
+                </div>
+
+                {editingSeo && (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const res = await fetch("/api/admin/page-seo", {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(editingSeo),
+                      });
+                      const data = await res.json();
+                      if (!res.ok) notify(data.error || "SEO validation error");
+                      else {
+                        notify("Page SEO metadata saved & sitemap revalidated!");
+                        setEditingSeo(null);
+                        loadTab("seo");
+                      }
+                    }}
+                    className="p-4 rounded-xl border border-[#8c6239] space-y-3 text-xs"
+                  >
+                    <p className="font-semibold">Editing [{editingSeo.entityType}] {editingSeo.path}</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      <input required value={editingSeo.seoTitle} onChange={(e) => setEditingSeo({ ...editingSeo, seoTitle: e.target.value })} placeholder="Meta Title (min 10 chars)" className="px-3 py-2 border border-inherit rounded-lg bg-transparent" />
+                      <input value={editingSeo.canonicalUrl} onChange={(e) => setEditingSeo({ ...editingSeo, canonicalUrl: e.target.value })} placeholder="Canonical URL (optional override)" className="px-3 py-2 border border-inherit rounded-lg bg-transparent" />
+                    </div>
+                    <textarea required rows={2} value={editingSeo.seoDescription} onChange={(e) => setEditingSeo({ ...editingSeo, seoDescription: e.target.value })} placeholder="Meta Description (min 40 chars)" className="w-full px-3 py-2 border border-inherit rounded-lg bg-transparent" />
+                    <div className="flex items-center justify-between">
+                      <label className="flex items-center gap-2">
+                        <input type="checkbox" checked={Boolean(editingSeo.noIndex)} onChange={(e) => setEditingSeo({ ...editingSeo, noIndex: e.target.checked })} />
+                        <span>Exclude from search engines (noindex)</span>
+                      </label>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => setEditingSeo(null)} className="px-3 py-1.5 rounded border border-inherit">Cancel</button>
+                        <button type="submit" className="px-4 py-1.5 rounded bg-[#23211f] text-white font-semibold">Validate &amp; Save SEO</button>
+                      </div>
+                    </div>
+                  </form>
+                )}
+
+                <div className="overflow-x-auto max-h-96">
+                  <table className="w-full text-xs">
+                    <thead className="border-b border-inherit text-left opacity-75">
+                      <tr>
+                        <th className="p-2.5">Type</th>
+                        <th className="p-2.5">URL Path</th>
+                        <th className="p-2.5">Meta Title</th>
+                        <th className="p-2.5">Indexing</th>
+                        <th className="p-2.5">Edit</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-inherit">
+                      {pageSeoEntries.slice(0, 35).map((en) => (
+                        <tr key={`${en.entityType}-${en.id}`}>
+                          <td className="p-2.5 font-mono text-[10px]">{en.entityType}</td>
+                          <td className="p-2.5 font-mono text-[11px]">{en.path}</td>
+                          <td className="p-2.5 max-w-xs truncate">{en.seoTitle || en.name}</td>
+                          <td className="p-2.5">{en.noIndex ? "noindex" : "index"}</td>
+                          <td className="p-2.5">
+                            <button type="button" onClick={() => setEditingSeo({ ...en })} className="underline text-[#8c6239]">
+                              Edit SEO
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}
