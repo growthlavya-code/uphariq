@@ -8,7 +8,13 @@ const LS_CMS = "uphariq_gh_cms_v1";
 const state = {
   route: "/",
   cartOpen: false,
+  mobileMenuOpen: false,
   aiOpen: false,
+  editingProdSlug: null,
+  editingColSlug: null,
+  editingBlogSlug: null,
+  editingCustomerEmail: null,
+  prodImgUpload: "",
   aiMessages: [
     {
       role: "assistant",
@@ -270,13 +276,44 @@ function renderHeader() {
         </nav>
         <div class="header-actions">
           <a href="#/wishlist" class="icon-btn" title="Wishlist">♡ ${state.wishlist.length ? `<span class="badge-count">${state.wishlist.length}</span>` : ""}</a>
-          <a href="#/admin" class="pill-btn">Admin</a>
+          <a href="#/admin" class="pill-btn">Admin CMS</a>
           <button class="icon-btn" onclick="state.cartOpen=true;render();" title="Shopping Bag">
             🛍 Bag ${c.totalQty ? `<span class="badge-count">${c.totalQty}</span>` : ""}
           </button>
+          <button class="icon-btn mobile-menu-btn" onclick="state.mobileMenuOpen=true;render();" aria-label="Open menu">☰</button>
         </div>
       </div>
     </header>
+  `;
+}
+
+function renderMobileDrawer() {
+  if (!state.mobileMenuOpen) return "";
+  const r = state.route;
+  const links = [
+    ["/", "Home"],
+    ["/shop", "Shop All Products"],
+    ["/collections", "Collections (28)"],
+    ["/offers", "Offers & 30-Min Deal"],
+    ["/gift-finder", "Gift Finder"],
+    ["/corporate", "Corporate Gifting"],
+    ["/guides", "Buying Guides"],
+    ["/blog", "Uphariq Journal (Blog)"],
+    ["/track-order", "Track Order"],
+    ["/admin", "Shopify Admin & Product CMS"],
+  ];
+  return `
+    <div class="overlay no-print" onclick="if(event.target===this){state.mobileMenuOpen=false;render();}">
+      <div class="drawer" style="max-width:320px;">
+        <div class="drawer-head">
+          <strong>UPHARIQ Menu</strong>
+          <button class="icon-btn" onclick="state.mobileMenuOpen=false;render();">✕</button>
+        </div>
+        <nav class="mobile-nav-links">
+          ${links.map(([href, label]) => `<a href="#${href}" class="${r === href ? "active" : ""}" onclick="state.mobileMenuOpen=false;">${label}</a>`).join("")}
+        </nav>
+      </div>
+    </div>
   `;
 }
 
@@ -826,68 +863,122 @@ function renderAdmin() {
   const allOrders = [...state.orders, ...DATA.seedOrders];
   const rev = allOrders.reduce((s, o) => s + Number(o.grandTotal), 0);
   const cmsOverride = JSON.parse(localStorage.getItem(LS_CMS) || "{}");
-  const tabs = [
-    ["overview", "Overview & Analytics"],
-    ["products", "Products & Catalog"],
-    ["orders", "Orders & GST Invoices"],
-    ["crm", "Customers & CRM"],
-    ["homepage", "Homepage Visual CMS"],
-    ["seo", "SEO, Sitemaps & Feeds"],
-    ["integrations", "Integration Manager (18)"],
-  ];
-
-  let body = "";
-  if (state.adminTab === "overview") {
-    body = `
-      <div class="kpi-grid">
-        <div class="card"><div style="font-size:12px;color:#797068;">Total Revenue</div><div style="font-size:26px;font-weight:700;">${fmtInr(rev)}</div></div>
-        <div class="card"><div style="font-size:12px;color:#797068;">Total Orders</div><div style="font-size:26px;font-weight:700;">${allOrders.length}</div></div>
-        <div class="card"><div style="font-size:12px;color:#797068;">Active Products</div><div style="font-size:26px;font-weight:700;">${DATA.products.length}</div></div>
-        <div class="card"><div style="font-size:12px;color:#797068;">Published Blogs</div><div style="font-size:26px;font-weight:700;">${DATA.blogs.length}</div></div>
-      </div>
-      <div class="card">
-        <h3 style="margin-bottom:12px;">Recent Store Orders</h3>
-        <table class="data-table"><thead><tr><th>Order</th><th>Customer</th><th>City</th><th>Status</th><th>Total</th></tr></thead><tbody>
-        ${allOrders.map((o) => `<tr><td><a href="#/order/${esc(o.orderNumber)}" style="text-decoration:underline;font-weight:600;">${esc(o.orderNumber)}</a></td><td>${esc(o.guestEmail)}</td><td>${esc(o.shippingAddress?.city || "India")}</td><td>${esc(o.status)}</td><td><strong>${fmtInr(o.grandTotal)}</strong></td></tr>`).join("")}
-        </tbody></table>
-      </div>`;
-  }
-
   const LS_CUSTOM = "uphariq_gh_admin_edits_v1";
   const edits = JSON.parse(localStorage.getItem(LS_CUSTOM) || "{}");
   const persistEdits = (next) => { localStorage.setItem(LS_CUSTOM, JSON.stringify(next)); };
 
+  window.handleProdImgFile = function (input) {
+    const file = input.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.prodImgUpload = String(reader.result || "");
+      const urlField = document.getElementById("apImg");
+      if (urlField) urlField.value = state.prodImgUpload;
+      const prev = document.getElementById("apImgPreview");
+      if (prev) prev.src = state.prodImgUpload;
+      toast("Image attached ready for publishing!");
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.autoFillProdSlug = function (val) {
+    if (state.editingProdSlug) return;
+    const el = document.getElementById("apSlug");
+    if (el) el.value = val.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  };
+
   window.saveGhProduct = function (e) {
     e.preventDefault();
-    const slug = document.getElementById("apSlug").value.trim() || document.getElementById("apTitle").value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const existingIdx = DATA.products.findIndex((p) => p.slug === slug);
+    const title = document.getElementById("apTitle").value.trim();
+    const slug = (document.getElementById("apSlug").value.trim() || title.toLowerCase().replace(/[^a-z0-9]+/g, "-")).replace(/^-|-$/g, "");
+    const existingIdx = DATA.products.findIndex((p) => p.slug === (state.editingProdSlug || slug));
     const price = Number(document.getElementById("apPrice").value || 599);
+    const mrp = Number(document.getElementById("apMrp").value || Math.round(price * 1.25));
     const stock = Number(document.getElementById("apStock").value || 25);
-    const imgUrl = document.getElementById("apImg").value.trim() || "./brand/hero-desktop.jpg";
+    const skuInput = document.getElementById("apSku").value.trim() || ("UPH-" + slug.slice(0, 6).toUpperCase());
+    const catSlug = document.getElementById("apCat").value;
+    const catObj = DATA.categories.find((c) => c.slug === catSlug) || { name: "Personalised Gifts", slug: "personalised-occasion-gifts" };
+    const imgUrl = document.getElementById("apImg").value.trim() || state.prodImgUpload || "./brand/hero-desktop.jpg";
+    const variantsRaw = document.getElementById("apVariants").value.trim();
+    const parsedVariants = variantsRaw
+      ? variantsRaw.split(",").map((chunk, i) => {
+          const [vTitle, vPrice] = chunk.split(":").map((s) => s.trim());
+          return {
+            id: `v_${Date.now()}_${i}`,
+            sku: `${skuInput}-${i + 1}`,
+            title: vTitle || "Standard Frame",
+            price: Number(vPrice) || price,
+            compareAtPrice: mrp > (Number(vPrice) || price) ? mrp : null,
+            stockQuantity: stock,
+          };
+        })
+      : [{ id: "v_" + Date.now(), sku: skuInput, title: "8x12 inch Matte Frame", price, compareAtPrice: mrp > price ? mrp : null, stockQuantity: stock }];
+    const tags = (document.getElementById("apTags").value || "Uphariq").split(",").map((s) => s.trim()).filter(Boolean);
+    const selectedCols = Array.from(document.querySelectorAll(".apColChk:checked")).map((el) => el.value);
+
     const prodObj = {
       id: existingIdx >= 0 ? DATA.products[existingIdx].id : "prod_" + Date.now(),
       slug,
-      title: document.getElementById("apTitle").value.trim(),
+      title,
       shortDescription: document.getElementById("apShort").value.trim(),
-      descriptionHtml: document.getElementById("apDesc").value.trim() || "<p>300 GSM matte laminated frame.</p>",
+      descriptionHtml: document.getElementById("apDesc").value.trim() || "<p>300 GSM matte laminated gallery frame handcrafted in Jodhpur.</p>",
       brand: "Uphariq",
-      sku: "UPH-" + slug.slice(0, 6).toUpperCase(),
-      regularPrice: Math.round(price * 1.25),
+      sku: skuInput,
+      regularPrice: Math.max(mrp, price),
       salePrice: price,
       isBestSeller: document.getElementById("apBest").checked,
-      tags: ["Uphariq"],
-      category: existingIdx >= 0 ? DATA.products[existingIdx].category : { name: "Personalised Gifts", slug: "personalised-occasion-gifts" },
-      media: existingIdx >= 0 && !document.getElementById("apImg").value.trim() ? DATA.products[existingIdx].media : [{ url: imgUrl, alt: document.getElementById("apTitle").value.trim() }],
-      variants: existingIdx >= 0 ? DATA.products[existingIdx].variants.map((v, i) => (i === 0 ? { ...v, price, stockQuantity: stock } : v)) : [{ id: "v_" + Date.now(), sku: "UPH-" + Date.now(), title: "8x12 inch", price, stockQuantity: stock }],
+      tags,
+      category: { name: catObj.name, slug: catObj.slug },
+      media: [{ url: imgUrl, alt: title }],
+      variants: parsedVariants,
       faqs: existingIdx >= 0 ? DATA.products[existingIdx].faqs : [],
       reviews: existingIdx >= 0 ? DATA.products[existingIdx].reviews : [],
     };
     if (existingIdx >= 0) DATA.products[existingIdx] = prodObj;
     else DATA.products.unshift(prodObj);
+
+    // Sync collection memberships
+    DATA.collections.forEach((col) => {
+      const has = col.productSlugs.includes(slug);
+      const want = selectedCols.includes(col.slug);
+      if (want && !has) col.productSlugs.unshift(slug);
+      if (!want && has && existingIdx >= 0) col.productSlugs = col.productSlugs.filter((s) => s !== slug);
+    });
+
     edits.products = DATA.products;
+    edits.collections = DATA.collections;
     persistEdits(edits);
     state.editingProdSlug = null;
-    toast("Product saved & published to live storefront!");
+    state.prodImgUpload = "";
+    toast(`"${title}" saved & published live!`);
+    render();
+  };
+
+  window.duplicateGhProduct = function (slug) {
+    const src = DATA.products.find((p) => p.slug === slug);
+    if (!src) return;
+    const copySlug = `${src.slug}-copy-${Date.now().toString().slice(-4)}`;
+    const copy = JSON.parse(JSON.stringify(src));
+    copy.id = "prod_" + Date.now();
+    copy.slug = copySlug;
+    copy.title = `${src.title} (Copy)`;
+    copy.sku = `${src.sku}-COPY`;
+    DATA.products.unshift(copy);
+    edits.products = DATA.products;
+    persistEdits(edits);
+    toast("Product duplicated!");
+    render();
+  };
+
+  window.deleteGhProduct = function (slug) {
+    DATA.products = DATA.products.filter((p) => p.slug !== slug);
+    DATA.collections.forEach((col) => { col.productSlugs = col.productSlugs.filter((s) => s !== slug); });
+    edits.products = DATA.products;
+    edits.collections = DATA.collections;
+    persistEdits(edits);
+    if (state.editingProdSlug === slug) state.editingProdSlug = null;
+    toast("Product removed from catalog");
     render();
   };
 
@@ -969,9 +1060,9 @@ function renderAdmin() {
 
   const fullTabs = [
     ["overview", "Overview & Analytics"],
-    ["products", "Products & Variants CMS"],
-    ["collections", "Collections CMS (28)"],
-    ["blogs", "Blog CMS (Journal)"],
+    ["products", "Products & Add Product CMS"],
+    ["collections", `Collections CMS (${DATA.collections.length})`],
+    ["blogs", `Blog CMS (${DATA.blogs.length})`],
     ["orders", "Orders & GST Invoices"],
     ["crm", "Customers & 360° CRM"],
     ["homepage", "Homepage Visual CMS"],
@@ -979,35 +1070,89 @@ function renderAdmin() {
     ["integrations", "Integration Manager (18)"],
   ];
 
-  if (state.adminTab === "products") {
-    const ep = state.editingProdSlug ? DATA.products.find((p) => p.slug === state.editingProdSlug) : null;
+  let body = "";
+  if (state.adminTab === "overview") {
     body = `
-      <form onsubmit="saveGhProduct(event)" class="card" style="margin-bottom:18px;display:flex;flex-direction:column;gap:10px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h3>${ep ? "Edit Product: " + esc(ep.title.slice(0, 45)) : "Add New Product"}</h3>
-          ${ep ? `<button type="button" class="pill-btn" onclick="state.editingProdSlug=null;render();">New Instead</button>` : ""}
+      <div class="kpi-grid">
+        <div class="card"><div style="font-size:12px;color:#797068;">Total Revenue</div><div style="font-size:26px;font-weight:700;">${fmtInr(rev)}</div></div>
+        <div class="card"><div style="font-size:12px;color:#797068;">Total Orders</div><div style="font-size:26px;font-weight:700;">${allOrders.length}</div></div>
+        <div class="card"><div style="font-size:12px;color:#797068;">Active Products</div><div style="font-size:26px;font-weight:700;">${DATA.products.length}</div></div>
+        <div class="card"><div style="font-size:12px;color:#797068;">Published Blogs</div><div style="font-size:26px;font-weight:700;">${DATA.blogs.length}</div></div>
+      </div>
+      <div class="card" style="margin-bottom:20px;">
+        <h3 style="margin-bottom:12px;">Shopify CMS &amp; CRM Quick Actions</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <button class="btn-primary" onclick="state.adminTab='products';state.editingProdSlug=null;render();">+ Add New Product</button>
+          <button class="btn-outline" onclick="state.adminTab='collections';state.editingColSlug=null;render();">+ Create Collection</button>
+          <button class="btn-outline" onclick="state.adminTab='blogs';state.editingBlogSlug=null;render();">+ Write Blog Article</button>
+          <button class="btn-outline" onclick="state.adminTab='crm';state.editingCustomerEmail=null;render();">+ Add CRM Customer</button>
+          <button class="btn-outline" onclick="state.adminTab='homepage';render();">Edit Homepage Banners</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Recent Store Orders</h3>
+        <table class="data-table"><thead><tr><th>Order</th><th>Customer</th><th>City</th><th>Status</th><th>Total</th></tr></thead><tbody>
+        ${allOrders.map((o) => `<tr><td><a href="#/order/${esc(o.orderNumber)}" style="text-decoration:underline;font-weight:600;">${esc(o.orderNumber)}</a></td><td>${esc(o.guestEmail)}</td><td>${esc(o.shippingAddress?.city || "India")}</td><td>${esc(o.status)}</td><td><strong>${fmtInr(o.grandTotal)}</strong></td></tr>`).join("")}
+        </tbody></table>
+      </div>`;
+  } else if (state.adminTab === "products") {
+    const ep = state.editingProdSlug ? DATA.products.find((p) => p.slug === state.editingProdSlug) : null;
+    const previewImg = state.prodImgUpload || ep?.media[0]?.url || "./brand/hero-desktop.jpg";
+    const variantsStr = ep?.variants?.length ? ep.variants.map((v) => `${v.title}:${v.price}`).join(", ") : "8x12 inch:599, 12x18 inch:899";
+    body = `
+      <form onsubmit="saveGhProduct(event)" class="card" style="margin-bottom:18px;display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <p class="eyebrow" style="margin-bottom:2px;">Shopify Product Editor</p>
+            <h3>${ep ? "Edit Product: " + esc(ep.title.slice(0, 50)) : "+ Add New Product to Live Storefront"}</h3>
+          </div>
+          ${ep ? `<button type="button" class="pill-btn" onclick="state.editingProdSlug=null;state.prodImgUpload='';render();">+ New Product Instead</button>` : ""}
         </div>
         <div class="grid-3" style="gap:10px;">
-          <input required id="apTitle" class="input" placeholder="Product Title *" value="${esc(ep?.title || "")}" />
-          <input id="apSlug" class="input" placeholder="URL Handle (auto)" value="${esc(ep?.slug || "")}" />
-          <input required id="apPrice" type="number" class="input" placeholder="Price INR *" value="${esc(ep ? (ep.variants[0]?.price || ep.regularPrice) : 599)}" />
+          <label style="font-size:11px;font-weight:600;color:#5b534b;">Product Title *<input required id="apTitle" class="input" oninput="autoFillProdSlug(this.value)" placeholder="e.g. Shree Ganesh Gold Foil Frame" value="${esc(ep?.title || "")}" /></label>
+          <label style="font-size:11px;font-weight:600;color:#5b534b;">URL Handle (auto)<input id="apSlug" class="input" placeholder="shree-ganesh-gold-foil-frame" value="${esc(ep?.slug || "")}" /></label>
+          <label style="font-size:11px;font-weight:600;color:#5b534b;">Category<select id="apCat" class="select">${DATA.categories.map((c) => `<option value="${esc(c.slug)}" ${ep?.category?.slug === c.slug ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
         </div>
-        <div class="grid-3" style="gap:10px;">
-          <input id="apStock" type="number" class="input" placeholder="Stock Qty" value="${esc(ep?.variants[0]?.stockQuantity ?? 30)}" />
-          <input id="apImg" class="input" placeholder="Image URL (optional)" value="${esc(ep?.media[0]?.url || "")}" />
-          <label style="font-size:12px;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="apBest" ${ep?.isBestSeller ? "checked" : ""} /> Best Seller Badge</label>
+        <div class="grid-4" style="gap:10px;">
+          <label style="font-size:11px;font-weight:600;color:#5b534b;">Sale Price (₹) *<input required id="apPrice" type="number" class="input" value="${esc(ep ? (ep.variants[0]?.price || ep.regularPrice) : 599)}" /></label>
+          <label style="font-size:11px;font-weight:600;color:#5b534b;">Compare-at MRP (₹)<input id="apMrp" type="number" class="input" value="${esc(ep?.regularPrice || 799)}" /></label>
+          <label style="font-size:11px;font-weight:600;color:#5b534b;">SKU Code<input id="apSku" class="input" placeholder="UPH-NEW-01" value="${esc(ep?.sku || "")}" /></label>
+          <label style="font-size:11px;font-weight:600;color:#5b534b;">Stock Qty<input id="apStock" type="number" class="input" value="${esc(ep?.variants[0]?.stockQuantity ?? 30)}" /></label>
         </div>
-        <input id="apShort" class="input" placeholder="Short summary" value="${esc(ep?.shortDescription || "")}" />
-        <textarea id="apDesc" rows="3" class="textarea" placeholder="Description HTML">${esc(ep?.descriptionHtml || "")}</textarea>
-        <div style="display:flex;gap:10px;">
-          <button type="submit" class="btn-primary">${ep ? "Update Product Live" : "Create Product Live"}</button>
-          <button type="button" class="btn-outline" onclick="exportCatalogCsv()">Export CSV</button>
+        <div class="grid-2" style="gap:12px;align-items:center;">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label style="font-size:11px;font-weight:600;color:#5b534b;">Upload Product Image (Phone / PC)<input type="file" accept="image/*" class="input" onchange="handleProdImgFile(this)" /></label>
+            <label style="font-size:11px;font-weight:600;color:#5b534b;">Or Paste Image URL<input id="apImg" class="input" placeholder="https://... or ./brand/hero-desktop.jpg" value="${esc(state.prodImgUpload || ep?.media[0]?.url || "")}" /></label>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;background:var(--linen);padding:10px;border-radius:12px;border:1px solid var(--border);">
+            <img id="apImgPreview" src="${esc(previewImg)}" style="width:72px;height:72px;border-radius:10px;object-fit:cover;border:1px solid var(--border);" />
+            <div style="font-size:12px;color:#5b534b;">
+              <strong>Live Media Preview</strong>
+              <div style="margin-top:4px;"><label><input type="checkbox" id="apBest" ${ep?.isBestSeller ? "checked" : ""} /> Show Best Seller Badge</label></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:10px;">
+          <label style="font-size:11px;font-weight:600;color:#5b534b;">Sizes / Variants (format: Size:Price, comma separated)<input id="apVariants" class="input" value="${esc(variantsStr)}" /></label>
+          <label style="font-size:11px;font-weight:600;color:#5b534b;">Product Tags (comma separated)<input id="apTags" class="input" value="${esc((ep?.tags || ["Uphariq", "Wall Frame"]).join(", "))}" /></label>
+        </div>
+        <label style="font-size:11px;font-weight:600;color:#5b534b;">Short Summary<input id="apShort" class="input" placeholder="Museum-grade 300 GSM matte wall frame handcrafted in Jodhpur." value="${esc(ep?.shortDescription || "")}" /></label>
+        <label style="font-size:11px;font-weight:600;color:#5b534b;">Full Product Description (HTML / Text)<textarea id="apDesc" rows="3" class="textarea" placeholder="Full product story, dimensions, and gifting details...">${esc(ep?.descriptionHtml || "")}</textarea></label>
+        <div>
+          <p style="font-size:11px;font-weight:600;color:#5b534b;margin-bottom:6px;">Assign to Collections</p>
+          <div style="max-height:110px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11.5px;">
+            ${DATA.collections.slice(0, 15).map((col) => `<label style="display:flex;gap:5px;align-items:center;"><input type="checkbox" class="apColChk" value="${esc(col.slug)}" ${ep && col.productSlugs.includes(ep.slug) ? "checked" : ""} /> ${esc(col.title.slice(0, 26))}</label>`).join("")}
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <button type="submit" class="btn-primary">${ep ? "Update Product Live" : "+ Publish New Product Live"}</button>
+          <button type="button" class="btn-outline" onclick="exportCatalogCsv()">Export Catalog CSV</button>
         </div>
       </form>
       <div class="card" style="overflow-x:auto;">
-        <h3 style="margin-bottom:12px;">Catalog (${DATA.products.length} Products)</h3>
-        <table class="data-table"><thead><tr><th>Product</th><th>Price</th><th>Variants</th><th>Action</th></tr></thead><tbody>
-        ${DATA.products.map((p) => `<tr><td><a href="#/product/${esc(p.slug)}" style="font-weight:600;">${esc(p.title.slice(0, 60))}</a></td><td>${fmtInr(p.variants[0]?.price || p.regularPrice)}</td><td>${p.variants.length}</td><td><button class="pill-btn" onclick="state.editingProdSlug='${esc(p.slug)}';render();">Edit</button></td></tr>`).join("")}
+        <h3 style="margin-bottom:12px;">Live Catalog (${DATA.products.length} Products)</h3>
+        <table class="data-table"><thead><tr><th>Product</th><th>Price</th><th>Variants</th><th>Actions</th></tr></thead><tbody>
+        ${DATA.products.map((p) => `<tr><td style="display:flex;align-items:center;gap:10px;"><img src="${esc(p.media[0]?.url || "./brand/hero-desktop.jpg")}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;" /><a href="#/product/${esc(p.slug)}" style="font-weight:600;">${esc(p.title.slice(0, 56))}</a></td><td>${fmtInr(p.variants[0]?.price || p.regularPrice)}</td><td>${p.variants.length}</td><td style="white-space:nowrap;"><button class="pill-btn" onclick="state.editingProdSlug='${esc(p.slug)}';state.prodImgUpload='';render();window.scrollTo(0,0);">Edit</button> <button class="pill-btn" onclick="duplicateGhProduct('${esc(p.slug)}')">Copy</button> <button class="pill-btn" style="color:#b91c1c;" onclick="deleteGhProduct('${esc(p.slug)}')">Del</button></td></tr>`).join("")}
         </tbody></table>
       </div>`;
   } else if (state.adminTab === "collections") {
@@ -1111,9 +1256,12 @@ function renderAdmin() {
         ${fullTabs.map(([id, label]) => `<button class="admin-tab ${state.adminTab === id ? "active" : ""}" onclick="state.adminTab='${id}';render();">${esc(label)}</button>`).join("")}
       </aside>
       <div style="padding:28px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:20px;">
           <h1 style="font-size:22px;">${esc(fullTabs.find((t) => t[0] === state.adminTab)?.[1] || "Admin")}</h1>
-          <a href="#/" class="pill-btn">← Storefront</a>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="btn-primary" style="padding:8px 16px;font-size:12.5px;" onclick="state.adminTab='products';state.editingProdSlug=null;state.prodImgUpload='';render();">+ Add Product</button>
+            <a href="#/" class="pill-btn">← Storefront</a>
+          </div>
         </div>
         ${body}
       </div>
@@ -1336,7 +1484,7 @@ function renderMain() {
 function render() {
   if (!DATA) return;
   const app = document.getElementById("app");
-  app.innerHTML = `${renderHeader()}<main>${renderMain()}</main>${state.route === "/admin" ? "" : renderFooter()}${renderCartDrawer()}${renderAiWidget()}`;
+  app.innerHTML = `${renderHeader()}<main>${renderMain()}</main>${state.route === "/admin" ? "" : renderFooter()}${renderMobileDrawer()}${renderCartDrawer()}${renderAiWidget()}`;
 }
 
 window.addEventListener("hashchange", () => {
