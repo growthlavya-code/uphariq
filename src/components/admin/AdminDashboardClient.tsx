@@ -6,16 +6,21 @@ import { useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Package,
+  FolderKanban,
   Warehouse,
   ShoppingCart,
   Users,
   Tag,
   LayoutTemplate,
   FileText,
+  FileEdit,
+  Image as ImageIcon,
   SearchCheck,
   Plug,
   Zap,
   ShieldCheck,
+  Settings,
+  Search,
   Sun,
   Moon,
   LogOut,
@@ -29,20 +34,28 @@ import {
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from "recharts";
 import { formatInr } from "@/lib/commerce";
 import { TiptapBlogEditor, BlogPostRecord } from "./TiptapBlogEditor";
+import { ProductEditorPanel } from "./ProductEditorPanel";
+import { CollectionsCmsPanel } from "./CollectionsCmsPanel";
+import { CustomerCrmPanel } from "./CustomerCrmPanel";
+import { CmsPagesMediaSettings } from "./CmsPagesMediaSettings";
 
 type TabId =
   | "overview"
-  | "products"
-  | "inventory"
   | "orders"
+  | "products"
+  | "collections"
+  | "inventory"
   | "crm"
   | "discounts"
   | "homepage"
   | "blogs"
+  | "pages"
+  | "media"
   | "seo"
   | "integrations"
   | "automation"
-  | "security";
+  | "security"
+  | "settings";
 
 interface AdminUser {
   id: string;
@@ -64,6 +77,13 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
   const [overview, setOverview] = useState<any>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [products, setProducts] = useState<any[]>([]);
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
+  const [metaCategories, setMetaCategories] = useState<{ id: string; name: string }[]>([]);
+  const [metaCollections, setMetaCollections] = useState<{ id: string; title: string; slug: string }[]>([]);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState("");
+  const [showManualOrder, setShowManualOrder] = useState(false);
+  const [manualOrder, setManualOrder] = useState({ email: "", phone: "", fullName: "", city: "Jodhpur", state: "Rajasthan", postalCode: "342005", variantId: "", quantity: "1", paymentMethod: "COD" });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [inventory, setInventory] = useState<any>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -111,14 +131,26 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
         const res = await fetch("/api/admin/overview?days=30");
         if (res.ok) setOverview(await res.json());
       } else if (target === "products") {
-        const res = await fetch("/api/products?status=ALL&limit=100");
-        if (res.ok) setProducts((await res.json()).products || []);
+        const [pRes, cRes] = await Promise.all([
+          fetch("/api/products?status=ALL&limit=100"),
+          fetch("/api/admin/collections"),
+        ]);
+        if (pRes.ok) setProducts((await pRes.json()).products || []);
+        if (cRes.ok) {
+          const cd = await cRes.json();
+          setMetaCategories(cd.categories || []);
+          setMetaCollections(cd.collections || []);
+        }
       } else if (target === "inventory") {
         const res = await fetch("/api/admin/inventory");
         if (res.ok) setInventory(await res.json());
       } else if (target === "orders") {
-        const res = await fetch("/api/orders");
-        if (res.ok) setOrders((await res.json()).orders || []);
+        const [oRes, pRes] = await Promise.all([
+          fetch("/api/orders"),
+          fetch("/api/products?status=ACTIVE&limit=50"),
+        ]);
+        if (oRes.ok) setOrders((await oRes.json()).orders || []);
+        if (pRes.ok) setProducts((await pRes.json()).products || []);
       } else if (target === "crm") {
         const res = await fetch(`/api/admin/customers?segment=${crmSegment}`);
         if (res.ok) setCustomers((await res.json()).customers || []);
@@ -154,31 +186,36 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
     loadTab(tab);
   }, [tab, loadTab]);
 
-  // Keyboard shortcuts (g + o/p/d/s)
+  // Global Cmd+K / Ctrl+K Shopify Command Search
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setTab("products");
+        setCmdOpen((v) => !v);
       }
+      if (e.key === "Escape") setCmdOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   const navItems: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: "overview", label: "Overview & Analytics", icon: LayoutDashboard },
-    { id: "products", label: "Products & CSV", icon: Package },
-    { id: "inventory", label: "Inventory & Warehouses", icon: Warehouse },
+    { id: "overview", label: "Home & Analytics", icon: LayoutDashboard },
     { id: "orders", label: "Orders, Shipping & GST", icon: ShoppingCart },
-    { id: "crm", label: "Customers & CRM", icon: Users },
+    { id: "products", label: "Products & Variants", icon: Package },
+    { id: "collections", label: "Collections & Categories", icon: FolderKanban },
+    { id: "inventory", label: "Inventory & Warehouses", icon: Warehouse },
+    { id: "crm", label: "Customers & 360° CRM", icon: Users },
     { id: "discounts", label: "Discounts & Gift Cards", icon: Tag },
     { id: "homepage", label: "Homepage Visual CMS", icon: LayoutTemplate },
     { id: "blogs", label: "Blog CMS (Tiptap)", icon: FileText },
+    { id: "pages", label: "Website Pages & Menus", icon: FileEdit },
+    { id: "media", label: "Media Library", icon: ImageIcon },
     { id: "seo", label: "SEO, Sitemaps & Feeds", icon: SearchCheck },
     { id: "integrations", label: "Integration Manager", icon: Plug },
     { id: "automation", label: "Marketing Automation", icon: Zap },
     { id: "security", label: "Staff, Roles, MFA & Audit", icon: ShieldCheck },
+    { id: "settings", label: "Store & GST Settings", icon: Settings },
   ];
 
   const shellClass = darkMode ? "bg-[#141312] text-[#f3efe9]" : "bg-[#f6f3ee] text-[#23211f]";
@@ -276,6 +313,13 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
           <div className="flex items-center gap-3">
             <button
               type="button"
+              onClick={() => setCmdOpen(true)}
+              className="inline-flex items-center gap-2 text-xs px-3.5 py-1.5 rounded-lg border border-inherit opacity-85 hover:opacity-100"
+            >
+              <Search className="w-3.5 h-3.5" /> Search Admin <kbd className="text-[10px] opacity-60 font-mono">⌘K</kbd>
+            </button>
+            <button
+              type="button"
               onClick={() => loadTab(tab)}
               className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-inherit hover:opacity-80"
             >
@@ -354,11 +398,26 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
             </div>
           )}
 
-          {/* 2. PRODUCTS & BULK CSV */}
+          {/* 2. PRODUCTS & FULL SHOPIFY EDITOR */}
           {tab === "products" && (
+            editingProductId ? (
+              <ProductEditorPanel
+                productId={editingProductId}
+                categories={metaCategories}
+                collections={metaCollections}
+                cardClass={cardClass}
+                mutedClass={mutedClass}
+                onBack={() => setEditingProductId(null)}
+                onSaved={(msg) => {
+                  notify(msg);
+                  setEditingProductId(null);
+                  loadTab("products");
+                }}
+              />
+            ) : (
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className={`text-xs ${mutedClass}`}>{products.length} total catalog items synced with PostgreSQL</p>
+                <p className={`text-xs ${mutedClass}`}>{products.length} total catalog items synced with PostgreSQL — click Edit to manage variants, media, collections, FAQs &amp; SEO</p>
                 <a
                   href="/api/admin/bulk-csv"
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#23211f] text-white text-xs font-semibold"
@@ -383,9 +442,11 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
                     }),
                   });
                   if (res.ok) {
+                    const created = await res.json();
                     setNewProduct({ title: "", regularPrice: "599", descriptionHtml: "<p>Crafted with 300 GSM matte laminate.</p>", stockQuantity: "30", imageUrl: "" });
-                    notify("Product created & XML sitemap refreshed!");
-                    loadTab("products");
+                    notify("Product created! Opening full editor...");
+                    if (created.product?.id) setEditingProductId(created.product.id);
+                    else loadTab("products");
                   }
                 }}
                 className={`rounded-2xl border p-5 grid grid-cols-1 md:grid-cols-5 gap-3 ${cardClass}`}
@@ -414,9 +475,9 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
                     {products.map((p) => (
                       <tr key={p.id}>
                         <td className="p-3.5 font-medium max-w-xs truncate">
-                          <Link href={`/products/${p.slug}`} target="_blank" className="hover:underline">
+                          <button type="button" onClick={() => setEditingProductId(p.id)} className="hover:underline text-left font-semibold">
                             {p.title}
-                          </Link>
+                          </button>
                         </td>
                         <td className="p-3.5">{p.category?.name || "—"}</td>
                         <td className="p-3.5 font-semibold">{formatInr(p.salePrice || p.regularPrice)}</td>
@@ -426,7 +487,14 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
                             {p.status}
                           </span>
                         </td>
-                        <td className="p-3.5">
+                        <td className="p-3.5 flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setEditingProductId(p.id)}
+                            className="px-2.5 py-1 rounded bg-[#23211f] text-white font-semibold"
+                          >
+                            Edit Product
+                          </button>
                           <button
                             type="button"
                             onClick={async () => {
@@ -450,6 +518,12 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
                 </table>
               </div>
             </div>
+            )
+          )}
+
+          {/* 2B. COLLECTIONS & CATEGORIES CMS */}
+          {tab === "collections" && (
+            <CollectionsCmsPanel cardClass={cardClass} mutedClass={mutedClass} notify={notify} />
           )}
 
           {/* 3. INVENTORY & WAREHOUSES */}
@@ -532,141 +606,159 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
             </div>
           )}
 
-          {/* 4. ORDERS, SHIPPING & GST */}
+          {/* 4. ORDERS, MANUAL ORDER CREATOR, SHIPPING & REFUNDS */}
           {tab === "orders" && (
-            <div className={`rounded-2xl border overflow-x-auto ${cardClass}`}>
-              <table className="w-full text-xs">
-                <thead className="border-b border-inherit text-left opacity-75">
-                  <tr>
-                    <th className="p-3.5">Order #</th>
-                    <th className="p-3.5">Customer</th>
-                    <th className="p-3.5">Total & Payment</th>
-                    <th className="p-3.5">Status</th>
-                    <th className="p-3.5">Fulfillment & Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-inherit">
-                  {orders.map((o) => (
-                    <tr key={o.id}>
-                      <td className="p-3.5 font-semibold">
-                        <Link href={`/order-confirmation/${o.orderNumber}`} target="_blank" className="underline">
-                          {o.orderNumber}
-                        </Link>
-                        <p className={`text-[10px] ${mutedClass}`}>{o.invoiceNumber}</p>
-                      </td>
-                      <td className="p-3.5">
-                        <p>{o.guestEmail}</p>
-                        <p className={mutedClass}>{o.shippingAddress?.city}, {o.shippingAddress?.postalCode}</p>
-                      </td>
-                      <td className="p-3.5">
-                        <p className="font-semibold">{formatInr(o.grandTotal)}</p>
-                        <p className={mutedClass}>{o.paymentMethod} · {o.paymentStatus}</p>
-                      </td>
-                      <td className="p-3.5">
-                        <select
-                          value={o.status}
-                          onChange={async (e) => {
-                            await fetch(`/api/orders/${o.id}`, {
-                              method: "PATCH",
-                              headers: { "Content-Type": "application/json" },
-                              body: JSON.stringify({ status: e.target.value }),
-                            });
-                            notify(`Order ${o.orderNumber} -> ${e.target.value}`);
-                            loadTab("orders");
-                          }}
-                          className="text-xs px-2 py-1 rounded border border-inherit bg-transparent"
-                        >
-                          {["PENDING_PAYMENT", "CONFIRMED", "PROCESSING", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED", "RETURN_REQUESTED", "RETURNED", "REFUND_PENDING", "REFUNDED"].map((st) => (
-                            <option key={st} value={st} className="text-black">{st}</option>
-                          ))}
-                        </select>
-                      </td>
-                      <td className="p-3.5 flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            await fetch(`/api/orders/${o.id}`, {
-                              method: "PATCH",
-                              headers: { "Content-Type": "application/json" },
-                              body: JSON.stringify({
-                                shipment: { provider: "SHIPROCKET", courierName: "Delhivery Surface" },
-                              }),
-                            });
-                            notify(`AWB generated & dispatched for ${o.orderNumber}`);
-                            loadTab("orders");
-                          }}
-                          className="px-2.5 py-1 rounded bg-[#23211f] text-white"
-                        >
-                          Dispatch AWB
-                        </button>
-                        <Link
-                          href={`/order-confirmation/${o.orderNumber}`}
-                          target="_blank"
-                          className="px-2.5 py-1 rounded border border-inherit"
-                        >
-                          GST Invoice
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {/* 5. CUSTOMERS & CRM */}
-          {tab === "crm" && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap gap-1.5">
-                  {["ALL", "NEW", "REPEAT", "HIGH_VALUE", "VIP", "INACTIVE"].map((seg) => (
-                    <button
-                      key={seg}
-                      type="button"
-                      onClick={() => setCrmSegment(seg)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium ${
-                        crmSegment === seg ? "bg-[#23211f] text-white" : "border border-inherit"
-                      }`}
-                    >
-                      {seg}
-                    </button>
-                  ))}
-                </div>
-                <a
-                  href="/api/admin/customers?format=csv"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#23211f] text-white text-xs font-semibold"
+                <p className={`text-xs ${mutedClass}`}>{orders.length} orders · Create manual WhatsApp/phone orders, dispatch Shiprocket/Delhivery AWBs, or issue refunds</p>
+                <button
+                  type="button"
+                  onClick={() => setShowManualOrder((v) => !v)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#8c6239] text-white text-xs font-semibold"
                 >
-                  <Download className="w-3.5 h-3.5" /> Export CRM CSV (Audit Logged)
-                </a>
+                  <Plus className="w-3.5 h-3.5" /> Create Manual Order (WhatsApp/B2B)
+                </button>
               </div>
+
+              {showManualOrder && (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!manualOrder.variantId) return notify("Select a product variant");
+                    const res = await fetch("/api/orders", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        email: manualOrder.email,
+                        phone: manualOrder.phone,
+                        paymentMethod: manualOrder.paymentMethod,
+                        shippingAddress: {
+                          fullName: manualOrder.fullName,
+                          phone: manualOrder.phone,
+                          line1: "Phone / WhatsApp Order",
+                          city: manualOrder.city,
+                          state: manualOrder.state,
+                          postalCode: manualOrder.postalCode,
+                        },
+                        items: [{ variantId: manualOrder.variantId, quantity: Number(manualOrder.quantity) || 1 }],
+                      }),
+                    });
+                    if (res.ok) {
+                      setShowManualOrder(false);
+                      notify("Manual order created with GST invoice!");
+                      loadTab("orders");
+                    }
+                  }}
+                  className={`rounded-2xl border p-4 grid grid-cols-1 md:grid-cols-4 gap-2.5 text-xs ${cardClass}`}
+                >
+                  <input required value={manualOrder.fullName} onChange={(e) => setManualOrder({ ...manualOrder, fullName: e.target.value })} placeholder="Customer Name *" className="px-3 py-2 border border-inherit rounded-lg bg-transparent" />
+                  <input required type="email" value={manualOrder.email} onChange={(e) => setManualOrder({ ...manualOrder, email: e.target.value })} placeholder="Customer Email *" className="px-3 py-2 border border-inherit rounded-lg bg-transparent" />
+                  <input required value={manualOrder.phone} onChange={(e) => setManualOrder({ ...manualOrder, phone: e.target.value })} placeholder="Phone (+91) *" className="px-3 py-2 border border-inherit rounded-lg bg-transparent" />
+                  <input required value={manualOrder.postalCode} onChange={(e) => setManualOrder({ ...manualOrder, postalCode: e.target.value })} placeholder="PIN Code *" className="px-3 py-2 border border-inherit rounded-lg bg-transparent" />
+                  <select required value={manualOrder.variantId} onChange={(e) => setManualOrder({ ...manualOrder, variantId: e.target.value })} className="md:col-span-2 px-3 py-2 border border-inherit rounded-lg bg-transparent">
+                    <option value="" className="text-black">Select Product &amp; Variant *</option>
+                    {products.flatMap((p) =>
+                      (p.variants || []).map((v: { id: string; title: string; price: string }) => (
+                        <option key={v.id} value={v.id} className="text-black">
+                          {p.title.slice(0, 48)} — {v.title} ({formatInr(v.price)})
+                        </option>
+                      ))
+                    )}
+                  </select>
+                  <input type="number" min={1} value={manualOrder.quantity} onChange={(e) => setManualOrder({ ...manualOrder, quantity: e.target.value })} placeholder="Qty" className="px-3 py-2 border border-inherit rounded-lg bg-transparent" />
+                  <button type="submit" className="bg-[#23211f] text-white rounded-lg py-2 font-semibold">Create Order</button>
+                </form>
+              )}
 
               <div className={`rounded-2xl border overflow-x-auto ${cardClass}`}>
                 <table className="w-full text-xs">
                   <thead className="border-b border-inherit text-left opacity-75">
                     <tr>
+                      <th className="p-3.5">Order #</th>
                       <th className="p-3.5">Customer</th>
-                      <th className="p-3.5">Segment</th>
-                      <th className="p-3.5">Orders</th>
-                      <th className="p-3.5">Lifetime Value</th>
-                      <th className="p-3.5">Marketing Consent</th>
+                      <th className="p-3.5">Total &amp; Payment</th>
+                      <th className="p-3.5">Status</th>
+                      <th className="p-3.5">Fulfillment, Refund &amp; Invoice</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-inherit">
-                    {customers.map((c) => (
-                      <tr key={c.id}>
-                        <td className="p-3.5">
-                          <p className="font-semibold">{c.firstName} {c.lastName}</p>
-                          <p className={mutedClass}>{c.email} · {c.phone || "—"}</p>
+                    {orders.map((o) => (
+                      <tr key={o.id}>
+                        <td className="p-3.5 font-semibold">
+                          <Link href={`/order-confirmation/${o.orderNumber}`} target="_blank" className="underline">
+                            {o.orderNumber}
+                          </Link>
+                          <p className={`text-[10px] ${mutedClass}`}>{o.invoiceNumber}</p>
                         </td>
                         <td className="p-3.5">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#f3efe9] text-[#23211f]">
-                            {c.segment}
-                          </span>
+                          <p>{o.guestEmail}</p>
+                          <p className={mutedClass}>{o.shippingAddress?.city}, {o.shippingAddress?.postalCode}</p>
                         </td>
-                        <td className="p-3.5">{c.ordersCount}</td>
-                        <td className="p-3.5 font-semibold">{formatInr(c.totalSpent)}</td>
                         <td className="p-3.5">
-                          {c.acceptsEmailMkt ? "Email ✓" : "Email ✗"} · {c.acceptsWhatsappMkt ? "WhatsApp ✓" : "WhatsApp ✗"}
+                          <p className="font-semibold">{formatInr(o.grandTotal)}</p>
+                          <p className={mutedClass}>{o.paymentMethod} · {o.paymentStatus}</p>
+                        </td>
+                        <td className="p-3.5">
+                          <select
+                            value={o.status}
+                            onChange={async (e) => {
+                              await fetch(`/api/orders/${o.id}`, {
+                                method: "PATCH",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ status: e.target.value }),
+                              });
+                              notify(`Order ${o.orderNumber} -> ${e.target.value}`);
+                              loadTab("orders");
+                            }}
+                            className="text-xs px-2 py-1 rounded border border-inherit bg-transparent"
+                          >
+                            {["PENDING_PAYMENT", "CONFIRMED", "PROCESSING", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED", "RETURN_REQUESTED", "RETURNED", "REFUND_PENDING", "REFUNDED"].map((st) => (
+                              <option key={st} value={st} className="text-black">{st}</option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="p-3.5 flex flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await fetch(`/api/orders/${o.id}`, {
+                                method: "PATCH",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                  shipment: { provider: "SHIPROCKET", courierName: "Delhivery Surface" },
+                                }),
+                              });
+                              notify(`AWB generated & dispatched for ${o.orderNumber}`);
+                              loadTab("orders");
+                            }}
+                            className="px-2.5 py-1 rounded bg-[#23211f] text-white"
+                          >
+                            Dispatch AWB
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const amt = window.prompt(`Enter refund amount in INR (max ₹${o.grandTotal}):`, String(o.grandTotal));
+                              if (!amt) return;
+                              await fetch(`/api/orders/${o.id}`, {
+                                method: "PATCH",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ refund: { amount: Number(amt), reason: "Processed by Admin" } }),
+                              });
+                              notify(`Refund ₹${amt} recorded on ${o.orderNumber}`);
+                              loadTab("orders");
+                            }}
+                            className="px-2.5 py-1 rounded border border-inherit text-red-700"
+                          >
+                            Refund
+                          </button>
+                          <Link
+                            href={`/order-confirmation/${o.orderNumber}`}
+                            target="_blank"
+                            className="px-2.5 py-1 rounded border border-inherit"
+                          >
+                            GST Invoice
+                          </Link>
                         </td>
                       </tr>
                     ))}
@@ -674,6 +766,11 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
                 </table>
               </div>
             </div>
+          )}
+
+          {/* 5. CUSTOMERS & 360° CRM + ABANDONED CARTS */}
+          {tab === "crm" && (
+            <CustomerCrmPanel cardClass={cardClass} mutedClass={mutedClass} notify={notify} />
           )}
 
           {/* 6. DISCOUNTS & GIFT CARDS */}
@@ -1287,8 +1384,65 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
               </div>
             </div>
           )}
+
+          {/* 13. WEBSITE PAGES & MENUS CMS */}
+          {tab === "pages" && (
+            <CmsPagesMediaSettings mode="pages" cardClass={cardClass} mutedClass={mutedClass} notify={notify} />
+          )}
+
+          {/* 14. MEDIA LIBRARY */}
+          {tab === "media" && (
+            <CmsPagesMediaSettings mode="media" cardClass={cardClass} mutedClass={mutedClass} notify={notify} />
+          )}
+
+          {/* 15. STORE, GST & AI CRAWLER SETTINGS */}
+          {tab === "settings" && (
+            <CmsPagesMediaSettings mode="settings" cardClass={cardClass} mutedClass={mutedClass} notify={notify} />
+          )}
         </main>
       </div>
+
+      {/* Global Cmd+K Command Palette (Shopify-style Quick Jump) */}
+      {cmdOpen && (
+        <div className="fixed inset-0 z-[95] flex items-start justify-center pt-20 px-4">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setCmdOpen(false)} />
+          <div className={`relative w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden ${cardClass}`}>
+            <div className="p-3 border-b border-inherit flex items-center gap-2">
+              <Search className="w-4 h-4 opacity-60" />
+              <input
+                autoFocus
+                value={cmdQuery}
+                onChange={(e) => setCmdQuery(e.target.value)}
+                placeholder="Jump to Products, Collections, CRM, Orders, Blog, SEO, Settings..."
+                className="flex-1 bg-transparent text-sm outline-none"
+              />
+              <button type="button" onClick={() => setCmdOpen(false)} className="text-xs opacity-60">ESC</button>
+            </div>
+            <div className="p-2 max-h-72 overflow-y-auto space-y-1">
+              {navItems
+                .filter((n) => n.label.toLowerCase().includes(cmdQuery.trim().toLowerCase()))
+                .map((n) => {
+                  const Icon = n.icon;
+                  return (
+                    <button
+                      key={n.id}
+                      type="button"
+                      onClick={() => {
+                        setTab(n.id);
+                        setCmdOpen(false);
+                        setCmdQuery("");
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-left hover:bg-[#8c6239]/15"
+                    >
+                      <Icon className="w-4 h-4 text-[#8c6239]" />
+                      <span className="font-medium">{n.label}</span>
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div className="fixed bottom-5 right-5 z-[90] bg-[#23211f] text-white text-xs px-4 py-2.5 rounded-full shadow-xl">
