@@ -801,21 +801,230 @@ function renderAdmin() {
         ${allOrders.map((o) => `<tr><td><a href="#/order/${esc(o.orderNumber)}" style="text-decoration:underline;font-weight:600;">${esc(o.orderNumber)}</a></td><td>${esc(o.guestEmail)}</td><td>${esc(o.shippingAddress?.city || "India")}</td><td>${esc(o.status)}</td><td><strong>${fmtInr(o.grandTotal)}</strong></td></tr>`).join("")}
         </tbody></table>
       </div>`;
-  } else if (state.adminTab === "products") {
+  }
+
+  const LS_CUSTOM = "uphariq_gh_admin_edits_v1";
+  const edits = JSON.parse(localStorage.getItem(LS_CUSTOM) || "{}");
+  const persistEdits = (next) => { localStorage.setItem(LS_CUSTOM, JSON.stringify(next)); };
+
+  window.saveGhProduct = function (e) {
+    e.preventDefault();
+    const slug = document.getElementById("apSlug").value.trim() || document.getElementById("apTitle").value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const existingIdx = DATA.products.findIndex((p) => p.slug === slug);
+    const price = Number(document.getElementById("apPrice").value || 599);
+    const stock = Number(document.getElementById("apStock").value || 25);
+    const imgUrl = document.getElementById("apImg").value.trim() || "./brand/hero-desktop.jpg";
+    const prodObj = {
+      id: existingIdx >= 0 ? DATA.products[existingIdx].id : "prod_" + Date.now(),
+      slug,
+      title: document.getElementById("apTitle").value.trim(),
+      shortDescription: document.getElementById("apShort").value.trim(),
+      descriptionHtml: document.getElementById("apDesc").value.trim() || "<p>300 GSM matte laminated frame.</p>",
+      brand: "Uphariq",
+      sku: "UPH-" + slug.slice(0, 6).toUpperCase(),
+      regularPrice: Math.round(price * 1.25),
+      salePrice: price,
+      isBestSeller: document.getElementById("apBest").checked,
+      tags: ["Uphariq"],
+      category: existingIdx >= 0 ? DATA.products[existingIdx].category : { name: "Personalised Gifts", slug: "personalised-occasion-gifts" },
+      media: existingIdx >= 0 && !document.getElementById("apImg").value.trim() ? DATA.products[existingIdx].media : [{ url: imgUrl, alt: document.getElementById("apTitle").value.trim() }],
+      variants: existingIdx >= 0 ? DATA.products[existingIdx].variants.map((v, i) => (i === 0 ? { ...v, price, stockQuantity: stock } : v)) : [{ id: "v_" + Date.now(), sku: "UPH-" + Date.now(), title: "8x12 inch", price, stockQuantity: stock }],
+      faqs: existingIdx >= 0 ? DATA.products[existingIdx].faqs : [],
+      reviews: existingIdx >= 0 ? DATA.products[existingIdx].reviews : [],
+    };
+    if (existingIdx >= 0) DATA.products[existingIdx] = prodObj;
+    else DATA.products.unshift(prodObj);
+    edits.products = DATA.products;
+    persistEdits(edits);
+    state.editingProdSlug = null;
+    toast("Product saved & published to live storefront!");
+    render();
+  };
+
+  window.saveGhCollection = function (e) {
+    e.preventDefault();
+    const title = document.getElementById("acTitle").value.trim();
+    const slug = document.getElementById("acSlug").value.trim() || title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const desc = document.getElementById("acDesc").value.trim();
+    const checked = Array.from(document.querySelectorAll(".acProdChk:checked")).map((el) => el.value);
+    const idx = DATA.collections.findIndex((c) => c.slug === slug);
+    const colObj = {
+      slug,
+      title,
+      description: desc,
+      collectionType: document.getElementById("acType").value,
+      isFeatured: document.getElementById("acFeat").checked,
+      heroImage: idx >= 0 ? DATA.collections[idx].heroImage : "./brand/hero-desktop.jpg",
+      productSlugs: checked,
+    };
+    if (idx >= 0) DATA.collections[idx] = colObj;
+    else DATA.collections.unshift(colObj);
+    edits.collections = DATA.collections;
+    persistEdits(edits);
+    state.editingColSlug = null;
+    toast("Collection & assigned products saved live!");
+    render();
+  };
+
+  window.saveGhBlog = function (e) {
+    e.preventDefault();
+    const title = document.getElementById("abTitle").value.trim();
+    const slug = document.getElementById("abSlug").value.trim() || title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const idx = DATA.blogs.findIndex((b) => b.slug === slug);
+    const blogObj = {
+      slug,
+      title,
+      category: document.getElementById("abCat").value.trim() || "Guides",
+      excerpt: document.getElementById("abExcerpt").value.trim(),
+      contentHtml: document.getElementById("abHtml").value.trim(),
+      featuredImage: document.getElementById("abImg").value.trim() || (idx >= 0 ? DATA.blogs[idx].featuredImage : ""),
+      readingTimeMin: Math.max(2, Math.round(document.getElementById("abHtml").value.replace(/<[^>]+>/g, " ").split(/\s+/).length / 200)),
+      authorName: "Uphariq Editorial",
+      publishedAt: new Date().toISOString(),
+    };
+    if (idx >= 0) DATA.blogs[idx] = blogObj;
+    else DATA.blogs.unshift(blogObj);
+    edits.blogs = DATA.blogs;
+    persistEdits(edits);
+    state.editingBlogSlug = null;
+    toast("Blog article published to Uphariq Journal!");
+    render();
+  };
+
+  window.saveGhCustomer = function (e) {
+    e.preventDefault();
+    const email = document.getElementById("crmEmail").value.trim().toLowerCase();
+    const idx = DATA.seedCustomers.findIndex((c) => c.email === email);
+    const note = document.getElementById("crmNote")?.value?.trim();
+    const obj = {
+      email,
+      firstName: document.getElementById("crmFirst").value.trim(),
+      lastName: document.getElementById("crmLast").value.trim(),
+      phone: document.getElementById("crmPhone").value.trim(),
+      segment: document.getElementById("crmSeg").value,
+      ordersCount: idx >= 0 ? DATA.seedCustomers[idx].ordersCount : 0,
+      totalSpent: idx >= 0 ? DATA.seedCustomers[idx].totalSpent : 0,
+      acceptsEmailMkt: document.getElementById("crmOptEmail").checked,
+      acceptsWhatsappMkt: document.getElementById("crmOptWa").checked,
+      notes: idx >= 0 ? [...(DATA.seedCustomers[idx].notes || []), ...(note ? [note] : [])] : (note ? [note] : []),
+    };
+    if (idx >= 0) DATA.seedCustomers[idx] = obj;
+    else DATA.seedCustomers.unshift(obj);
+    edits.customers = DATA.seedCustomers;
+    persistEdits(edits);
+    state.editingCustomerEmail = null;
+    toast("Customer 360° CRM profile saved!");
+    render();
+  };
+
+  const fullTabs = [
+    ["overview", "Overview & Analytics"],
+    ["products", "Products & Variants CMS"],
+    ["collections", "Collections CMS (28)"],
+    ["blogs", "Blog CMS (Journal)"],
+    ["orders", "Orders & GST Invoices"],
+    ["crm", "Customers & 360° CRM"],
+    ["homepage", "Homepage Visual CMS"],
+    ["seo", "SEO, Sitemaps & Feeds"],
+    ["integrations", "Integration Manager (18)"],
+  ];
+
+  if (state.adminTab === "products") {
+    const ep = state.editingProdSlug ? DATA.products.find((p) => p.slug === state.editingProdSlug) : null;
     body = `
-      <div class="card" style="overflow-x:auto;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <h3>Catalog (${DATA.products.length} Products · 62 Variants)</h3>
-          <button class="pill-btn" onclick="exportCatalogCsv()">Download CSV</button>
+      <form onsubmit="saveGhProduct(event)" class="card" style="margin-bottom:18px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3>${ep ? "Edit Product: " + esc(ep.title.slice(0, 45)) : "Add New Product"}</h3>
+          ${ep ? `<button type="button" class="pill-btn" onclick="state.editingProdSlug=null;render();">New Instead</button>` : ""}
         </div>
-        <table class="data-table"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Variants</th></tr></thead><tbody>
-        ${DATA.products.map((p) => `<tr><td><a href="#/product/${esc(p.slug)}" style="font-weight:600;">${esc(p.title.slice(0, 65))}</a></td><td>${esc(p.category?.name || "")}</td><td>${fmtInr(p.salePrice || p.regularPrice)}</td><td>${p.variants.length}</td></tr>`).join("")}
+        <div class="grid-3" style="gap:10px;">
+          <input required id="apTitle" class="input" placeholder="Product Title *" value="${esc(ep?.title || "")}" />
+          <input id="apSlug" class="input" placeholder="URL Handle (auto)" value="${esc(ep?.slug || "")}" />
+          <input required id="apPrice" type="number" class="input" placeholder="Price INR *" value="${esc(ep ? (ep.variants[0]?.price || ep.regularPrice) : 599)}" />
+        </div>
+        <div class="grid-3" style="gap:10px;">
+          <input id="apStock" type="number" class="input" placeholder="Stock Qty" value="${esc(ep?.variants[0]?.stockQuantity ?? 30)}" />
+          <input id="apImg" class="input" placeholder="Image URL (optional)" value="${esc(ep?.media[0]?.url || "")}" />
+          <label style="font-size:12px;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="apBest" ${ep?.isBestSeller ? "checked" : ""} /> Best Seller Badge</label>
+        </div>
+        <input id="apShort" class="input" placeholder="Short summary" value="${esc(ep?.shortDescription || "")}" />
+        <textarea id="apDesc" rows="3" class="textarea" placeholder="Description HTML">${esc(ep?.descriptionHtml || "")}</textarea>
+        <div style="display:flex;gap:10px;">
+          <button type="submit" class="btn-primary">${ep ? "Update Product Live" : "Create Product Live"}</button>
+          <button type="button" class="btn-outline" onclick="exportCatalogCsv()">Export CSV</button>
+        </div>
+      </form>
+      <div class="card" style="overflow-x:auto;">
+        <h3 style="margin-bottom:12px;">Catalog (${DATA.products.length} Products)</h3>
+        <table class="data-table"><thead><tr><th>Product</th><th>Price</th><th>Variants</th><th>Action</th></tr></thead><tbody>
+        ${DATA.products.map((p) => `<tr><td><a href="#/product/${esc(p.slug)}" style="font-weight:600;">${esc(p.title.slice(0, 60))}</a></td><td>${fmtInr(p.variants[0]?.price || p.regularPrice)}</td><td>${p.variants.length}</td><td><button class="pill-btn" onclick="state.editingProdSlug='${esc(p.slug)}';render();">Edit</button></td></tr>`).join("")}
         </tbody></table>
       </div>`;
+  } else if (state.adminTab === "collections") {
+    const ec = state.editingColSlug ? DATA.collections.find((c) => c.slug === state.editingColSlug) : null;
+    body = `
+      <form onsubmit="saveGhCollection(event)" class="card" style="margin-bottom:18px;display:flex;flex-direction:column;gap:10px;">
+        <h3>${ec ? "Edit Collection: " + esc(ec.title) : "Create New Collection"}</h3>
+        <div class="grid-3" style="gap:10px;">
+          <input required id="acTitle" class="input" placeholder="Collection Title *" value="${esc(ec?.title || "")}" />
+          <input id="acSlug" class="input" placeholder="Slug (auto)" value="${esc(ec?.slug || "")}" />
+          <select id="acType" class="select">${["CURATED", "OCCASION", "RECIPIENT", "BUDGET", "PERSONALIZED"].map((t) => `<option value="${t}" ${ec?.collectionType === t ? "selected" : ""}>${t}</option>`).join("")}</select>
+        </div>
+        <textarea id="acDesc" rows="2" class="textarea" placeholder="Collection Description">${esc(ec?.description || "")}</textarea>
+        <label style="font-size:12px;"><input type="checkbox" id="acFeat" ${ec?.isFeatured ? "checked" : ""} /> Featured on Homepage</label>
+        <div style="max-height:160px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:10px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:12px;">
+          ${DATA.products.map((p) => `<label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" class="acProdChk" value="${esc(p.slug)}" ${ec?.productSlugs?.includes(p.slug) ? "checked" : ""} /> ${esc(p.title.slice(0, 42))}</label>`).join("")}
+        </div>
+        <button type="submit" class="btn-primary" style="align-self:flex-start;">Save Collection &amp; Products</button>
+      </form>
+      <div class="card" style="overflow-x:auto;">
+        <table class="data-table"><thead><tr><th>Collection</th><th>Type</th><th>Products</th><th>Edit</th></tr></thead><tbody>
+        ${DATA.collections.map((c) => `<tr><td><strong>${esc(c.title)}</strong></td><td>${esc(c.collectionType || "CURATED")}</td><td>${c.productSlugs.length}</td><td><button class="pill-btn" onclick="state.editingColSlug='${esc(c.slug)}';render();">Edit &amp; Assign</button></td></tr>`).join("")}
+        </tbody></table>
+      </div>`;
+  } else if (state.adminTab === "blogs") {
+    const eb = state.editingBlogSlug ? DATA.blogs.find((b) => b.slug === state.editingBlogSlug) : null;
+    body = `
+      <form onsubmit="saveGhBlog(event)" class="card" style="margin-bottom:18px;display:flex;flex-direction:column;gap:10px;">
+        <h3>${eb ? "Edit Blog Post" : "Write New Uphariq Journal Article"}</h3>
+        <div class="grid-3" style="gap:10px;">
+          <input required id="abTitle" class="input" placeholder="Article Headline *" value="${esc(eb?.title || "")}" />
+          <input id="abSlug" class="input" placeholder="URL Slug (auto)" value="${esc(eb?.slug || "")}" />
+          <input id="abCat" class="input" placeholder="Category" value="${esc(eb?.category || "Devotional & Spiritual Guides")}" />
+        </div>
+        <input id="abImg" class="input" placeholder="Featured Image URL" value="${esc(eb?.featuredImage || "")}" />
+        <input id="abExcerpt" class="input" placeholder="Short Meta Description / Excerpt" value="${esc(eb?.excerpt || "")}" />
+        <textarea required id="abHtml" rows="5" class="textarea" placeholder="Article HTML Content">${esc(eb?.contentHtml || "<p>Write your guide here...</p>")}</textarea>
+        <button type="submit" class="btn-primary" style="align-self:flex-start;">Publish Article Live</button>
+      </form>
+      <div class="card"><table class="data-table"><thead><tr><th>Article</th><th>Category</th><th>Edit</th></tr></thead><tbody>
+        ${DATA.blogs.map((b) => `<tr><td><a href="#/blog/${esc(b.slug)}" style="font-weight:600;">${esc(b.title)}</a></td><td>${esc(b.category)}</td><td><button class="pill-btn" onclick="state.editingBlogSlug='${esc(b.slug)}';render();">Edit</button></td></tr>`).join("")}
+      </tbody></table></div>`;
   } else if (state.adminTab === "orders") {
     body = `<div class="card"><h3 style="margin-bottom:12px;">Order Management &amp; GST Invoices</h3><table class="data-table"><thead><tr><th>Order #</th><th>Email</th><th>Payment</th><th>Total</th><th>Receipt</th></tr></thead><tbody>${allOrders.map((o) => `<tr><td><strong>${esc(o.orderNumber)}</strong></td><td>${esc(o.guestEmail)}</td><td>${esc(o.paymentMethod)} (${esc(o.paymentStatus)})</td><td>${fmtInr(o.grandTotal)}</td><td><a href="#/order/${esc(o.orderNumber)}" class="pill-btn">View Invoice</a></td></tr>`).join("")}</tbody></table></div>`;
   } else if (state.adminTab === "crm") {
-    body = `<div class="card"><h3 style="margin-bottom:12px;">Customer CRM Profiles</h3><table class="data-table"><thead><tr><th>Customer</th><th>Segment</th><th>Orders</th><th>LTV</th><th>Consent</th></tr></thead><tbody>${DATA.seedCustomers.map((c) => `<tr><td><strong>${esc(c.firstName)} ${esc(c.lastName || "")}</strong><div style="font-size:11px;color:#797068;">${esc(c.email)}</div></td><td>${esc(c.segment)}</td><td>${c.ordersCount}</td><td>${fmtInr(c.totalSpent)}</td><td>${c.acceptsEmailMkt ? "Email ✓" : "✗"}</td></tr>`).join("")}</tbody></table></div>`;
+    const ecu = state.editingCustomerEmail ? DATA.seedCustomers.find((c) => c.email === state.editingCustomerEmail) : null;
+    body = `
+      <form onsubmit="saveGhCustomer(event)" class="card" style="margin-bottom:18px;display:flex;flex-direction:column;gap:10px;">
+        <h3>${ecu ? "Customer 360° Profile: " + esc(ecu.firstName) : "Add Customer to CRM"}</h3>
+        <div class="grid-4" style="gap:10px;">
+          <input required id="crmFirst" class="input" placeholder="First Name *" value="${esc(ecu?.firstName || "")}" />
+          <input id="crmLast" class="input" placeholder="Last Name" value="${esc(ecu?.lastName || "")}" />
+          <input required type="email" id="crmEmail" class="input" placeholder="Email *" value="${esc(ecu?.email || "")}" />
+          <input id="crmPhone" class="input" placeholder="Phone (+91)" value="${esc(ecu?.phone || "")}" />
+        </div>
+        <div class="grid-3" style="gap:10px;align-items:center;">
+          <select id="crmSeg" class="select">${["NEW", "REPEAT", "HIGH_VALUE", "VIP", "INACTIVE"].map((s) => `<option value="${s}" ${ecu?.segment === s ? "selected" : ""}>Segment: ${s}</option>`).join("")}</select>
+          <input id="crmNote" class="input" placeholder="Add Support / CRM Timeline Note" />
+          <div style="font-size:12px;display:flex;gap:12px;">
+            <label><input type="checkbox" id="crmOptEmail" ${ecu?.acceptsEmailMkt !== false ? "checked" : ""} /> Email Opt-in</label>
+            <label><input type="checkbox" id="crmOptWa" ${ecu?.acceptsWhatsappMkt ? "checked" : ""} /> WhatsApp</label>
+          </div>
+        </div>
+        ${ecu?.notes?.length ? `<div style="font-size:12px;background:var(--linen);padding:10px;border-radius:10px;"><strong>CRM Notes:</strong> ${ecu.notes.map((n) => `<div>• ${esc(n)}</div>`).join("")}</div>` : ""}
+        <button type="submit" class="btn-primary" style="align-self:flex-start;">Save Customer CRM</button>
+      </form>
+      <div class="card"><h3 style="margin-bottom:12px;">Customer CRM Directory (${DATA.seedCustomers.length})</h3><table class="data-table"><thead><tr><th>Customer</th><th>Segment</th><th>Orders</th><th>LTV</th><th>360°</th></tr></thead><tbody>${DATA.seedCustomers.map((c) => `<tr><td><strong>${esc(c.firstName)} ${esc(c.lastName || "")}</strong><div style="font-size:11px;color:#797068;">${esc(c.email)}</div></td><td>${esc(c.segment)}</td><td>${c.ordersCount}</td><td>${fmtInr(c.totalSpent)}</td><td><button class="pill-btn" onclick="state.editingCustomerEmail='${esc(c.email)}';render();">Edit / Notes</button></td></tr>`).join("")}</tbody></table></div>`;
   } else if (state.adminTab === "homepage") {
     body = `
       <div class="card" style="display:flex;flex-direction:column;gap:14px;">
@@ -833,7 +1042,7 @@ function renderAdmin() {
     body = `
       <div class="card" style="display:flex;flex-direction:column;gap:14px;">
         <h3>Technical SEO, Sitemaps &amp; AI Discovery</h3>
-        <p style="font-size:13px;color:var(--green);">✓ SEO Health Score: <strong>98/100</strong> · ${DATA.products.length} indexable products · ${DATA.blogs.length} published guides · Organization JSON-LD active</p>
+        <p style="font-size:13px;color:var(--green);">✓ SEO Health Score: <strong>98/100</strong> · ${DATA.products.length} indexable products · ${DATA.collections.length} collections · ${DATA.blogs.length} published guides</p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <a href="./sitemap.xml" target="_blank" class="pill-btn">sitemap.xml ↗</a>
           <a href="./robots.txt" target="_blank" class="pill-btn">robots.txt ↗</a>
@@ -842,18 +1051,18 @@ function renderAdmin() {
         </div>
       </div>`;
   } else if (state.adminTab === "integrations") {
-    body = `<div class="grid-2">${DATA.integrations.map((it) => `<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong style="font-size:14px;">${esc(it.name)}</strong><span class="badge-save">${esc(it.category)}</span></div><p style="font-size:12px;color:#5b534b;">${esc(it.description)}</p><p style="font-size:11px;color:#797068;margin-top:8px;">Status: Configure credentials in full Next.js server deployment</p></div>`).join("")}</div>`;
+    body = `<div class="grid-2">${DATA.integrations.map((it) => `<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong style="font-size:14px;">${esc(it.name)}</strong><span class="badge-save">${esc(it.category)}</span></div><p style="font-size:12px;color:#5b534b;">${esc(it.description)}</p><p style="font-size:11px;color:#797068;margin-top:8px;">Status: Configure encrypted keys in full Next.js server deployment</p></div>`).join("")}</div>`;
   }
 
   return `
     <div class="admin-layout">
       <aside class="admin-side">
-        <p class="eyebrow" style="padding:4px 10px;">Uphariq Admin</p>
-        ${tabs.map(([id, label]) => `<button class="admin-tab ${state.adminTab === id ? "active" : ""}" onclick="state.adminTab='${id}';render();">${esc(label)}</button>`).join("")}
+        <p class="eyebrow" style="padding:4px 10px;">Uphariq Shopify Admin</p>
+        ${fullTabs.map(([id, label]) => `<button class="admin-tab ${state.adminTab === id ? "active" : ""}" onclick="state.adminTab='${id}';render();">${esc(label)}</button>`).join("")}
       </aside>
       <div style="padding:28px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-          <h1 style="font-size:22px;">${esc(tabs.find((t) => t[0] === state.adminTab)?.[1] || "Admin")}</h1>
+          <h1 style="font-size:22px;">${esc(fullTabs.find((t) => t[0] === state.adminTab)?.[1] || "Admin")}</h1>
           <a href="#/" class="pill-btn">← Storefront</a>
         </div>
         ${body}
@@ -1068,6 +1277,13 @@ fetch("./data/catalog.json")
   .then((r) => r.json())
   .then((json) => {
     DATA = json;
+    try {
+      const saved = JSON.parse(localStorage.getItem("uphariq_gh_admin_edits_v1") || "{}");
+      if (Array.isArray(saved.products) && saved.products.length) DATA.products = saved.products;
+      if (Array.isArray(saved.collections) && saved.collections.length) DATA.collections = saved.collections;
+      if (Array.isArray(saved.blogs) && saved.blogs.length) DATA.blogs = saved.blogs;
+      if (Array.isArray(saved.customers) && saved.customers.length) DATA.seedCustomers = saved.customers;
+    } catch {}
     state.route = getRoute();
     render();
   });
