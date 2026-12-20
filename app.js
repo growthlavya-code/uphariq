@@ -204,15 +204,51 @@ function productCardHtml(p) {
   `;
 }
 
+const OFFER_CYCLE_MS = 30 * 60 * 1000;
+const OFFER_TIMER_KEY = "uphariq_offer_timer_end_v1";
+
+function getOfferTimerParts() {
+  const now = Date.now();
+  let end = 0;
+  try {
+    end = Number(localStorage.getItem(OFFER_TIMER_KEY) || "0");
+    if (!end || end <= now || end - now > OFFER_CYCLE_MS) {
+      end = now + OFFER_CYCLE_MS;
+      localStorage.setItem(OFFER_TIMER_KEY, String(end));
+    }
+  } catch {
+    end = now + OFFER_CYCLE_MS;
+  }
+  const secsTotal = Math.min(1800, Math.max(1, Math.ceil((end - now) / 1000)));
+  const mm = String(Math.floor(secsTotal / 60)).padStart(2, "0");
+  const ss = String(secsTotal % 60).padStart(2, "0");
+  return { mm, ss, formatted: `${mm}:${ss}` };
+}
+
+function tickOfferTimers() {
+  const { mm, ss, formatted } = getOfferTimerParts();
+  document.querySelectorAll(".uphariq-timer-mmss").forEach((el) => { el.textContent = formatted; });
+  document.querySelectorAll(".uphariq-timer-mm").forEach((el) => { el.textContent = mm; });
+  document.querySelectorAll(".uphariq-timer-ss").forEach((el) => { el.textContent = ss; });
+}
+
+if (!window.__uphariqOfferTimerStarted) {
+  window.__uphariqOfferTimerStarted = true;
+  setInterval(tickOfferTimers, 1000);
+}
+
 function renderHeader() {
   const c = calcCart();
+  const t = getOfferTimerParts();
   const cmsOverride = JSON.parse(localStorage.getItem(LS_CMS) || "{}");
   const ann = cmsOverride.announcement || DATA.sections.find((s) => s.key === "announcement-bar")?.title || "Free Shipping Across India Above ₹499 · Code WELCOME10 for 10% Off";
   const r = state.route;
 
   return `
     <div class="announce no-print">
-      ✦ ${esc(ann)} <a href="#/shop">Shop Now</a>
+      ✦ ${esc(ann)}
+      <span class="offer-timer-pill">⏱ Offer Ending In: <strong class="uphariq-timer-mmss">${t.formatted}</strong></span>
+      <a href="#/offers">Claim Offer</a>
     </div>
     <header class="header no-print">
       <div class="container header-inner">
@@ -593,6 +629,20 @@ function renderPdp(slug) {
             <span style="font-size:28px;font-weight:700;">${fmtInr(unitPrice)}</span>
             ${v.compareAtPrice ? `<span class="price-old" style="font-size:16px;">${fmtInr(v.compareAtPrice)}</span>` : ""}
             <span style="font-size:12px;color:#797068;margin-left:10px;">Incl. GST · Buy 2+ for 15% auto-off</span>
+          </div>
+          <div class="offer-timer-strip">
+            <div>
+              <div style="font-size:12.5px;font-weight:700;color:var(--ink);">⏱ Offer Ending In · Extra 10% Off with <span style="color:var(--accent);">WELCOME10</span></div>
+              <div style="font-size:11px;color:#797068;">Resets automatically every 30 minutes · Free shipping above ₹499</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="offer-timer-box">
+                <span class="offer-timer-tile"><span class="uphariq-timer-mm">${getOfferTimerParts().mm}</span>m</span>
+                <span style="color:var(--accent);">:</span>
+                <span class="offer-timer-tile"><span class="uphariq-timer-ss">${getOfferTimerParts().ss}</span>s</span>
+              </div>
+              <button class="pill-btn" onclick="navigator.clipboard?.writeText('WELCOME10');toast('Coupon WELCOME10 copied!');">Copy Code</button>
+            </div>
           </div>
           <div>
             <p style="font-size:12px;font-weight:700;text-transform:uppercase;color:#5b534b;margin-bottom:8px;">Select Size / Finish (${esc(v.title)})</p>
@@ -1200,7 +1250,32 @@ function renderMain() {
   if (r === "/" || r === "") return renderHome();
   if (r === "/shop" || r === "/products") return renderCatalog("Shop All Uphariq Designs", "All 24 real photo frames, devotional wall art & personalised keepsakes.", DATA.products);
   if (r === "/best-sellers") return renderCatalog("Best Sellers", "Most loved devotional and gifting frames across India.", DATA.products.filter((p) => p.isBestSeller));
-  if (r === "/offers") return renderCatalog("Offers & Bundle Savings", "Use WELCOME10 for 10% off, FESTIVE150 for ₹150 off ₹999+, or buy 2+ frames for automatic 15% off.", DATA.products);
+  if (r === "/offers") {
+    const t = getOfferTimerParts();
+    return `
+      <div class="container" style="padding-top:32px;">
+        <div class="offer-timer-banner">
+          <div>
+            <p class="eyebrow" style="color:var(--gold);margin-bottom:6px;">⏱ Live Offer Window · Auto-Resets Every 30 Min</p>
+            <h2 class="editorial" style="font-size:32px;line-height:1.15;margin-bottom:6px;">Offer Ending Soon — Save 10% + 15% Bundle Off</h2>
+            <p style="font-size:13px;color:#cfc5ba;">Use code <strong style="color:#fff;">WELCOME10</strong> at checkout or buy 2+ frames for automatic 15% off.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="offer-timer-banner-tile">
+              <div class="uphariq-timer-mm" style="font-size:24px;font-weight:700;font-family:monospace;">${t.mm}</div>
+              <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);">Min</div>
+            </div>
+            <span style="font-size:22px;font-weight:700;color:var(--gold);">:</span>
+            <div class="offer-timer-banner-tile">
+              <div class="uphariq-timer-ss" style="font-size:24px;font-weight:700;font-family:monospace;">${t.ss}</div>
+              <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);">Sec</div>
+            </div>
+            <button class="btn-outline" style="background:var(--gold);color:var(--ink);border-color:var(--gold);" onclick="navigator.clipboard?.writeText('WELCOME10');toast('Coupon WELCOME10 copied!');">Copy WELCOME10</button>
+          </div>
+        </div>
+      </div>
+      ${renderCatalog("Offers & Bundle Savings", "Use WELCOME10 for 10% off, FESTIVE150 for ₹150 off ₹999+, or buy 2+ frames for automatic 15% off.", DATA.products)}`;
+  }
   if (r === "/wishlist") return renderCatalog("Your Saved Wishlist", "Frames you saved for later.", DATA.products.filter((p) => state.wishlist.includes(p.slug)));
   if (r === "/collections") {
     return `<div class="container section"><h1 class="editorial" style="font-size:40px;margin-bottom:24px;">All Uphariq Collections</h1><div class="grid-3">${DATA.collections.map((c) => `<a href="#/collection/${esc(c.slug)}" class="col-card"><img src="${esc(c.heroImage)}" alt="${esc(c.title)}" loading="lazy" /><div class="col-card-body"><div style="font-size:11px;color:#e1c3a5;">${c.productSlugs.length} Items</div><h3 style="font-size:20px;">${esc(c.title)}</h3></div></a>`).join("")}</div></div>`;
