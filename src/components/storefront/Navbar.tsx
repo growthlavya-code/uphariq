@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useStore } from "./StoreProvider";
 import { formatInr } from "@/lib/commerce";
+import { OfferCountdownTimer } from "./OfferCountdownTimer";
 
 interface NavItem {
   label: string;
@@ -125,8 +126,9 @@ export function Navbar({
             {announcement ||
               "Free Shipping Across India on Orders Above ₹499 · Use Code WELCOME10 for 10% Off"}
           </span>
-          <Link href="/shop" className="underline underline-offset-4 text-[#e7dfd5] hover:text-white ml-1">
-            Shop Now
+          <OfferCountdownTimer variant="bar" label="Offer Ending In" />
+          <Link href="/offers" className="underline underline-offset-4 text-[#e7dfd5] hover:text-white ml-1">
+            Claim Offer
           </Link>
         </div>
       </div>

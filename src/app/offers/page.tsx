@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { CatalogView } from "@/components/storefront/CatalogView";
+import { OfferCountdownTimer } from "@/components/storefront/OfferCountdownTimer";
 import { getCatalogData } from "@/lib/catalog-queries";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ export default async function OffersPage() {
   return (
     <StorefrontShell>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+        <OfferCountdownTimer variant="banner" label="Offer Ending In" couponCode="WELCOME10" />
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-2">
           {discounts.map((d) => (
             <div key={d.id} className="bg-white border border-[#e5ddd3] rounded-2xl p-4 space-y-1.5">

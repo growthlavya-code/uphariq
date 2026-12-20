@@ -18,6 +18,7 @@ import {
 import { useStore } from "./StoreProvider";
 import { formatInr } from "@/lib/commerce";
 import { ProductCard, ProductCardData } from "./ProductCard";
+import { OfferCountdownTimer } from "./OfferCountdownTimer";
 
 interface ProductDetailProps {
   product: {
@@ -274,6 +275,9 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
             )}
             <span className="text-xs text-[#797068]">Inclusive of GST · Buy 2+ for 15% auto-off</span>
           </div>
+
+          {/* 30-Minute Auto-Reset Offer Timer */}
+          <OfferCountdownTimer variant="pdp" label="Offer Ending In" couponCode="WELCOME10" />
 
           {/* Variants */}
           {product.variants.length > 0 && (
