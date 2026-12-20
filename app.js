@@ -1,0 +1,1058 @@
+/* Uphariq Live Static Storefront & Admin Engine (GitHub Pages Edition) */
+let DATA = null;
+const LS_CART = "uphariq_gh_cart_v1";
+const LS_WISHLIST = "uphariq_gh_wl_v1";
+const LS_ORDERS = "uphariq_gh_orders_v1";
+const LS_CMS = "uphariq_gh_cms_v1";
+
+const state = {
+  route: "/",
+  cartOpen: false,
+  aiOpen: false,
+  aiMessages: [
+    {
+      role: "assistant",
+      text: "Namaste! I am the Uphariq Gift & Decor Concierge. Ask for pooja room frames, gifts under ₹600, Vastu office frames, or shipping & return policies.",
+      recs: [],
+    },
+  ],
+  cart: JSON.parse(localStorage.getItem(LS_CART) || "[]"),
+  wishlist: JSON.parse(localStorage.getItem(LS_WISHLIST) || "[]"),
+  orders: JSON.parse(localStorage.getItem(LS_ORDERS) || "[]"),
+  coupon: "",
+  giftCard: "",
+  searchQ: "",
+  filterCat: "",
+  filterMaxPrice: 2000,
+  sort: "featured",
+  adminTab: "overview",
+  pdpVariantIdx: 0,
+  pdpImg: null,
+  pdpGiftMsg: "",
+  pdpCustomName: "",
+  pdpPinResult: null,
+};
+
+function fmtInr(n) {
+  const num = Number(n || 0);
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: num % 1 === 0 ? 0 : 2,
+  }).format(num);
+}
+
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(window.__toastT);
+  window.__toastT = setTimeout(() => el.classList.add("hidden"), 3000);
+}
+
+function saveState() {
+  localStorage.setItem(LS_CART, JSON.stringify(state.cart));
+  localStorage.setItem(LS_WISHLIST, JSON.stringify(state.wishlist));
+  localStorage.setItem(LS_ORDERS, JSON.stringify(state.orders));
+}
+
+function checkPin(pin) {
+  const c = String(pin || "").trim();
+  if (!/^[1-9][0-9]{5}$/.test(c)) return { serviceable: false };
+  const map = {
+    "34": { state: "Rajasthan", city: "Jodhpur / Rajasthan", min: 2, max: 3, rate: 49 },
+    "30": { state: "Rajasthan", city: "Jaipur / Rajasthan", min: 2, max: 4, rate: 49 },
+    "38": { state: "Gujarat", city: "Ahmedabad / Gujarat", min: 3, max: 4, rate: 59 },
+    "39": { state: "Gujarat", city: "Surat / Gujarat", min: 3, max: 4, rate: 59 },
+    "11": { state: "Delhi NCR", city: "New Delhi / NCR", min: 3, max: 5, rate: 59 },
+    "40": { state: "Maharashtra", city: "Mumbai / Thane", min: 3, max: 5, rate: 69 },
+    "41": { state: "Maharashtra", city: "Pune / Maharashtra", min: 3, max: 5, rate: 69 },
+    "56": { state: "Karnataka", city: "Bengaluru", min: 4, max: 6, rate: 79 },
+    "50": { state: "Telangana", city: "Hyderabad", min: 4, max: 6, rate: 79 },
+    "60": { state: "Tamil Nadu", city: "Chennai", min: 4, max: 6, rate: 79 },
+    "70": { state: "West Bengal", city: "Kolkata", min: 4, max: 6, rate: 79 },
+  };
+  const z = map[c.slice(0, 2)] || { state: "India", city: "Pan-India Serviceable Zone", min: 4, max: 7, rate: 79 };
+  return { serviceable: true, codAvailable: true, ...z };
+}
+
+function calcCart(paymentMethod = "UPI", shipState = "") {
+  let subtotal = 0;
+  let totalQty = 0;
+  const items = state.cart
+    .map((ci) => {
+      const p = DATA.products.find((x) => x.slug === ci.slug);
+      if (!p) return null;
+      const v = p.variants.find((x) => x.sku === ci.sku) || p.variants[0];
+      const extra = ci.customName ? 99 : 0;
+      const unit = Number(v.price) + extra;
+      const line = unit * ci.qty;
+      subtotal += line;
+      totalQty += ci.qty;
+      return { ...ci, product: p, variant: v, unit, line };
+    })
+    .filter(Boolean);
+
+  let discountTotal = 0;
+  let appliedCode = null;
+  const code = state.coupon.trim().toUpperCase();
+  const explicit = code ? DATA.discounts.find((d) => d.code === code) : null;
+  const candidates = explicit ? [explicit] : DATA.discounts.filter((d) => d.isAutomatic);
+  for (const d of candidates) {
+    if (d.minOrderAmount && subtotal < d.minOrderAmount) continue;
+    if (d.minQuantity && totalQty < d.minQuantity) continue;
+    if (d.type === "PERCENTAGE" || d.type === "BUY_MORE_SAVE_MORE") {
+      const amt = Math.min(d.maxDiscountAmount || 1000, (subtotal * d.value) / 100);
+      if (amt > discountTotal) { discountTotal = Math.round(amt * 100) / 100; appliedCode = d.code; }
+    } else if (d.type === "FIXED_AMOUNT") {
+      const amt = Math.min(subtotal, d.value);
+      if (amt > discountTotal) { discountTotal = amt; appliedCode = d.code; }
+    }
+  }
+
+  const afterDisc = Math.max(0, subtotal - discountTotal);
+  const shipping = subtotal === 0 || afterDisc >= 499 ? 0 : 69;
+  const codFee = paymentMethod === "COD" ? 49 : 0;
+  let gcTotal = 0;
+  if (state.giftCard.trim().toUpperCase() === "UPH-GIFT-500") {
+    gcTotal = Math.min(afterDisc + shipping + codFee, 500);
+  }
+  const grandTotal = Math.max(0, afterDisc + shipping + codFee - gcTotal);
+  const taxTotal = Math.round(((afterDisc * 12) / 112) * 100) / 100;
+  const interstate = shipState && !shipState.toLowerCase().includes("rajasthan");
+
+  return { items, subtotal, totalQty, discountTotal, appliedCode, shipping, codFee, gcTotal, grandTotal, taxTotal, interstate };
+}
+
+function addToCart(slug, sku, qty = 1, customName = "", giftMessage = "") {
+  const idx = state.cart.findIndex((i) => i.slug === slug && i.sku === sku && i.customName === customName && i.giftMessage === giftMessage);
+  if (idx >= 0) state.cart[idx].qty += qty;
+  else state.cart.push({ slug, sku, qty, customName, giftMessage });
+  saveState();
+  state.cartOpen = true;
+  toast("Added to your Uphariq bag");
+  render();
+}
+
+function toggleWishlist(slug) {
+  if (state.wishlist.includes(slug)) {
+    state.wishlist = state.wishlist.filter((s) => s !== slug);
+    toast("Removed from wishlist");
+  } else {
+    state.wishlist.push(slug);
+    toast("Saved to wishlist");
+  }
+  saveState();
+  render();
+}
+
+function navTo(hash) {
+  window.location.hash = hash;
+}
+
+function getRoute() {
+  const h = window.location.hash.replace(/^#/, "") || "/";
+  return h.startsWith("/") ? h : "/" + h;
+}
+
+function productCardHtml(p) {
+  const minPrice = p.variants.length ? Math.min(...p.variants.map((v) => v.price)) : p.regularPrice;
+  const hasSave = p.regularPrice > minPrice;
+  const pct = hasSave ? Math.round(((p.regularPrice - minPrice) / p.regularPrice) * 100) : 0;
+  const wl = state.wishlist.includes(p.slug);
+  const firstSku = p.variants[0]?.sku || p.sku;
+  const img = p.media[0]?.url || "./brand/hero-desktop.jpg";
+
+  return `
+    <article class="prod-card">
+      <div class="prod-img-wrap">
+        <a href="#/product/${esc(p.slug)}">
+          <img src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" />
+        </a>
+        <div class="prod-badges">
+          ${p.isBestSeller ? '<span class="badge-dark">Best Seller</span>' : ""}
+          ${hasSave && pct >= 10 ? `<span class="badge-save">Save ${pct}%</span>` : ""}
+        </div>
+        <div class="prod-actions">
+          <button class="mini-round ${wl ? "active" : ""}" onclick="toggleWishlist('${esc(p.slug)}')" title="Wishlist">${wl ? "♥" : "♡"}</button>
+        </div>
+        <button class="quick-add" onclick="addToCart('${esc(p.slug)}','${esc(firstSku)}',1)">+ Quick Add · ${fmtInr(minPrice)}</button>
+      </div>
+      <div class="prod-body">
+        <div>
+          <p class="prod-cat">${esc(p.category?.name || "Wall Art")}</p>
+          <a href="#/product/${esc(p.slug)}" class="prod-title">${esc(p.title)}</a>
+        </div>
+        <div class="prod-price-row">
+          <div>
+            <span class="price-now">${p.variants.length > 1 ? "From " : ""}${fmtInr(minPrice)}</span>
+            ${hasSave ? `<span class="price-old">${fmtInr(p.regularPrice)}</span>` : ""}
+          </div>
+          ${p.variants.length > 1 ? `<span style="font-size:11px;color:#797068;">${p.variants.length} options</span>` : ""}
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function renderHeader() {
+  const c = calcCart();
+  const cmsOverride = JSON.parse(localStorage.getItem(LS_CMS) || "{}");
+  const ann = cmsOverride.announcement || DATA.sections.find((s) => s.key === "announcement-bar")?.title || "Free Shipping Across India Above ₹499 · Code WELCOME10 for 10% Off";
+  const r = state.route;
+
+  return `
+    <div class="announce no-print">
+      ✦ ${esc(ann)} <a href="#/shop">Shop Now</a>
+    </div>
+    <header class="header no-print">
+      <div class="container header-inner">
+        <a href="#/" class="brand">
+          <span class="brand-mark">U</span>
+          <span>
+            <span class="brand-name">UPHARIQ</span>
+            <span class="brand-sub">Art &amp; Personalised Gifts</span>
+          </span>
+        </a>
+        <nav class="nav">
+          <a href="#/" class="${r === "/" ? "active" : ""}">Home</a>
+          <a href="#/shop" class="${r === "/shop" ? "active" : ""}">Shop All</a>
+          <a href="#/collections" class="${r.startsWith("/collection") ? "active" : ""}">Collections</a>
+          <a href="#/best-sellers" class="${r === "/best-sellers" ? "active" : ""}">Best Sellers</a>
+          <a href="#/offers" class="${r === "/offers" ? "active" : ""}">Offers</a>
+          <a href="#/blog" class="${r.startsWith("/blog") ? "active" : ""}">Journal</a>
+          <a href="#/track-order" class="${r === "/track-order" ? "active" : ""}">Track Order</a>
+        </nav>
+        <div class="header-actions">
+          <a href="#/wishlist" class="icon-btn" title="Wishlist">♡ ${state.wishlist.length ? `<span class="badge-count">${state.wishlist.length}</span>` : ""}</a>
+          <a href="#/admin" class="pill-btn">Admin</a>
+          <button class="icon-btn" onclick="state.cartOpen=true;render();" title="Shopping Bag">
+            🛍 Bag ${c.totalQty ? `<span class="badge-count">${c.totalQty}</span>` : ""}
+          </button>
+        </div>
+      </div>
+    </header>
+  `;
+}
+
+function renderFooter() {
+  return `
+    <footer class="footer no-print">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="brand" style="margin-bottom:14px;">
+              <span class="brand-mark" style="background:#faf8f5;color:#23211f;">U</span>
+              <span class="brand-name" style="color:#fff;">UPHARIQ</span>
+            </div>
+            <p style="font-size:13px;line-height:1.65;margin-bottom:14px;">
+              Uphariq creates personalised photo frames, divine wall art, pooja room decor, and inspirational quote frames crafted in Jodhpur for Indian homes.
+            </p>
+            <p style="font-size:12px;">📍 Jodhpur, Rajasthan 342005, India<br/>📞 +91 9166279396<br/>✉ Uphariq@gmail.com</p>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <ul>
+              <li><a href="#/shop">Shop All 24 Frames</a></li>
+              <li><a href="#/collections">All 12 Collections</a></li>
+              <li><a href="#/best-sellers">Best Sellers</a></li>
+              <li><a href="#/offers">Offers &amp; Bundles</a></li>
+              <li><a href="#/blog">Uphariq Journal (10 Guides)</a></li>
+              <li><a href="#/track-order">Track Order</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Policies &amp; Care</h4>
+            <ul>
+              <li><a href="#/page/about-us">About Us</a></li>
+              <li><a href="#/contact">Contact Us</a></li>
+              <li><a href="#/faqs">FAQs</a></li>
+              <li><a href="#/page/shipping-policy">Shipping Policy</a></li>
+              <li><a href="#/page/return-and-refund-policy">Return &amp; Refund Policy</a></li>
+              <li><a href="#/page/cancellation-policy">Cancellation Policy</a></li>
+              <li><a href="#/page/privacy-policy">Privacy Policy</a></li>
+              <li><a href="#/page/terms-and-conditions">Terms &amp; Conditions</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Platform &amp; SEO</h4>
+            <ul>
+              <li><a href="#/admin">Shopify-Level Admin Console</a></li>
+              <li><a href="./sitemap.xml" target="_blank">XML Sitemap ↗</a></li>
+              <li><a href="./robots.txt" target="_blank">robots.txt ↗</a></li>
+              <li><a href="./llms.txt" target="_blank">llms.txt (AI Search) ↗</a></li>
+              <li><a href="https://github.com/growthlavya-code/uphariq" target="_blank">Full-Stack Next.js + Postgres Repo ↗</a></li>
+            </ul>
+          </div>
+        </div>
+        <div style="border-top:1px solid #36312d;padding-top:18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:12px;color:#9f958b;">
+          <span>© 2026 Uphariq Enterprises, Jodhpur. All rights reserved.</span>
+          <span>Live GitHub Pages Storefront · Full PostgreSQL/Next.js 16 Stack in main branch</span>
+        </div>
+      </div>
+    </footer>
+  `;
+}
+
+function renderHome() {
+  const cmsOverride = JSON.parse(localStorage.getItem(LS_CMS) || "{}");
+  const hero = DATA.sections.find((s) => s.key === "hero-banner") || {};
+  const trust = DATA.sections.find((s) => s.key === "trust-pillars") || {};
+  const story = DATA.sections.find((s) => s.key === "brand-story") || {};
+  const spaces = DATA.sections.find((s) => s.key === "space-guide") || {};
+  const featuredCols = DATA.collections.filter((c) => c.isFeatured).slice(0, 6);
+  const featuredProds = DATA.products.slice(0, 8);
+  const reviews = DATA.products.flatMap((p) => p.reviews).slice(0, 3);
+
+  return `
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">Handcrafted in Jodhpur · Pan-India Gifting</p>
+          <h1 class="editorial">${esc(cmsOverride.heroTitle || hero.title)}</h1>
+          <p class="lead">${esc(cmsOverride.heroSubtitle || hero.subtitle)}</p>
+          <div class="hero-ctas">
+            <a href="#/shop" class="btn-primary">Shop Personalised Gifts →</a>
+            <a href="#/collections" class="btn-outline">Explore Collections</a>
+          </div>
+          <div class="hero-trust">
+            <div>✦ 300 GSM Matte Art</div>
+            <div>🚚 Free Shipping ₹499+</div>
+            <div>🛡 Corner-Safe Packing</div>
+          </div>
+        </div>
+        <div class="hero-media">
+          <img src="./brand/hero-desktop.jpg" alt="Uphariq Personalised Photo Frames and Wall Art" />
+          <div class="hero-caption">
+            <div>
+              <div style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#d4b08c;">Ready to Hang</div>
+              <div style="font-size:13px;font-weight:500;">Glassfree Black Fiber Frames · 8×12 &amp; 12×18 in</div>
+            </div>
+            <a href="#/best-sellers" style="background:#faf8f5;color:#23211f;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;">Best Sellers</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Curated Categories</p>
+            <h2 class="editorial">Explore Uphariq Art &amp; Gift Collections</h2>
+          </div>
+          <a href="#/collections" style="font-size:14px;font-weight:600;">View All 12 Collections →</a>
+        </div>
+        <div class="grid-3">
+          ${featuredCols
+            .map(
+              (c) => `
+            <a href="#/collection/${esc(c.slug)}" class="col-card">
+              <img src="${esc(c.heroImage)}" alt="${esc(c.title)}" loading="lazy" />
+              <div class="col-card-body">
+                <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#e1c3a5;">${c.productSlugs.length} Designs</div>
+                <h3 style="font-size:20px;font-weight:600;margin-top:2px;">${esc(c.title)}</h3>
+              </div>
+            </a>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Most Loved Across India</p>
+            <h2 class="editorial">Spiritual &amp; Personalised Wall Frames</h2>
+          </div>
+          <a href="#/shop" style="font-size:14px;font-weight:600;">Browse All ${DATA.products.length} Designs →</a>
+        </div>
+        <div class="grid-4">${featuredProds.map(productCardHtml).join("")}</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div style="text-align:center;max-width:620px;margin:0 auto 34px;">
+          <h2 class="editorial" style="font-size:36px;">${esc(trust.title || "Why Customers Trust Uphariq")}</h2>
+          <p style="color:#5b534b;margin-top:6px;">${esc(trust.subtitle || "")}</p>
+        </div>
+        <div class="grid-3">
+          ${(trust.config?.items || [])
+            .map(
+              (it) => `
+            <div class="card">
+              <h3 style="font-size:16px;margin-bottom:6px;">✓ ${esc(it.title)}</h3>
+              <p style="font-size:13.5px;color:#5b534b;">${esc(it.desc)}</p>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-dark">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow" style="color:#d4b08c;">Our Philosophy</p>
+          <h2 class="editorial" style="font-size:44px;color:#fff;line-height:1.1;margin-bottom:16px;">${esc(story.title || "More Than Gifts, Pieces With Meaning")}</h2>
+          <p style="color:#d9cfc3;margin-bottom:16px;">${esc(story.config?.body || "")}</p>
+          <p class="editorial" style="font-style:italic;font-size:22px;color:#e1c3a5;margin-bottom:24px;">${esc(story.subtitle || "")}</p>
+          <a href="#/page/about-us" class="btn-outline">Read Our Story →</a>
+        </div>
+        <div class="hero-media" style="border-color:#3d3731;">
+          <img src="${esc(story.config?.image || "./brand/hero-desktop.jpg")}" alt="Uphariq Living Room Wall Art" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div style="text-align:center;margin-bottom:34px;">
+          <p class="eyebrow">Shop By Room</p>
+          <h2 class="editorial" style="font-size:36px;">${esc(spaces.title || "Perfect For Every Space")}</h2>
+        </div>
+        <div class="grid-3">
+          ${(spaces.config?.spaces || [])
+            .map(
+              (sp) => `
+            <a href="#/shop" class="prod-card">
+              <div style="aspect-ratio:16/10;overflow:hidden;background:#f3efe9;">
+                <img src="${esc(sp.image)}" alt="${esc(sp.title)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;" />
+              </div>
+              <div style="padding:16px;">
+                <h3 style="font-size:16px;margin-bottom:4px;">${esc(sp.title)}</h3>
+                <p style="font-size:13px;color:#5b534b;">${esc(sp.desc)}</p>
+              </div>
+            </a>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white">
+      <div class="container">
+        <div style="text-align:center;margin-bottom:34px;">
+          <p class="eyebrow">Verified Stories</p>
+          <h2 class="editorial" style="font-size:36px;">What Our Customers Say</h2>
+        </div>
+        <div class="grid-3">
+          ${reviews
+            .map(
+              (r) => `
+            <blockquote class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+              <div>
+                <div style="color:#c48b3b;margin-bottom:8px;">★★★★★</div>
+                <p style="font-size:14px;color:#443e38;">“${esc(r.body)}”</p>
+              </div>
+              <footer style="border-top:1px solid #f0eae2;padding-top:10px;">
+                <strong style="font-size:14px;">${esc(r.authorName)}</strong>
+                <div style="font-size:12px;color:#797068;">${esc(r.authorCity || "India")}</div>
+              </footer>
+            </blockquote>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Guides &amp; Inspiration</p>
+            <h2 class="editorial">Latest From the Uphariq Journal</h2>
+          </div>
+          <a href="#/blog" style="font-size:14px;font-weight:600;">All ${DATA.blogs.length} Articles →</a>
+        </div>
+        <div class="grid-3">
+          ${DATA.blogs
+            .slice(0, 3)
+            .map(
+              (b) => `
+            <a href="#/blog/${esc(b.slug)}" class="prod-card">
+              ${b.featuredImage ? `<div style="aspect-ratio:16/10;overflow:hidden;"><img src="${esc(b.featuredImage)}" alt="${esc(b.title)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;" /></div>` : ""}
+              <div style="padding:18px;display:flex;flex-direction:column;gap:8px;">
+                <span style="font-size:11px;color:#8c6239;font-weight:600;">${esc(b.category)} · ${b.readingTimeMin} min read</span>
+                <h3 style="font-size:16px;line-height:1.35;">${esc(b.title)}</h3>
+                <p style="font-size:12.5px;color:#5b534b;">${esc((b.excerpt || "").slice(0, 120))}...</p>
+              </div>
+            </a>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white">
+      <div class="container" style="max-width:820px;">
+        <h2 class="editorial" style="font-size:36px;text-align:center;margin-bottom:28px;">Frequently Asked Questions</h2>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          ${DATA.globalFaqs
+            .map(
+              (f) => `
+            <details class="card" style="padding:18px;">
+              <summary style="font-weight:600;font-size:15px;cursor:pointer;">${esc(f.q)}</summary>
+              <p style="margin-top:10px;font-size:14px;color:#544c44;">${esc(f.a)}</p>
+            </details>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderCatalog(title, subtitle, list) {
+  const q = state.searchQ.trim().toLowerCase();
+  let filtered = list.filter((p) => {
+    if (state.filterCat && p.category?.slug !== state.filterCat) return false;
+    const minP = Math.min(...p.variants.map((v) => v.price));
+    if (minP > state.filterMaxPrice) return false;
+    if (q) {
+      const hay = `${p.title} ${p.shortDescription || ""} ${p.tags.join(" ")}`.toLowerCase();
+      return q.split(/\s+/).every((t) => hay.includes(t));
+    }
+    return true;
+  });
+  if (state.sort === "price_asc") filtered.sort((a, b) => Math.min(...a.variants.map((v) => v.price)) - Math.min(...b.variants.map((v) => v.price)));
+  if (state.sort === "price_desc") filtered.sort((a, b) => Math.min(...b.variants.map((v) => v.price)) - Math.min(...a.variants.map((v) => v.price)));
+
+  return `
+    <div class="container section" style="padding-top:36px;">
+      <div style="border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:24px;">
+        <h1 class="editorial" style="font-size:40px;">${esc(title)}</h1>
+        <p style="color:#5b534b;margin-top:4px;">${esc(subtitle)}</p>
+      </div>
+      <div class="card" style="padding:16px;margin-bottom:26px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+        <input class="input" style="max-width:280px;" placeholder="Search frames, deities, quotes..." value="${esc(state.searchQ)}" oninput="state.searchQ=this.value;render();" />
+        <select class="select" style="max-width:220px;" onchange="state.filterCat=this.value;render();">
+          <option value="">All Categories</option>
+          ${DATA.categories.map((c) => `<option value="${esc(c.slug)}" ${state.filterCat === c.slug ? "selected" : ""}>${esc(c.name)}</option>`).join("")}
+        </select>
+        <label style="font-size:12px;display:flex;align-items:center;gap:8px;">
+          Max: <strong>${fmtInr(state.filterMaxPrice)}</strong>
+          <input type="range" min="200" max="2000" step="50" value="${state.filterMaxPrice}" onchange="state.filterMaxPrice=Number(this.value);render();" />
+        </label>
+        <select class="select" style="max-width:190px;" onchange="state.sort=this.value;render();">
+          <option value="featured" ${state.sort === "featured" ? "selected" : ""}>Sort: Featured</option>
+          <option value="price_asc" ${state.sort === "price_asc" ? "selected" : ""}>Price: Low to High</option>
+          <option value="price_desc" ${state.sort === "price_desc" ? "selected" : ""}>Price: High to Low</option>
+        </select>
+      </div>
+      <p style="font-size:12px;color:#797068;margin-bottom:16px;">Showing ${filtered.length} product(s)</p>
+      <div class="grid-4">${filtered.map(productCardHtml).join("")}</div>
+    </div>
+  `;
+}
+
+function renderPdp(slug) {
+  const p = DATA.products.find((x) => x.slug === slug);
+  if (!p) return `<div class="container section"><h1>Product not found</h1><a href="#/shop" class="btn-primary">Back to Shop</a></div>`;
+  const v = p.variants[state.pdpVariantIdx] || p.variants[0];
+  const img = state.pdpImg || v.imageUrl || p.media[0]?.url || "./brand/hero-desktop.jpg";
+  const unitPrice = Number(v.price) + (state.pdpCustomName.trim() ? 99 : 0);
+  const related = DATA.products.filter((x) => x.slug !== p.slug && x.category?.slug === p.category?.slug).slice(0, 4);
+
+  return `
+    <div class="container section" style="padding-top:28px;">
+      <p style="font-size:12px;color:#797068;margin-bottom:20px;">
+        <a href="#/">Home</a> / <a href="#/shop">Shop</a> / <strong>${esc(p.title)}</strong>
+      </p>
+      <div class="pdp-grid">
+        <div>
+          <div class="pdp-main-img" onmousemove="this.firstElementChild.style.transform='scale(1.6)';this.firstElementChild.style.transformOrigin=((event.offsetX/this.offsetWidth)*100)+'% '+((event.offsetY/this.offsetHeight)*100)+'%'" onmouseleave="this.firstElementChild.style.transform='scale(1)'">
+            <img src="${esc(img)}" alt="${esc(p.title)}" />
+          </div>
+          ${p.media.length > 1 ? `<div class="pdp-thumbs">${p.media.slice(0, 6).map((m) => `<button class="pdp-thumb ${img === m.url ? "active" : ""}" onclick="state.pdpImg='${esc(m.url)}';render();"><img src="${esc(m.url)}" alt="" /></button>`).join("")}</div>` : ""}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div>
+            <p class="eyebrow">${esc(p.brand)} · ${esc(p.category?.name || "Wall Art")} · SKU ${esc(v.sku)}</p>
+            <h1 style="font-size:28px;line-height:1.25;">${esc(p.title)}</h1>
+          </div>
+          <div style="border-bottom:1px solid var(--border);padding-bottom:14px;">
+            <span style="font-size:28px;font-weight:700;">${fmtInr(unitPrice)}</span>
+            ${v.compareAtPrice ? `<span class="price-old" style="font-size:16px;">${fmtInr(v.compareAtPrice)}</span>` : ""}
+            <span style="font-size:12px;color:#797068;margin-left:10px;">Incl. GST · Buy 2+ for 15% auto-off</span>
+          </div>
+          <div>
+            <p style="font-size:12px;font-weight:700;text-transform:uppercase;color:#5b534b;margin-bottom:8px;">Select Size / Finish (${esc(v.title)})</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              ${p.variants
+                .map(
+                  (vr, idx) => `
+                <button class="variant-chip ${idx === state.pdpVariantIdx ? "active" : ""}" onclick="state.pdpVariantIdx=${idx};state.pdpImg=${vr.imageUrl ? `'${esc(vr.imageUrl)}'` : "null"};render();">
+                  ${esc(vr.title)} · ${fmtInr(vr.price)}
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+            <p style="font-size:12px;color:var(--green);margin-top:8px;">✓ In Stock (${v.stockQuantity} units ready in Jodhpur)</p>
+          </div>
+
+          <div class="card" style="background:#f7f3ed;padding:16px;display:flex;flex-direction:column;gap:10px;">
+            <strong style="font-size:13px;">🎁 Optional Personalisation &amp; Gift Note</strong>
+            <input class="input" placeholder="Complimentary gift message card (Free)" value="${esc(state.pdpGiftMsg)}" oninput="state.pdpGiftMsg=this.value;" />
+            <input class="input" placeholder="Custom engraved name / date plaque (+₹99)" value="${esc(state.pdpCustomName)}" oninput="state.pdpCustomName=this.value;render();" />
+          </div>
+
+          <div style="display:flex;gap:10px;">
+            <button class="btn-primary" style="flex:1;" onclick="addToCart('${esc(p.slug)}','${esc(v.sku)}',1,state.pdpCustomName,state.pdpGiftMsg)">
+              Add to Bag · ${fmtInr(unitPrice)}
+            </button>
+            <button class="btn-outline" onclick="toggleWishlist('${esc(p.slug)}')">${state.wishlist.includes(p.slug) ? "♥ Saved" : "♡ Save"}</button>
+          </div>
+
+          <div class="card" style="padding:14px;">
+            <p style="font-size:12px;font-weight:600;margin-bottom:8px;">🚚 Check Indian PIN Code Delivery &amp; COD</p>
+            <div style="display:flex;gap:8px;">
+              <input id="pinInput" class="input" maxlength="6" placeholder="Enter 6-digit PIN (e.g. 400050)" />
+              <button class="pill-btn" onclick="state.pdpPinResult=checkPin(document.getElementById('pinInput').value);render();">Check</button>
+            </div>
+            ${state.pdpPinResult ? (state.pdpPinResult.serviceable ? `<p style="font-size:12px;color:var(--green);margin-top:8px;">✓ Delivers to <strong>${esc(state.pdpPinResult.city)}</strong> in <strong>${state.pdpPinResult.min}–${state.pdpPinResult.max} business days</strong> · UPI &amp; COD Available</p>` : `<p style="font-size:12px;color:#b91c1c;margin-top:8px;">Enter a valid 6-digit Indian PIN code.</p>`) : ""}
+          </div>
+        </div>
+      </div>
+
+      <div class="pdp-grid" style="margin-top:48px;border-top:1px solid var(--border);padding-top:36px;">
+        <div class="prose">
+          <h2>About This Piece</h2>
+          ${p.descriptionHtml}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          ${p.specifications ? `<div class="card"><h3 style="margin-bottom:12px;">Specifications</h3>${Object.entries(p.specifications).map(([k, val]) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f0eae2;font-size:13px;"><span style="color:#797068;">${esc(k)}</span><span style="text-align:right;">${esc(val)}</span></div>`).join("")}</div>` : ""}
+          <div class="card">
+            <h3 style="margin-bottom:12px;">Product Q&amp;A</h3>
+            ${p.faqs.map((f) => `<details style="padding:8px 0;border-bottom:1px solid #f0eae2;"><summary style="font-size:13px;font-weight:600;cursor:pointer;">${esc(f.q)}</summary><p style="font-size:12.5px;color:#544c44;margin-top:6px;">${esc(f.a)}</p></details>`).join("")}
+          </div>
+        </div>
+      </div>
+
+      ${related.length ? `<div style="margin-top:52px;"><h2 class="editorial" style="font-size:30px;margin-bottom:20px;">You May Also Love</h2><div class="grid-4">${related.map(productCardHtml).join("")}</div></div>` : ""}
+    </div>
+  `;
+}
+
+function renderCheckout() {
+  const pm = document.getElementById("chkPm")?.value || "UPI";
+  const st = document.getElementById("chkState")?.value || "";
+  const c = calcCart(pm, st);
+  if (c.items.length === 0) {
+    return `<div class="container section"><div class="card" style="text-align:center;padding:60px;"><h2>Your shopping bag is empty</h2><p style="color:#797068;margin:10px 0 20px;">Add a photo frame before checking out.</p><a href="#/shop" class="btn-primary">Browse Frames</a></div></div>`;
+  }
+  return `
+    <div class="container section" style="padding-top:32px;max-width:1040px;">
+      <h1 class="editorial" style="font-size:36px;margin-bottom:22px;">Secure Checkout</h1>
+      <form onsubmit="submitOrder(event)" class="pdp-grid" style="grid-template-columns:1.25fr 1fr;align-items:start;">
+        <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+          <h3>1. Contact &amp; Delivery Address</h3>
+          <div class="grid-2" style="gap:10px;">
+            <input required id="chkEmail" type="email" class="input" placeholder="Email Address *" />
+            <input required id="chkPhone" class="input" placeholder="Phone (+91) *" />
+          </div>
+          <input required id="chkName" class="input" placeholder="Recipient Full Name *" />
+          <input required id="chkLine1" class="input" placeholder="Flat / Street / Locality *" />
+          <div class="grid-3" style="gap:10px;">
+            <input required id="chkPin" maxlength="6" class="input" placeholder="6-Digit PIN *" />
+            <input required id="chkCity" class="input" placeholder="City *" />
+            <input required id="chkState" class="input" placeholder="State *" />
+          </div>
+          <h3 style="margin-top:8px;">2. Payment Method</h3>
+          <select id="chkPm" class="select">
+            <option value="UPI">UPI (GPay / PhonePe / Paytm) — Free</option>
+            <option value="RAZORPAY">Razorpay (Cards / NetBanking)</option>
+            <option value="CASHFREE">Cashfree Payments</option>
+            <option value="COD">Cash on Delivery (+₹49)</option>
+          </select>
+          <button type="submit" class="btn-primary" style="margin-top:8px;">Place Order · ${fmtInr(c.grandTotal)}</button>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <h3>Order Summary (${c.totalQty} items)</h3>
+          ${c.items.map((i) => `<div style="display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid #f0eae2;padding-bottom:8px;"><span>${esc(i.product.title.slice(0, 36))}... × ${i.qty}</span><strong>${fmtInr(i.line)}</strong></div>`).join("")}
+          <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Subtotal</span><span>${fmtInr(c.subtotal)}</span></div>
+          ${c.discountTotal ? `<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--green);"><span>Discount (${esc(c.appliedCode)})</span><span>−${fmtInr(c.discountTotal)}</span></div>` : ""}
+          ${c.gcTotal ? `<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--green);"><span>Gift Card (UPH-GIFT-500)</span><span>−${fmtInr(c.gcTotal)}</span></div>` : ""}
+          <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Shipping</span><span>${c.shipping === 0 ? "FREE" : fmtInr(c.shipping)}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#797068;"><span>GST Included (12%)</span><span>${fmtInr(c.taxTotal)}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;border-top:1px solid var(--border);padding-top:10px;"><span>Total</span><span>${fmtInr(c.grandTotal)}</span></div>
+        </div>
+      </form>
+    </div>
+  `;
+}
+
+window.submitOrder = function (e) {
+  e.preventDefault();
+  const pm = document.getElementById("chkPm").value;
+  const st = document.getElementById("chkState").value;
+  const c = calcCart(pm, st);
+  const orderNum = "UPH-2026-" + Math.floor(100000 + Math.random() * 900000);
+  const order = {
+    orderNumber: orderNum,
+    invoiceNumber: "INV-" + orderNum,
+    guestEmail: document.getElementById("chkEmail").value,
+    status: pm === "COD" ? "CONFIRMED" : "CONFIRMED",
+    paymentMethod: pm,
+    paymentStatus: pm === "COD" ? "PENDING" : "PAID",
+    subtotal: c.subtotal,
+    discountTotal: c.discountTotal,
+    shippingTotal: c.shipping + c.codFee,
+    taxTotal: c.taxTotal,
+    grandTotal: c.grandTotal,
+    isInterstateGst: c.interstate,
+    shippingAddress: {
+      fullName: document.getElementById("chkName").value,
+      phone: document.getElementById("chkPhone").value,
+      line1: document.getElementById("chkLine1").value,
+      city: document.getElementById("chkCity").value,
+      state: st,
+      postalCode: document.getElementById("chkPin").value,
+    },
+    createdAt: new Date().toISOString(),
+    items: c.items.map((i) => ({ productTitle: i.product.title, variantTitle: i.variant.title, sku: i.variant.sku, quantity: i.qty, totalPrice: i.line })),
+    timeline: [{ status: "CONFIRMED", title: "Order confirmed & queued at Jodhpur studio", createdAt: new Date().toISOString() }],
+  };
+  state.orders.unshift(order);
+  state.cart = [];
+  saveState();
+  toast(`Order ${orderNum} confirmed!`);
+  navTo(`/order/${orderNum}`);
+};
+
+function renderOrderReceipt(orderNum) {
+  const allOrders = [...state.orders, ...DATA.seedOrders];
+  const o = allOrders.find((x) => x.orderNumber === orderNum);
+  if (!o) return `<div class="container section"><h1>Order not found</h1></div>`;
+  const a = o.shippingAddress || {};
+  return `
+    <div class="container section" style="max-width:780px;">
+      <div class="card" style="text-align:center;margin-bottom:20px;">
+        <div style="font-size:38px;color:var(--green);">✓</div>
+        <p class="eyebrow">Thank You For Shopping With Uphariq</p>
+        <h1 class="editorial" style="font-size:36px;">Order #${esc(o.orderNumber)} Confirmed</h1>
+        <p style="font-size:13px;color:#5b534b;margin-top:6px;">Status: <strong>${esc(o.status)}</strong> · Payment: <strong>${esc(o.paymentMethod)}</strong></p>
+        <div style="margin-top:16px;display:flex;justify-content:center;gap:10px;" class="no-print">
+          <button class="btn-primary" onclick="window.print()">Print GST Invoice</button>
+          <a href="#/shop" class="btn-outline">Continue Shopping</a>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:14px;">
+          <div><strong>Tax Invoice #${esc(o.invoiceNumber || o.orderNumber)}</strong><div style="font-size:12px;color:#797068;">Date: ${new Date(o.createdAt).toLocaleDateString("en-IN")}</div></div>
+          <div style="text-align:right;font-size:12px;"><strong>Uphariq Enterprises</strong><br/>Jodhpur, Rajasthan 342005</div>
+        </div>
+        <p style="font-size:13px;margin-bottom:16px;"><strong>Ship To:</strong> ${esc(a.fullName)}, ${esc(a.line1)}, ${esc(a.city)}, ${esc(a.state)} — ${esc(a.postalCode)}</p>
+        ${o.items.map((i) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0eae2;font-size:13px;"><span>${esc(i.productTitle)} (${esc(i.variantTitle)}) × ${i.quantity}</span><strong>${fmtInr(i.totalPrice)}</strong></div>`).join("")}
+        <div style="margin-top:14px;font-size:13px;display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;"><span>GST (${o.isInterstateGst ? "IGST 12%" : "CGST 6% + SGST 6%"}) Included</span><span>${fmtInr(o.taxTotal)}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:700;"><span>Grand Total</span><span>${fmtInr(o.grandTotal)}</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderAdmin() {
+  const allOrders = [...state.orders, ...DATA.seedOrders];
+  const rev = allOrders.reduce((s, o) => s + Number(o.grandTotal), 0);
+  const cmsOverride = JSON.parse(localStorage.getItem(LS_CMS) || "{}");
+  const tabs = [
+    ["overview", "Overview & Analytics"],
+    ["products", "Products & Catalog"],
+    ["orders", "Orders & GST Invoices"],
+    ["crm", "Customers & CRM"],
+    ["homepage", "Homepage Visual CMS"],
+    ["seo", "SEO, Sitemaps & Feeds"],
+    ["integrations", "Integration Manager (18)"],
+  ];
+
+  let body = "";
+  if (state.adminTab === "overview") {
+    body = `
+      <div class="kpi-grid">
+        <div class="card"><div style="font-size:12px;color:#797068;">Total Revenue</div><div style="font-size:26px;font-weight:700;">${fmtInr(rev)}</div></div>
+        <div class="card"><div style="font-size:12px;color:#797068;">Total Orders</div><div style="font-size:26px;font-weight:700;">${allOrders.length}</div></div>
+        <div class="card"><div style="font-size:12px;color:#797068;">Active Products</div><div style="font-size:26px;font-weight:700;">${DATA.products.length}</div></div>
+        <div class="card"><div style="font-size:12px;color:#797068;">Published Blogs</div><div style="font-size:26px;font-weight:700;">${DATA.blogs.length}</div></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Recent Store Orders</h3>
+        <table class="data-table"><thead><tr><th>Order</th><th>Customer</th><th>City</th><th>Status</th><th>Total</th></tr></thead><tbody>
+        ${allOrders.map((o) => `<tr><td><a href="#/order/${esc(o.orderNumber)}" style="text-decoration:underline;font-weight:600;">${esc(o.orderNumber)}</a></td><td>${esc(o.guestEmail)}</td><td>${esc(o.shippingAddress?.city || "India")}</td><td>${esc(o.status)}</td><td><strong>${fmtInr(o.grandTotal)}</strong></td></tr>`).join("")}
+        </tbody></table>
+      </div>`;
+  } else if (state.adminTab === "products") {
+    body = `
+      <div class="card" style="overflow-x:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h3>Catalog (${DATA.products.length} Products · 62 Variants)</h3>
+          <button class="pill-btn" onclick="exportCatalogCsv()">Download CSV</button>
+        </div>
+        <table class="data-table"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Variants</th></tr></thead><tbody>
+        ${DATA.products.map((p) => `<tr><td><a href="#/product/${esc(p.slug)}" style="font-weight:600;">${esc(p.title.slice(0, 65))}</a></td><td>${esc(p.category?.name || "")}</td><td>${fmtInr(p.salePrice || p.regularPrice)}</td><td>${p.variants.length}</td></tr>`).join("")}
+        </tbody></table>
+      </div>`;
+  } else if (state.adminTab === "orders") {
+    body = `<div class="card"><h3 style="margin-bottom:12px;">Order Management &amp; GST Invoices</h3><table class="data-table"><thead><tr><th>Order #</th><th>Email</th><th>Payment</th><th>Total</th><th>Receipt</th></tr></thead><tbody>${allOrders.map((o) => `<tr><td><strong>${esc(o.orderNumber)}</strong></td><td>${esc(o.guestEmail)}</td><td>${esc(o.paymentMethod)} (${esc(o.paymentStatus)})</td><td>${fmtInr(o.grandTotal)}</td><td><a href="#/order/${esc(o.orderNumber)}" class="pill-btn">View Invoice</a></td></tr>`).join("")}</tbody></table></div>`;
+  } else if (state.adminTab === "crm") {
+    body = `<div class="card"><h3 style="margin-bottom:12px;">Customer CRM Profiles</h3><table class="data-table"><thead><tr><th>Customer</th><th>Segment</th><th>Orders</th><th>LTV</th><th>Consent</th></tr></thead><tbody>${DATA.seedCustomers.map((c) => `<tr><td><strong>${esc(c.firstName)} ${esc(c.lastName || "")}</strong><div style="font-size:11px;color:#797068;">${esc(c.email)}</div></td><td>${esc(c.segment)}</td><td>${c.ordersCount}</td><td>${fmtInr(c.totalSpent)}</td><td>${c.acceptsEmailMkt ? "Email ✓" : "✗"}</td></tr>`).join("")}</tbody></table></div>`;
+  } else if (state.adminTab === "homepage") {
+    body = `
+      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+        <h3>No-Code Homepage Visual CMS</h3>
+        <p style="font-size:12.5px;color:#797068;">Changes publish immediately to the live Uphariq storefront.</p>
+        <label style="font-size:12px;font-weight:600;">Announcement Bar<input id="cmsAnn" class="input" value="${esc(cmsOverride.announcement || DATA.sections[0]?.title || "")}" /></label>
+        <label style="font-size:12px;font-weight:600;">Hero Headline<input id="cmsHeroT" class="input" value="${esc(cmsOverride.heroTitle || DATA.sections[1]?.title || "")}" /></label>
+        <label style="font-size:12px;font-weight:600;">Hero Subtitle<textarea id="cmsHeroS" rows="3" class="textarea">${esc(cmsOverride.heroSubtitle || DATA.sections[1]?.subtitle || "")}</textarea></label>
+        <div style="display:flex;gap:10px;">
+          <button class="btn-primary" onclick="localStorage.setItem('${LS_CMS}',JSON.stringify({announcement:document.getElementById('cmsAnn').value,heroTitle:document.getElementById('cmsHeroT').value,heroSubtitle:document.getElementById('cmsHeroS').value}));toast('Homepage published live!');">Publish Changes</button>
+          <a href="#/" class="btn-outline">Preview Live Storefront</a>
+        </div>
+      </div>`;
+  } else if (state.adminTab === "seo") {
+    body = `
+      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+        <h3>Technical SEO, Sitemaps &amp; AI Discovery</h3>
+        <p style="font-size:13px;color:var(--green);">✓ SEO Health Score: <strong>98/100</strong> · ${DATA.products.length} indexable products · ${DATA.blogs.length} published guides · Organization JSON-LD active</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a href="./sitemap.xml" target="_blank" class="pill-btn">sitemap.xml ↗</a>
+          <a href="./robots.txt" target="_blank" class="pill-btn">robots.txt ↗</a>
+          <a href="./llms.txt" target="_blank" class="pill-btn">llms.txt ↗</a>
+          <a href="https://github.com/growthlavya-code/uphariq" target="_blank" class="pill-btn">Full Postgres + Google Merchant XML Repo ↗</a>
+        </div>
+      </div>`;
+  } else if (state.adminTab === "integrations") {
+    body = `<div class="grid-2">${DATA.integrations.map((it) => `<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong style="font-size:14px;">${esc(it.name)}</strong><span class="badge-save">${esc(it.category)}</span></div><p style="font-size:12px;color:#5b534b;">${esc(it.description)}</p><p style="font-size:11px;color:#797068;margin-top:8px;">Status: Configure credentials in full Next.js server deployment</p></div>`).join("")}</div>`;
+  }
+
+  return `
+    <div class="admin-layout">
+      <aside class="admin-side">
+        <p class="eyebrow" style="padding:4px 10px;">Uphariq Admin</p>
+        ${tabs.map(([id, label]) => `<button class="admin-tab ${state.adminTab === id ? "active" : ""}" onclick="state.adminTab='${id}';render();">${esc(label)}</button>`).join("")}
+      </aside>
+      <div style="padding:28px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <h1 style="font-size:22px;">${esc(tabs.find((t) => t[0] === state.adminTab)?.[1] || "Admin")}</h1>
+          <a href="#/" class="pill-btn">← Storefront</a>
+        </div>
+        ${body}
+      </div>
+    </div>
+  `;
+}
+
+window.exportCatalogCsv = function () {
+  const header = "SKU,Title,Variant,PriceINR,Stock\n";
+  const rows = DATA.products.flatMap((p) => p.variants.map((v) => `"${v.sku}","${p.title.replace(/"/g, '""')}","${v.title}",${v.price},${v.stockQuantity}`)).join("\n");
+  const blob = new Blob([header + rows], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "uphariq-catalog.csv";
+  a.click();
+  toast("Catalog CSV downloaded");
+};
+
+function renderCartDrawer() {
+  if (!state.cartOpen) return "";
+  const c = calcCart();
+  const rem = Math.max(0, 499 - (c.subtotal - c.discountTotal));
+  return `
+    <div class="overlay no-print" onclick="if(event.target===this){state.cartOpen=false;render();}">
+      <div class="drawer">
+        <div class="drawer-head">
+          <strong>Your Uphariq Bag (${c.totalQty})</strong>
+          <button class="icon-btn" onclick="state.cartOpen=false;render();">✕</button>
+        </div>
+        <div style="background:var(--linen);padding:10px 20px;font-size:12px;border-bottom:1px solid var(--border);">
+          ${rem === 0 && c.totalQty > 0 ? '<span style="color:var(--green);font-weight:600;">✓ You unlocked FREE pan-India shipping!</span>' : `Add <strong>${fmtInr(rem)}</strong> more for FREE shipping`}
+        </div>
+        <div class="drawer-body">
+          ${c.items.length === 0 ? `<p style="text-align:center;color:#797068;margin-top:40px;">Your shopping bag is empty.</p>` : c.items.map((item, idx) => `
+            <div class="card" style="padding:12px;display:flex;gap:12px;">
+              <img src="${esc(item.product.media[0]?.url || "./brand/hero-desktop.jpg")}" style="width:68px;height:68px;border-radius:10px;object-fit:cover;" />
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:600;">${esc(item.product.title.slice(0, 46))}</div>
+                <div style="font-size:11px;color:#797068;">${esc(item.variant.title)}</div>
+                ${item.customName ? `<div style="font-size:11px;color:var(--accent);">Plaque: ${esc(item.customName)} (+₹99)</div>` : ""}
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                  <div>
+                    <button class="pill-btn" style="padding:2px 8px;" onclick="state.cart[${idx}].qty<=1?state.cart.splice(${idx},1):state.cart[${idx}].qty--;saveState();render();">−</button>
+                    <span style="padding:0 8px;font-size:12px;">${item.qty}</span>
+                    <button class="pill-btn" style="padding:2px 8px;" onclick="state.cart[${idx}].qty++;saveState();render();">+</button>
+                  </div>
+                  <strong style="font-size:13px;">${fmtInr(item.line)}</strong>
+                </div>
+              </div>
+            </div>`).join("")}
+        </div>
+        ${c.items.length ? `
+          <div class="drawer-foot">
+            <div style="display:flex;gap:6px;margin-bottom:10px;">
+              <input id="cartCoupon" class="input" placeholder="Coupon (WELCOME10)" value="${esc(state.coupon)}" />
+              <button class="pill-btn" onclick="state.coupon=document.getElementById('cartCoupon').value;toast('Coupon applied');render();">Apply</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>Subtotal</span><span>${fmtInr(c.subtotal)}</span></div>
+            ${c.discountTotal ? `<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--green);margin-bottom:4px;"><span>Discount (${esc(c.appliedCode)})</span><span>−${fmtInr(c.discountTotal)}</span></div>` : ""}
+            <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin:8px 0 12px;"><span>Total (incl. GST)</span><span>${fmtInr(c.grandTotal)}</span></div>
+            <button class="btn-primary" style="width:100%;" onclick="state.cartOpen=false;navTo('/checkout');">Proceed to Checkout →</button>
+          </div>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+window.sendAi = function (text) {
+  const q = (text || document.getElementById("aiInp")?.value || "").trim();
+  if (!q) return;
+  state.aiMessages.push({ role: "user", text: q, recs: [] });
+  const low = q.toLowerCase();
+  const bm = low.match(/(?:under|below|within|upto)\s*(?:rs\.?|₹)?\s*(\d{3,5})/);
+  const maxB = bm ? parseInt(bm[1], 10) : null;
+  let reply = "";
+  let recs = [];
+
+  if (/(ship|deliver|return|refund|cod)/.test(low) && low.length < 40) {
+    reply = "Orders dispatch from Jodhpur within 24–48 hrs and deliver pan-India in 3–7 business days. Free shipping above ₹499; 7-day replacement for damaged deliveries.";
+  } else {
+    const scored = DATA.products
+      .map((p) => {
+        const minP = Math.min(...p.variants.map((v) => v.price));
+        if (maxB && minP > maxB) return null;
+        const hay = `${p.title} ${p.category?.name || ""} ${p.tags.join(" ")}`.toLowerCase();
+        let sc = p.isBestSeller ? 1 : 0;
+        low.split(/\s+/).forEach((t) => { if (t.length > 2 && hay.includes(t)) sc += 3; });
+        if (/(pooja|god|temple|spiritual)/.test(low) && /(krishna|hanuman|neem|gita|ganesh)/.test(hay)) sc += 5;
+        if (/(office|desk|vastu|motivat)/.test(low) && /(office|motivat|believe|ganesh)/.test(hay)) sc += 5;
+        return { p, minP, sc };
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.sc - a.sc)
+      .slice(0, 3);
+    recs = scored.map((s) => ({ slug: s.p.slug, title: s.p.title, price: s.minP, img: s.p.media[0]?.url }));
+    reply = recs.length ? `Here are verified in-stock Uphariq picks${maxB ? ` under ${fmtInr(maxB)}` : ""}:` : "No products matched that budget. Our frames start at ₹159!";
+  }
+  state.aiMessages.push({ role: "assistant", text: reply, recs });
+  render();
+};
+
+function renderAiWidget() {
+  if (!state.aiOpen) {
+    return `<button class="ai-fab no-print" onclick="state.aiOpen=true;render();">✦ Gift Concierge</button>`;
+  }
+  return `
+    <div class="ai-box no-print">
+      <div style="background:var(--ink);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;">
+        <div><strong style="font-size:13px;">Uphariq Gift Concierge</strong><div style="font-size:10px;color:#c7bdb3;">Live 24-product catalog assistant</div></div>
+        <button style="background:none;border:none;color:#fff;font-size:16px;" onclick="state.aiOpen=false;render();">✕</button>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:10px;">
+        ${state.aiMessages.map((m) => `
+          <div style="align-self:${m.role === "user" ? "flex-end" : "flex-start"};max-width:90%;">
+            <div style="padding:9px 12px;border-radius:14px;font-size:12px;background:${m.role === "user" ? "var(--ink)" : "#fff"};color:${m.role === "user" ? "#fff" : "var(--ink)"};border:1px solid var(--border);">${esc(m.text)}</div>
+            ${m.recs?.map((r) => `<a href="#/product/${esc(r.slug)}" onclick="state.aiOpen=false;" style="display:flex;gap:8px;align-items:center;background:#fff;padding:7px;border-radius:10px;border:1px solid var(--border);margin-top:6px;"><img src="${esc(r.img)}" style="width:36px;height:36px;border-radius:6px;object-fit:cover;" /><div style="font-size:11px;"><strong>${esc(r.title.slice(0, 38))}</strong><div style="color:var(--accent);">From ${fmtInr(r.price)}</div></div></a>`).join("") || ""}
+          </div>`).join("")}
+      </div>
+      <div style="padding:8px 10px;background:#fff;border-top:1px solid var(--border);display:flex;gap:6px;overflow-x:auto;">
+        <button class="pill-btn" style="font-size:11px;white-space:nowrap;" onclick="sendAi('Pooja room frames under 600')">Pooja under ₹600</button>
+        <button class="pill-btn" style="font-size:11px;white-space:nowrap;" onclick="sendAi('Office Vastu art')">Office Vastu</button>
+        <button class="pill-btn" style="font-size:11px;white-space:nowrap;" onclick="sendAi('Shipping and returns')">Shipping</button>
+      </div>
+      <form onsubmit="event.preventDefault();sendAi();" style="padding:8px 10px;background:#fff;border-top:1px solid var(--border);display:flex;gap:6px;">
+        <input id="aiInp" class="input" placeholder="Ask about gifts, frames, budget..." />
+        <button type="submit" class="btn-primary" style="padding:8px 14px;font-size:12px;">Send</button>
+      </form>
+    </div>
+  `;
+}
+
+function renderMain() {
+  const r = state.route;
+  if (r === "/" || r === "") return renderHome();
+  if (r === "/shop" || r === "/products") return renderCatalog("Shop All Uphariq Designs", "All 24 real photo frames, devotional wall art & personalised keepsakes.", DATA.products);
+  if (r === "/best-sellers") return renderCatalog("Best Sellers", "Most loved devotional and gifting frames across India.", DATA.products.filter((p) => p.isBestSeller));
+  if (r === "/offers") return renderCatalog("Offers & Bundle Savings", "Use WELCOME10 for 10% off, FESTIVE150 for ₹150 off ₹999+, or buy 2+ frames for automatic 15% off.", DATA.products);
+  if (r === "/wishlist") return renderCatalog("Your Saved Wishlist", "Frames you saved for later.", DATA.products.filter((p) => state.wishlist.includes(p.slug)));
+  if (r === "/collections") {
+    return `<div class="container section"><h1 class="editorial" style="font-size:40px;margin-bottom:24px;">All Uphariq Collections</h1><div class="grid-3">${DATA.collections.map((c) => `<a href="#/collection/${esc(c.slug)}" class="col-card"><img src="${esc(c.heroImage)}" alt="${esc(c.title)}" loading="lazy" /><div class="col-card-body"><div style="font-size:11px;color:#e1c3a5;">${c.productSlugs.length} Items</div><h3 style="font-size:20px;">${esc(c.title)}</h3></div></a>`).join("")}</div></div>`;
+  }
+  if (r.startsWith("/collection/")) {
+    const slug = r.replace("/collection/", "");
+    const col = DATA.collections.find((c) => c.slug === slug);
+    const prods = col ? DATA.products.filter((p) => col.productSlugs.includes(p.slug)) : DATA.products;
+    return renderCatalog(col?.title || "Collection", col?.description || "", prods);
+  }
+  if (r.startsWith("/product/")) return renderPdp(r.replace("/product/", ""));
+  if (r === "/checkout") return renderCheckout();
+  if (r.startsWith("/order/")) return renderOrderReceipt(r.replace("/order/", ""));
+  if (r === "/admin") return renderAdmin();
+  if (r === "/blog") {
+    return `<div class="container section"><h1 class="editorial" style="font-size:40px;margin-bottom:26px;">The Uphariq Journal</h1><div class="grid-3">${DATA.blogs.map((b) => `<a href="#/blog/${esc(b.slug)}" class="prod-card">${b.featuredImage ? `<div style="aspect-ratio:16/10;overflow:hidden;"><img src="${esc(b.featuredImage)}" style="width:100%;height:100%;object-fit:cover;" /></div>` : ""}<div style="padding:18px;"><span style="font-size:11px;color:var(--accent);font-weight:600;">${esc(b.category)} · ${b.readingTimeMin} min read</span><h3 style="font-size:17px;margin:6px 0;">${esc(b.title)}</h3><p style="font-size:13px;color:#5b534b;">${esc((b.excerpt || "").slice(0, 120))}...</p></div></a>`).join("")}</div></div>`;
+  }
+  if (r.startsWith("/blog/")) {
+    const slug = r.replace("/blog/", "");
+    const b = DATA.blogs.find((x) => x.slug === slug);
+    if (!b) return `<div class="container section"><h1>Article not found</h1></div>`;
+    return `<article class="container section" style="max-width:860px;"><p class="eyebrow">${esc(b.category)} · ${b.readingTimeMin} min read</p><h1 class="editorial" style="font-size:40px;line-height:1.15;margin-bottom:20px;">${esc(b.title)}</h1>${b.featuredImage ? `<img src="${esc(b.featuredImage)}" style="border-radius:20px;margin-bottom:24px;width:100%;" />` : ""}<div class="card prose">${b.contentHtml}</div></article>`;
+  }
+  if (r.startsWith("/page/")) {
+    const slug = r.replace("/page/", "");
+    const pg = DATA.pages.find((x) => x.slug === slug);
+    if (!pg) return `<div class="container section"><h1>Page not found</h1></div>`;
+    return `<div class="container section" style="max-width:860px;"><h1 class="editorial" style="font-size:40px;margin-bottom:20px;">${esc(pg.title)}</h1><div class="card prose">${pg.contentHtml}</div></div>`;
+  }
+  if (r === "/faqs") {
+    return `<div class="container section" style="max-width:820px;"><h1 class="editorial" style="font-size:40px;margin-bottom:22px;">Frequently Asked Questions</h1><div style="display:flex;flex-direction:column;gap:12px;">${DATA.globalFaqs.map((f) => `<details open class="card"><summary style="font-weight:600;">${esc(f.q)}</summary><p style="margin-top:8px;color:#544c44;">${esc(f.a)}</p></details>`).join("")}</div></div>`;
+  }
+  if (r === "/track-order") {
+    const allOrders = [...state.orders, ...DATA.seedOrders];
+    return `<div class="container section" style="max-width:740px;"><h1 class="editorial" style="font-size:38px;margin-bottom:14px;">Track Your Order</h1><div class="card" style="margin-bottom:20px;"><form onsubmit="event.preventDefault();navTo('/order/'+document.getElementById('trkNum').value.trim().toUpperCase());" style="display:flex;gap:10px;"><input id="trkNum" class="input" value="${esc(allOrders[0]?.orderNumber || "UPH-2026-1001")}" placeholder="Order # (e.g. UPH-2026-1001)" /><button class="btn-primary">Track</button></form></div></div>`;
+  }
+  if (r === "/contact") {
+    return `<div class="container section" style="max-width:760px;"><h1 class="editorial" style="font-size:40px;margin-bottom:18px;">Contact Uphariq</h1><div class="card" style="line-height:2;"><p><strong>Uphariq Enterprises</strong></p><p>📍 Jodhpur, Rajasthan 342005, India</p><p>📞 +91 9166279396</p><p>✉ Uphariq@gmail.com</p><p>🕒 Mon–Sat, 10:00 AM – 7:00 PM IST</p></div></div>`;
+  }
+  return renderHome();
+}
+
+function render() {
+  if (!DATA) return;
+  const app = document.getElementById("app");
+  app.innerHTML = `${renderHeader()}<main>${renderMain()}</main>${state.route === "/admin" ? "" : renderFooter()}${renderCartDrawer()}${renderAiWidget()}`;
+}
+
+window.addEventListener("hashchange", () => {
+  state.route = getRoute();
+  state.pdpVariantIdx = 0;
+  state.pdpImg = null;
+  state.pdpPinResult = null;
+  window.scrollTo(0, 0);
+  render();
+});
+
+fetch("./data/catalog.json")
+  .then((r) => r.json())
+  .then((json) => {
+    DATA = json;
+    state.route = getRoute();
+    render();
+  });

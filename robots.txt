@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://growthlavya-code.github.io/uphariq/sitemap.xml
