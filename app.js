@@ -227,10 +227,10 @@ function renderHeader() {
           <a href="#/" class="${r === "/" ? "active" : ""}">Home</a>
           <a href="#/shop" class="${r === "/shop" ? "active" : ""}">Shop All</a>
           <a href="#/collections" class="${r.startsWith("/collection") ? "active" : ""}">Collections</a>
-          <a href="#/best-sellers" class="${r === "/best-sellers" ? "active" : ""}">Best Sellers</a>
-          <a href="#/offers" class="${r === "/offers" ? "active" : ""}">Offers</a>
+          <a href="#/gift-finder" class="${r === "/gift-finder" ? "active" : ""}">Gift Finder</a>
+          <a href="#/corporate" class="${r === "/corporate" ? "active" : ""}">Corporate</a>
+          <a href="#/guides" class="${r === "/guides" ? "active" : ""}">Guides</a>
           <a href="#/blog" class="${r.startsWith("/blog") ? "active" : ""}">Journal</a>
-          <a href="#/track-order" class="${r === "/track-order" ? "active" : ""}">Track Order</a>
         </nav>
         <div class="header-actions">
           <a href="#/wishlist" class="icon-btn" title="Wishlist">♡ ${state.wishlist.length ? `<span class="badge-count">${state.wishlist.length}</span>` : ""}</a>
@@ -1027,6 +1027,21 @@ function renderMain() {
   if (r === "/track-order") {
     const allOrders = [...state.orders, ...DATA.seedOrders];
     return `<div class="container section" style="max-width:740px;"><h1 class="editorial" style="font-size:38px;margin-bottom:14px;">Track Your Order</h1><div class="card" style="margin-bottom:20px;"><form onsubmit="event.preventDefault();navTo('/order/'+document.getElementById('trkNum').value.trim().toUpperCase());" style="display:flex;gap:10px;"><input id="trkNum" class="input" value="${esc(allOrders[0]?.orderNumber || "UPH-2026-1001")}" placeholder="Order # (e.g. UPH-2026-1001)" /><button class="btn-primary">Track</button></form></div></div>`;
+  }
+  if (r === "/gift-finder") {
+    const budget = state.filterMaxPrice || 1000;
+    const picks = DATA.products.filter((p) => Math.min(...p.variants.map((v) => v.price)) <= budget).slice(0, 8);
+    return `<div class="container section"><p class="eyebrow">Interactive Discovery</p><h1 class="editorial" style="font-size:40px;margin-bottom:10px;">Uphariq Gift &amp; Frame Finder</h1><p style="color:#5b534b;margin-bottom:22px;">Filter verified Uphariq frames by budget, occasion, or recipient.</p><div class="card" style="margin-bottom:24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;"><label style="font-size:13px;">Max Budget: <strong>${fmtInr(budget)}</strong> <input type="range" min="200" max="1500" step="100" value="${budget}" onchange="state.filterMaxPrice=Number(this.value);render();" /></label><a href="#/collection/gifts-for-parents" class="pill-btn">For Parents</a><a href="#/collection/gifts-for-couples" class="pill-btn">For Couples</a><a href="#/collection/gifts-for-him" class="pill-btn">For Him</a><a href="#/collection/gifts-for-her" class="pill-btn">For Her</a><a href="#/collection/gifts-under-500" class="pill-btn">Under ₹500</a></div><div class="grid-4">${picks.map(productCardHtml).join("")}</div></div>`;
+  }
+  if (r === "/corporate") {
+    return `<div class="container section" style="max-width:920px;"><p class="eyebrow">Uphariq B2B · Pan-India Dispatch</p><h1 class="editorial" style="font-size:42px;margin-bottom:12px;">Corporate &amp; Bulk Gifting Solutions</h1><p style="color:#544c44;margin-bottom:24px;">Order Diwali gifts, employee onboarding desk frames, and Vastu office decor with custom logo cards, MOQ from 10 units, and GST invoicing.</p><div class="grid-2" style="margin-bottom:24px;"><div class="card"><h3>Why Companies Choose Uphariq</h3><ul style="margin:12px 0 0 18px;font-size:13px;color:#544c44;line-height:1.9;"><li>MOQ starting at 10 framed pieces</li><li>Compliant B2B GST invoicing (HSN 4414)</li><li>Custom company logo inserts &amp; recipient name plaques</li><li>Direct multi-address shipping to Indian employees</li></ul></div><form class="card" style="display:flex;flex-direction:column;gap:10px;" onsubmit="event.preventDefault();toast('Corporate quotation request received! Our Jodhpur B2B team will contact you within 24h.');this.reset();"><h3>Request Bulk GST Quotation</h3><input required class="input" placeholder="Company Name *" /><input required type="email" class="input" placeholder="Work Email *" /><input required type="number" min="10" class="input" placeholder="Estimated Quantity (Min 10) *" /><button class="btn-primary">Submit Corporate Enquiry</button></form></div></div>`;
+  }
+  if (r === "/guides") {
+    return `<div class="container section"><p class="eyebrow">Buying Research &amp; Vastu</p><h1 class="editorial" style="font-size:40px;margin-bottom:24px;">Uphariq Buying Guide Hub</h1><div class="grid-3" style="margin-bottom:32px;"><a href="#/collection/gifts-under-500" class="card"><h3>Gifts Under ₹500 Guide</h3><p style="font-size:13px;color:#544c44;margin-top:6px;">Compare 300 GSM matte posters and budget wall frames.</p></a><a href="#/collection/personalized-gifts" class="card"><h3>Personalised Frame Guide</h3><p style="font-size:13px;color:#544c44;margin-top:6px;">Free gift message cards &amp; +₹99 custom engraved plaques.</p></a><a href="#/cities" class="card"><h3>Pan-India Delivery Guide</h3><p style="font-size:13px;color:#544c44;margin-top:6px;">Realistic Jodhpur-to-city transit timelines across India.</p></a></div><div class="grid-3">${DATA.blogs.slice(0, 6).map((b) => `<a href="#/blog/${esc(b.slug)}" class="card"><span style="font-size:11px;color:var(--accent);font-weight:600;">${esc(b.category)}</span><h3 style="font-size:15px;margin-top:6px;">${esc(b.title)}</h3></a>`).join("")}</div></div>`;
+  }
+  if (r === "/cities") {
+    const cities = [["Jaipur", "2–4 days", "302xxx"], ["Ahmedabad", "3–4 days", "380xxx"], ["Mumbai", "3–5 days", "400xxx"], ["Delhi NCR", "3–5 days", "110xxx"], ["Pune", "3–5 days", "411xxx"], ["Bengaluru", "4–6 days", "560xxx"], ["Hyderabad", "4–6 days", "500xxx"], ["Chennai", "4–6 days", "600xxx"], ["Kolkata", "4–6 days", "700xxx"]];
+    return `<div class="container section"><p class="eyebrow">Dispatched From Jodhpur, Rajasthan</p><h1 class="editorial" style="font-size:40px;margin-bottom:12px;">Pan-India Delivery &amp; City Guide</h1><p style="color:#5b534b;margin-bottom:24px;">All Uphariq orders ship in corner-protected packaging from Jodhpur within 24–48 hours. Free shipping above ₹499.</p><div class="grid-3">${cities.map(([c, t, p]) => `<div class="card"><h3>${c}</h3><p style="font-size:12px;color:var(--accent);font-weight:600;margin:4px 0;">Estimated Transit: ${t}</p><p style="font-size:12px;color:#797068;">Serviceable PINs: ${p} · UPI &amp; COD Supported</p></div>`).join("")}</div></div>`;
   }
   if (r === "/contact") {
     return `<div class="container section" style="max-width:760px;"><h1 class="editorial" style="font-size:40px;margin-bottom:18px;">Contact Uphariq</h1><div class="card" style="line-height:2;"><p><strong>Uphariq Enterprises</strong></p><p>📍 Jodhpur, Rajasthan 342005, India</p><p>📞 +91 9166279396</p><p>✉ Uphariq@gmail.com</p><p>🕒 Mon–Sat, 10:00 AM – 7:00 PM IST</p></div></div>`;
