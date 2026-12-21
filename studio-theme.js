@@ -7,7 +7,7 @@
   const S = window.Studio;
   if (!S) return;
   const esc = S.esc;
-  const THEMES_KEY = "themes_v6";
+  const THEMES_KEY = "themes_v7";
 
   if (!document.getElementById("st-css-theme")) {
     const st = document.createElement("style");
@@ -39,6 +39,7 @@
 .st-theme-doc table{width:100%;border-collapse:collapse;margin:12px 0}
 .st-theme-doc th,.st-theme-doc td{border:1px solid #DEE4EA;padding:7px 9px;text-align:left;font-size:12px}
 .st-theme-timer{display:inline-flex;gap:8px;align-items:center;padding:8px 14px;border-radius:8px;font-weight:700;font-size:13.5px}
+.st-pane-c-store .uph-reveal,.st-pane-c-store .uph-stagger-item{opacity:1!important;transform:none!important}
 `;
     document.head.appendChild(st);
   }
@@ -142,10 +143,10 @@
     "featured-collection": {
       label: "Most Loved Spiritual & Wall Art Frames",
       defaults: {
-        heading: "Most Loved Spiritual & Personalised Products",
+        heading: "Most Loved Spiritual & Personalised Frames",
         subheading: "300 GSM matte-laminated prints in sleek glassfree black fiber frames — ready to hang.",
         collectionSlug: "all",
-        limit: 8,
+        limit: 4,
       },
       schema: [
         { key: "heading", label: "Section heading", type: "text" },
@@ -450,15 +451,15 @@
     return {
       settings: {
         brandName: "Uphariq",
-        bg: "#f4f4f4",
+        bg: "#f4f1ec",
         surface: "#ffffff",
-        ink: "#1c2228",
+        ink: "#181c22",
         accent: "#96602c",
-        pdpAccent: "#ff6b6b",
+        pdpAccent: "#e05656",
         gold: "#d4af37",
         headingFont: "DM Sans",
         bodyFont: "Jost",
-        buttonRadius: 6,
+        buttonRadius: 999,
         cartType: "drawer",
         customCss: "",
       },
@@ -470,8 +471,8 @@
         index: {
           id: "index",
           type: "index",
-          name: "Homepage (www.uphariq.com)",
-          description: "Exact www.uphariq.com 12-section homepage",
+          name: "Homepage (Uphariq Liquid Glass)",
+          description: "Uncluttered luxury glassmorphism homepage with highlighted section islands & smooth motion",
           basedOn: "",
           status: "published",
           sections: [
@@ -483,9 +484,9 @@
             mkSec("space-guide"),
             mkSec("testimonials"),
             mkSec("occasion-grid"),
-            mkSec("final-cta"),
             mkSec("blog-posts"),
             mkSec("faq"),
+            mkSec("final-cta"),
           ],
         },
         "product.default-product": {
@@ -493,7 +494,7 @@
           handle: "default-product",
           type: "product",
           name: "Standard Product (www.uphariq.com PDP)",
-          description: "2-col gallery, sticky card, #ff6b6b actions, 4 trust badges, 5 accordions & reviews",
+          description: "2-col gallery, sticky glass card, pill buttons, 4 trust badges, 5 accordions & reviews",
           basedOn: "",
           status: "published",
           sections: [mkSec("product-info", {}, defaultProductBlocks()), mkSec("product-reviews"), mkSec("related-products")],
@@ -601,7 +602,7 @@
     if (!Array.isArray(list) || !list.length) {
       const cfg = buildSeedConfig();
       list = [
-        { id: "theme_live", name: "Uphariq Official (www.uphariq.com)", role: "live", updatedAt: new Date().toISOString(), config: cfg },
+        { id: "theme_live", name: "Uphariq Official (Liquid Glass)", role: "live", updatedAt: new Date().toISOString(), config: cfg },
         { id: "theme_draft", name: "Festive Campaign Draft", role: "draft", updatedAt: new Date().toISOString(), config: S.clone(cfg) },
       ];
       S.set(THEMES_KEY, list);
@@ -624,20 +625,20 @@
   const themeCssString = (settings, scopeSel) => {
     const s = settings || {};
     const sel = scopeSel || ":root";
-    const rad = s.buttonRadius != null ? Number(s.buttonRadius) + "px" : "6px";
+    const rad = s.buttonRadius != null ? (Number(s.buttonRadius) >= 100 ? "9999px" : Number(s.buttonRadius) + "px") : "9999px";
     return `
       ${sel} {
-        --bg: ${s.bg || "#f4f4f4"};
+        --bg: ${s.bg || "#f4f1ec"};
         --surface: ${s.surface || "#ffffff"};
-        --ink: ${s.ink || "#1c2228"};
+        --ink: ${s.ink || "#181c22"};
         --accent: ${s.accent || "#96602c"};
-        --pdp-accent: ${s.pdpAccent || "#ff6b6b"};
+        --pdp-accent: ${s.pdpAccent || "#e05656"};
         --gold: ${s.gold || "#d4af37"};
         --btn-radius: ${rad};
         --font-heading: '${s.headingFont || "DM Sans"}', 'Assistant', system-ui, sans-serif;
         --font-body: '${s.bodyFont || "Jost"}', 'DM Sans', system-ui, sans-serif;
       }
-      ${scopeSel || ""} .btn-primary, ${scopeSel || ""} .btn-gold, ${scopeSel || ""} .btn-orange, ${scopeSel || ""} .btn-outline, ${scopeSel || ""} .btn-outline-white, ${scopeSel || ""} .btn-view-prod, ${scopeSel || ""} .btn-quick-bag, ${scopeSel || ""} .mp-btn-cart, ${scopeSel || ""} .mp-btn-buy, ${scopeSel || ""} .footer-news-btn, ${scopeSel || ""} .pill-btn {
+      ${scopeSel || ""} .btn-primary, ${scopeSel || ""} .btn-gold, ${scopeSel || ""} .btn-orange, ${scopeSel || ""} .btn-outline, ${scopeSel || ""} .btn-outline-white, ${scopeSel || ""} .btn-glass, ${scopeSel || ""} .btn-view-prod, ${scopeSel || ""} .btn-quick-bag, ${scopeSel || ""} .mp-btn-cart, ${scopeSel || ""} .mp-btn-buy, ${scopeSel || ""} .footer-news-btn, ${scopeSel || ""} .pill-btn {
         border-radius: ${rad};
       }
       ${s.customCss || ""}
@@ -661,8 +662,8 @@
     return p?.reviews || [];
   };
 
-  const renderCardFallback = (p) => {
-    if (typeof window.productCardHtml === "function") return window.productCardHtml(p);
+  const renderCardFallback = (p, idx) => {
+    if (typeof window.productCardHtml === "function") return window.productCardHtml(p, idx);
     const minP = p.variants?.length ? Math.min(...p.variants.map((v) => v.price)) : p.salePrice || p.regularPrice;
     return `<article class="prod-card"><div class="prod-img-wrap"><img src="${esc(p.media?.[0]?.url || "./brand/hero-desktop.jpg")}" alt="${esc(p.title)}"/></div><div class="prod-body"><a class="prod-title" href="#/product/${esc(p.slug)}">${esc(p.title)}</a><span class="price-now">${S.inr(minP)}</span></div></article>`;
   };
@@ -706,29 +707,29 @@
         <div class="announce no-print ${urgent ? "is-urgent" : ""} ${isFooterDock ? "is-sticky-footer" : ""}" ${customStyle ? `style="${customStyle}"` : ""} role="region" aria-label="Limited time offer">
           <div class="announce-inner">
             <div class="announce-left">
-              <span class="offer-alert-badge">${ic("flame", 12)} ${esc(clean(s.badgeText || "OFFER ENDING"))}</span>
-              <span style="font-weight:700;display:inline-flex;align-items:center;gap:4px;">${ic("zap", 13)} ${esc(clean(s.text || "HURRY! Extra 10% OFF:"))}</span>
+              <span class="offer-alert-badge">${ic("flame", 11)} ${esc(clean(s.badgeText || "OFFER ENDING"))}</span>
+              <span style="font-weight:600;display:inline-flex;align-items:center;gap:4px;">${ic("zap", 12)} ${esc(clean(s.text || "Extra 10% OFF:"))}</span>
               ${code ? `<span class="offer-code-chip">${esc(code)}</span>` : ""}
-              ${s.subText ? `<span style="font-size:11.5px;color:#ffe4e6;">· ${esc(s.subText)}</span>` : ""}
+              ${s.subText ? `<span style="font-size:11.5px;color:rgba(255,255,255,0.82);">· ${esc(s.subText)}</span>` : ""}
               ${s.ctaText ? `<a href="${esc(s.ctaHref || "#/offers")}">${esc(s.ctaText)}</a>` : ""}
             </div>
             <div class="announce-right">
               ${
                 s.showTimer !== false
                   ? `<span class="offer-hdr-timer" title="Offer Ending Countdown">
-                      ${timer.hh ? `<span class="offer-hdr-tile"><span class="uphariq-timer-hh">${esc(timer.hh)}</span>h</span><span style="color:#ffc669;font-weight:800;">:</span>` : ""}
+                      ${timer.hh ? `<span class="offer-hdr-tile"><span class="uphariq-timer-hh">${esc(timer.hh)}</span>h</span><span style="color:#ffd37a;font-weight:800;">:</span>` : ""}
                       <span class="offer-hdr-tile"><span class="uphariq-timer-mm">${esc(timer.mm)}</span>m</span>
-                      <span style="color:#ffc669;font-weight:800;">:</span>
+                      <span style="color:#ffd37a;font-weight:800;">:</span>
                       <span class="offer-hdr-tile"><span class="uphariq-timer-ss">${esc(timer.ss)}</span>s</span>
                     </span>`
                   : ""
               }
-              ${code ? `<button type="button" class="btn-primary" style="padding:4px 12px;font-size:11.5px;" onclick="navigator.clipboard?.writeText('${esc(code)}');toast('Coupon ${esc(code)} copied!');">Copy Code</button>` : ""}
-              ${s.showAlertBtn !== false ? `<button type="button" onclick="window.toggleOfferExpiryAlert && window.toggleOfferExpiryAlert()" style="display:inline-flex;align-items:center;gap:5px;background:${alertArmed ? "#2e7d32" : "rgba(255,255,255,0.14)"};color:#fff;border:1.5px solid ${alertArmed ? "#a7f3d0" : "#ffc669"};border-radius:var(--btn-radius,6px);padding:4px 10px;font-size:11.5px;font-weight:700;">${ic("bell", 12)} ${alertArmed ? "Expiry Alert On" : "Alert Me"}</button>` : ""}
+              ${code ? `<button type="button" class="btn-primary" style="padding:5px 14px;font-size:11px;" onclick="navigator.clipboard?.writeText('${esc(code)}');toast('Coupon ${esc(code)} copied!');">Copy Code</button>` : ""}
+              ${s.showAlertBtn !== false ? `<button type="button" onclick="window.toggleOfferExpiryAlert && window.toggleOfferExpiryAlert()" style="display:inline-flex;align-items:center;gap:5px;background:${alertArmed ? "rgba(36,107,53,0.9)" : "rgba(255,255,255,0.14)"};backdrop-filter:blur(8px);color:#fff;border:1px solid ${alertArmed ? "#a7f3d0" : "rgba(255,211,122,0.55)"};border-radius:9999px;padding:5px 12px;font-size:11px;font-weight:600;">${ic("bell", 11)} ${alertArmed ? "Alert On" : "Alert Me"}</button>` : ""}
             </div>
           </div>
         </div>
-        ${st.offerAlertBanner ? `<div class="offer-alert-floating no-print" role="alert"><span style="display:inline-flex;align-items:center;gap:6px;">${ic("alert", 14)} <strong>OFFER ENDING ALERT:</strong> Apply code <strong>${esc(code)}</strong> at checkout before the timer expires!</span><button class="btn-primary" style="padding:5px 12px;font-size:12px;" onclick="navigator.clipboard?.writeText('${esc(code)}');toast('Code ${esc(code)} copied!');">Copy ${esc(code)}</button><button class="pill-btn" onclick="state.offerAlertBanner=false;render();">Dismiss</button></div>` : ""}`;
+        ${st.offerAlertBanner ? `<div class="offer-alert-floating no-print" role="alert"><span style="display:inline-flex;align-items:center;gap:6px;">${ic("alert", 14)} <strong>OFFER ENDING ALERT:</strong> Apply code <strong>${esc(code)}</strong> at checkout before the timer expires!</span><button class="btn-primary" style="padding:5px 14px;font-size:12px;" onclick="navigator.clipboard?.writeText('${esc(code)}');toast('Code ${esc(code)} copied!');">Copy ${esc(code)}</button><button class="pill-btn" style="padding:5px 13px;font-size:12px;" onclick="state.offerAlertBanner=false;render();">Dismiss</button></div>` : ""}`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
@@ -750,12 +751,12 @@
               <a href="#/" class="${r === "/" ? "active" : ""}">Home</a>
               <a href="#/shop" class="${r === "/shop" ? "active" : ""}">Catalog</a>
               <a href="#/collections" class="${r.startsWith("/collection") ? "active" : ""}">Collections</a>
-              ${s.showPersonaliseLink !== false ? `<a href="#/customize" class="${r.startsWith("/customize") ? "active" : ""}" style="color:#ffc669;font-weight:700;display:inline-flex;align-items:center;gap:4px;">Personalise ${ic("sparkles", 13)}</a>` : ""}
-              <a href="#/blog" class="${r.startsWith("/blog") ? "active" : ""}">Blog</a>
+              ${s.showPersonaliseLink !== false ? `<a href="#/customize" class="${r.startsWith("/customize") ? "active" : ""}" style="color:#ffd37a;font-weight:600;display:inline-flex;align-items:center;gap:4px;">Personalise ${ic("sparkles", 13)}</a>` : ""}
+              <a href="#/blog" class="${r.startsWith("/blog") ? "active" : ""}">Journal</a>
               <a href="#/contact" class="${r === "/contact" ? "active" : ""}">Contact</a>
             </nav>
             <div class="header-actions">
-              ${s.showSearch !== false ? `<button class="icon-btn" onclick="window.openSmartSearchModal && window.openSmartSearchModal()" title="Search & Voice Search">${ic("search", 15)} <span style="font-size:11.5px">Search</span></button>` : ""}
+              ${s.showSearch !== false ? `<button class="icon-btn" onclick="window.openSmartSearchModal && window.openSmartSearchModal()" title="Search & Voice Search">${ic("search", 15)} <span style="font-size:12px">Search</span></button>` : ""}
               <a href="#/wishlist" class="icon-btn" title="Wishlist" aria-label="Wishlist">${ic((st.wishlist || []).length ? "heartFill" : "heart", 15)} ${(st.wishlist || []).length ? `<span class="badge-count">${st.wishlist.length}</span>` : ""}</a>
               ${s.showAdminBtn !== false ? `<a href="#/admin" class="pill-btn">Admin Studio</a>` : ""}
               <button class="icon-btn" onclick="state.cartOpen=true;render();" title="Shopping Cart" aria-label="Shopping Cart">
@@ -774,77 +775,91 @@
       const ic = window.ic || (() => "");
       const clean = window.stripLeadEmoji || ((v) => v);
       const html = `
-        <section class="hero-full" style="background-image:url('${bgImg}')">
-          <div class="hero-full-inner">
-            ${blks.filter((b) => b.type === "badge").map((b) => `<span class="badge-save" style="display:inline-block;margin-bottom:12px">${esc(b.settings.text)}</span>`).join(" ")}
-            <h1>${esc(s.heading)}</h1>
-            <p class="lead">${esc(s.subheading)}</p>
-            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;">
-              ${s.ctaLabel ? `<a href="${esc(s.ctaLink || "#/collections")}" class="btn-primary">${esc(s.ctaLabel)}</a>` : ""}
-              ${s.secondaryLabel ? `<a href="${esc(s.secondaryLink || "#/shop")}" class="btn-outline-white">${esc(s.secondaryLabel)}</a>` : ""}
-              ${blks.filter((b) => b.type === "button").map((b) => `<a href="${esc(b.settings.link || "#/customize")}" class="btn-outline-white">${esc(clean(b.settings.text))}</a>`).join("")}
+        <div class="hero-stage-wrap">
+          <section class="hero-full uph-reveal is-visible">
+            <div class="hero-bg-media" style="background-image:url('${bgImg}')" aria-hidden="true"></div>
+            <div class="hero-full-inner">
+              <span class="hero-eyebrow">Handcrafted in Jodhpur · Pan-India Safe Delivery</span>
+              ${blks.filter((b) => b.type === "badge").map((b) => `<div style="margin-bottom:10px;"><span class="badge-save">${esc(b.settings.text)}</span></div>`).join("")}
+              <h1>${esc(s.heading)}</h1>
+              <p class="lead">${esc(s.subheading)}</p>
+              <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;">
+                ${s.ctaLabel ? `<a href="${esc(s.ctaLink || "#/collections")}" class="btn-primary">${esc(s.ctaLabel)} ${ic("arrowRight", 15)}</a>` : ""}
+                ${s.secondaryLabel ? `<a href="${esc(s.secondaryLink || "#/shop")}" class="btn-glass">${esc(s.secondaryLabel)}</a>` : ""}
+                ${blks.filter((b) => b.type === "button").map((b) => `<a href="${esc(b.settings.link || "#/customize")}" class="btn-glass">${esc(clean(b.settings.text))}</a>`).join("")}
+              </div>
+              <div class="hero-trust-strip">
+                <span style="display:inline-flex;align-items:center;gap:6px;">${ic("truck", 14)} ${esc(clean(s.trust1 || "Fast 24–48h Dispatch"))}</span>
+                <span style="opacity:0.4;">•</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;">${ic("box", 14)} ${esc(clean(s.trust2 || "Free Shipping ₹499+"))}</span>
+                <span style="opacity:0.4;">•</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;">${ic("refresh", 14)} ${esc(clean(s.trust3 || "Transit Damage Cover"))}</span>
+                <span style="opacity:0.4;">•</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;">${ic("award", 14)} ${esc(clean(s.trust4 || "300 GSM Matte Art"))}</span>
+              </div>
             </div>
-            <div class="hero-trust-strip">
-              <span style="display:inline-flex;align-items:center;gap:5px;">${ic("truck", 14)} ${esc(clean(s.trust1 || "Fast 24–48h Dispatch"))}</span>
-              <span>•</span>
-              <span style="display:inline-flex;align-items:center;gap:5px;">${ic("box", 14)} ${esc(clean(s.trust2 || "Free Shipping ₹499+"))}</span>
-              <span>•</span>
-              <span style="display:inline-flex;align-items:center;gap:5px;">${ic("refresh", 14)} ${esc(clean(s.trust3 || "Transit Damage Cover"))}</span>
-              <span>•</span>
-              <span style="display:inline-flex;align-items:center;gap:5px;">${ic("award", 14)} ${esc(clean(s.trust4 || "A1 300 GSM Matte Art"))}</span>
-            </div>
-          </div>
-        </section>`;
+          </section>
+        </div>`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
     if (sec.type === "collection-list") {
+      const ic = window.ic || (() => "");
       const featuredCols = (D.collections || []).filter((c) => c.isFeatured);
       const list = (featuredCols.length ? featuredCols : D.collections || []).slice(0, Math.max(1, Number(s.count) || 4));
       const html = `
-        <section class="section section-light">
-          <div class="container">
-            <div class="section-center-head">
-              <h2 style="font-family:'Assistant','DM Sans',sans-serif;font-weight:600;">${esc(s.heading)}</h2>
-              ${s.subheading ? `<p>${esc(s.subheading)}</p>` : ""}
+        <div class="sec-band uph-reveal">
+          <section class="sec-island sec-island-glass">
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">Curated Galleries</span>
+                <h2>${esc(s.heading)}</h2>
+                ${s.subheading ? `<p class="sec-sub">${esc(s.subheading)}</p>` : ""}
+              </div>
+              <a href="#/collections" class="pill-btn">All Collections ${ic("arrowRight", 13)}</a>
             </div>
             <div class="grid-4">
               ${list
                 .map(
-                  (c) => `
-                <a href="#/collection/${esc(c.slug)}" class="col-card">
+                  (c, idx) => `
+                <a href="#/collection/${esc(c.slug)}" class="col-card uph-stagger-item" style="--stagger-i:${idx}">
                   <div class="col-card-img">
                     <img src="${esc(c.heroImage || "./brand/hero-desktop.jpg")}" alt="${esc(c.title)}" loading="lazy" decoding="async" />
                   </div>
                   <div class="col-card-body">
-                    <h3>${esc(c.title)} →</h3>
-                    <div class="col-count">${(c.productSlugs || []).length} Designs</div>
+                    <div>
+                      <h3>${esc(c.title)}</h3>
+                      <div class="col-count">${(c.productSlugs || []).length} Curated Designs</div>
+                    </div>
+                    <span class="col-card-arrow">${ic("arrowRight", 14)}</span>
                   </div>
                 </a>`
                 )
                 .join("")}
             </div>
-          </div>
-        </section>`;
+          </section>
+        </div>`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
     if (sec.type === "featured-collection") {
+      const ic = window.ic || (() => "");
       const col = s.collectionSlug && s.collectionSlug !== "all" ? (D.collections || []).find((c) => c.slug === s.collectionSlug) : null;
       const pool = col && col.productSlugs?.length ? (D.products || []).filter((p) => col.productSlugs.includes(p.slug)) : D.products || [];
       const activePool = pool.filter((p) => !p.status || p.status === "active");
-      const items = (activePool.length ? activePool : pool).slice(0, Math.max(1, Number(s.limit) || 8));
+      const items = (activePool.length ? activePool : pool).slice(0, Math.max(1, Number(s.limit) || 4));
       const html = `
-        <section class="section">
+        <section class="section uph-reveal">
           <div class="container">
-            <div class="section-center-head">
-              <h2>${esc(s.heading)}</h2>
-              ${s.subheading ? `<p>${esc(s.subheading)}</p>` : ""}
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">Signature Bestsellers</span>
+                <h2>${esc(s.heading)}</h2>
+                ${s.subheading ? `<p class="sec-sub">${esc(s.subheading)}</p>` : ""}
+              </div>
+              <a href="${col ? `#/collection/${esc(col.slug)}` : "#/shop"}" class="btn-outline">Explore All ${(D.products || []).length} Designs ${ic("arrowRight", 14)}</a>
             </div>
-            <div class="grid-4">${items.map(renderCardFallback).join("")}</div>
-            <div style="text-align:center;margin-top:28px;">
-              <a href="${col ? `#/collection/${esc(col.slug)}` : "#/shop"}" class="btn-outline">View All ${(D.products || []).length} Products</a>
-            </div>
+            <div class="grid-4">${items.map((p, idx) => renderCardFallback(p, idx)).join("")}</div>
           </div>
         </section>`;
       return wrapHook(sec, group, label, html, hooks);
@@ -856,18 +871,19 @@
       const blks = (sec.blocks || []).filter((b) => !b.hidden && b.type === "pillar");
       const fallbackItems = ((D.sections || []).find((x) => x.key === "trust-pillars")?.config?.items) || [];
       const cards = blks.length
-        ? blks.map((b, i) => wrapBlockHook(sec, b, group, "Trust badge card", `<div class="trust-prop-card"><div class="trust-prop-icon" style="color:var(--accent)">${icons[i % icons.length]}</div><h3 style="font-size:16.5px;color:#111;">${esc(b.settings.title)}</h3><p style="font-size:13.5px;color:#555;">${esc(b.settings.desc)}</p></div>`, hooks)).join("")
-        : fallbackItems.map((it, i) => `<div class="trust-prop-card"><div class="trust-prop-icon" style="color:var(--accent)">${icons[i % icons.length]}</div><h3 style="font-size:16.5px;color:#111;">${esc(it.title)}</h3><p style="font-size:13.5px;color:#555;">${esc(it.desc)}</p></div>`).join("");
+        ? blks.map((b, i) => wrapBlockHook(sec, b, group, "Trust badge card", `<div class="trust-prop-card uph-stagger-item" style="--stagger-i:${i}"><div class="trust-prop-icon">${icons[i % icons.length]}</div><div><h3 style="font-size:16px;font-weight:700;color:#16191d;margin-bottom:4px;">${esc(b.settings.title)}</h3><p style="font-size:13.5px;color:#57524d;line-height:1.55;">${esc(b.settings.desc)}</p></div></div>`, hooks)).join("")
+        : fallbackItems.map((it, i) => `<div class="trust-prop-card uph-stagger-item" style="--stagger-i:${i}"><div class="trust-prop-icon">${icons[i % icons.length]}</div><div><h3 style="font-size:16px;font-weight:700;color:#16191d;margin-bottom:4px;">${esc(it.title)}</h3><p style="font-size:13.5px;color:#57524d;line-height:1.55;">${esc(it.desc)}</p></div></div>`).join("");
       const html = `
-        <section class="section">
-          <div class="container">
+        <div class="sec-band uph-reveal">
+          <section class="sec-island sec-island-champagne">
             <div class="section-center-head">
+              <span class="eyebrow">The Uphariq Standard</span>
               <h2>${esc(s.heading)}</h2>
               <p>${esc(s.subheading || "")}</p>
             </div>
             <div class="grid-3">${cards}</div>
-          </div>
-        </section>`;
+          </section>
+        </div>`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
@@ -875,89 +891,110 @@
       const bullets = [s.bullet1, s.bullet2, s.bullet3, s.bullet4].filter(Boolean);
       const ic = window.ic || (() => "");
       const html = `
-        <section class="section section-white">
-          <div class="container hero-grid">
-            <div>
-              <h2 style="font-size:clamp(26px,3.2vw,36px);font-weight:700;color:#111111;line-height:1.18;margin-bottom:14px;">${esc(s.heading)}</h2>
-              <p style="color:#444444;margin-bottom:16px;font-size:15px;">${esc(s.body || "")}</p>
-              ${bullets.length ? `<ul style="list-style:none;margin:0 0 22px 0;display:flex;flex-direction:column;gap:8px;">${bullets.map((b) => `<li style="font-size:14px;color:#333;display:flex;align-items:center;gap:6px;"><span style="color:#2e7d32">${ic("check", 15)}</span> ${esc(b)}</li>`).join("")}</ul>` : ""}
-              ${s.ctaLabel ? `<a href="${esc(s.ctaLink || "#/page/about-us")}" class="btn-primary">${esc(s.ctaLabel)}</a>` : ""}
+        <div class="sec-band uph-reveal">
+          <section class="sec-island sec-island-editorial">
+            <div class="hero-grid">
+              <div>
+                <span class="eyebrow">Jodhpur Craft &amp; Meaning</span>
+                <h2 style="font-size:clamp(26px,3.2vw,38px);font-weight:700;color:#15181c;line-height:1.16;margin-bottom:14px;">${esc(s.heading)}</h2>
+                <p style="color:#4f4a45;margin-bottom:20px;font-size:15.5px;line-height:1.68;">${esc(s.body || "")}</p>
+                ${bullets.length ? `<ul style="list-style:none;margin:0 0 26px 0;display:flex;flex-direction:column;gap:10px;">${bullets.map((b) => `<li style="font-size:14px;color:#2b2e33;display:flex;align-items:center;gap:10px;"><span style="width:24px;height:24px;border-radius:9999px;background:rgba(36,107,53,0.12);color:#246b35;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${ic("check", 13)}</span> ${esc(b)}</li>`).join("")}</ul>` : ""}
+                <div style="display:flex;flex-wrap:wrap;gap:12px;">
+                  ${s.ctaLabel ? `<a href="${esc(s.ctaLink || "#/page/about-us")}" class="btn-primary">${esc(s.ctaLabel)} ${ic("arrowRight", 14)}</a>` : ""}
+                  <a href="#/customize" class="btn-outline">Personalise a Frame</a>
+                </div>
+              </div>
+              <div class="hero-media">
+                <img src="${esc(s.image || "./brand/hero-desktop.jpg")}" alt="${esc(s.heading)}" loading="lazy" decoding="async" />
+                <div class="hero-media-glass-tag">
+                  <span><strong>Archival 300 GSM Matte</strong> · Glassfree Black Fiber Frame</span>
+                  <span style="background:rgba(255,255,255,0.18);padding:4px 11px;border-radius:9999px;font-size:11px;font-weight:600;">Jodhpur Studio</span>
+                </div>
+              </div>
             </div>
-            <div class="hero-media">
-              <img src="${esc(s.image || "./brand/hero-desktop.jpg")}" alt="${esc(s.heading)}" loading="lazy" decoding="async" />
-            </div>
-          </div>
-        </section>`;
+          </section>
+        </div>`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
     if (sec.type === "space-guide") {
+      const ic = window.ic || (() => "");
       const spaces = ((D.sections || []).find((x) => x.key === "space-guide")?.config?.spaces || []).slice(0, Math.max(1, Number(s.count) || 6));
       const html = `
-        <section class="section section-dark">
-          <div class="container">
+        <div class="sec-band uph-reveal">
+          <section class="sec-island sec-island-obsidian">
             <div class="section-center-head">
+              <span class="eyebrow">Styled By Room</span>
               <h2>${esc(s.heading)}</h2>
               ${s.subheading ? `<p>${esc(s.subheading)}</p>` : ""}
             </div>
             <div class="grid-3">
               ${spaces
                 .map(
-                  (sp) => `
-                <a href="#/shop" class="prod-card" style="color:#222;">
-                  <div style="aspect-ratio:16/10;overflow:hidden;background:#f1f1f1;">
-                    <img src="${esc(sp.image)}" alt="${esc(sp.title)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;" />
+                  (sp, idx) => `
+                <a href="#/shop" class="space-glass-card uph-stagger-item" style="--stagger-i:${idx}">
+                  <div class="space-glass-img">
+                    <img src="${esc(sp.image)}" alt="${esc(sp.title)}" loading="lazy" decoding="async" />
                   </div>
-                  <div style="padding:16px;background:#fff;">
-                    <h3 style="font-size:16.5px;color:#111;margin-bottom:4px;">${esc(sp.title)}</h3>
-                    <p style="font-size:13.5px;color:#555;">${esc(sp.desc)}</p>
+                  <div class="space-glass-body">
+                    <div>
+                      <h3 style="font-size:16.5px;color:#ffffff;font-weight:600;margin-bottom:4px;">${esc(sp.title)}</h3>
+                      <p style="font-size:13px;color:rgba(255,255,255,0.72);line-height:1.5;">${esc(sp.desc)}</p>
+                    </div>
+                    <span class="col-card-arrow">${ic("arrowRight", 14)}</span>
                   </div>
                 </a>`
                 )
                 .join("")}
             </div>
-          </div>
-        </section>`;
+          </section>
+        </div>`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
     if (sec.type === "testimonials") {
+      const ic = window.ic || (() => "");
       const allRevs = (D.products || []).flatMap((p) => productReviewsFor(p)).slice(0, Math.max(1, Number(s.count) || 3));
       const starsSvg = window.starsSvg || (() => "");
       const html = `
-        <section class="section section-warm">
-          <div class="container">
+        <div class="sec-band uph-reveal">
+          <section class="sec-island sec-island-linen">
             <div class="section-center-head">
+              <span class="eyebrow">Verified Buyer Stories</span>
               <h2>${esc(s.heading)}</h2>
               ${s.subheading ? `<p>${esc(s.subheading)}</p>` : ""}
             </div>
             <div class="grid-3">
               ${allRevs
-                .map((r) => {
+                .map((r, idx) => {
                   const nm = r.authorName || r.author || "Verified Buyer";
                   return `
-                  <blockquote class="testimonial-card">
+                  <blockquote class="testimonial-card uph-stagger-item" style="--stagger-i:${idx}">
                     <div>
-                      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-                        <div class="testimonial-avatar">${esc(nm[0].toUpperCase())}</div>
-                        <div>
-                          <strong style="font-size:14.5px;color:#111;display:block;">${esc(nm)}</strong>
-                          <span style="font-size:12px;color:#777;">${esc(r.authorCity || "India")} · Verified Buyer</span>
-                        </div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;">
+                        <div class="stars-gold">${starsSvg(r.rating || 5, 13)}</div>
+                        <span class="badge-save" style="display:inline-flex;align-items:center;gap:3px;">${ic("check", 11)} Verified</span>
                       </div>
-                      <div class="stars-gold" style="margin-bottom:8px;">${starsSvg(r.rating || 5, 13)}</div>
-                      <p style="font-size:14px;color:#444;font-style:italic;">“${esc(r.body || r.comment || "")}”</p>
+                      <p style="font-size:14.5px;color:#2c2a28;line-height:1.65;">“${esc(r.body || r.comment || "")}”</p>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;padding-top:12px;border-top:1px solid rgba(28,34,40,0.07);">
+                      <div class="testimonial-avatar">${esc(nm[0].toUpperCase())}</div>
+                      <div>
+                        <strong style="font-size:14px;color:#15181c;display:block;">${esc(nm)}</strong>
+                        <span style="font-size:12px;color:#787068;">${esc(r.authorCity || "India")}</span>
+                      </div>
                     </div>
                   </blockquote>`;
                 })
                 .join("")}
             </div>
-          </div>
-        </section>`;
+          </section>
+        </div>`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
     if (sec.type === "occasion-grid") {
+      const ic = window.ic || (() => "");
       const occs = ((D.sections || []).find((x) => x.key === "occasion-gifts")?.config?.occasions) || [
         { title: "Anniversary & Wedding Gifts", desc: "Romantic frames, couple art, and blessing prints for shared milestones.", href: "#/collections" },
         { title: "Birthday & Milestones", desc: "Personalised frames, gaming posters, and inspirational quote wall art.", href: "#/collections" },
@@ -966,23 +1003,29 @@
       ];
       const imgs = (D.collections || []).slice(0, 4).map((c) => c.heroImage || "./brand/hero-desktop.jpg");
       const html = `
-        <section class="section section-ivory">
+        <section class="section uph-reveal">
           <div class="container">
-            <div class="section-center-head">
-              <h2>${esc(s.heading)}</h2>
-              ${s.subheading ? `<p>${esc(s.subheading)}</p>` : ""}
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">Gifting Moments</span>
+                <h2>${esc(s.heading)}</h2>
+                ${s.subheading ? `<p class="sec-sub">${esc(s.subheading)}</p>` : ""}
+              </div>
+              <a href="#/gift-finder" class="pill-btn">Open Gift Finder ${ic("arrowRight", 13)}</a>
             </div>
             <div class="grid-4">
               ${occs
                 .slice(0, 4)
                 .map(
                   (o, idx) => `
-                <a href="${esc(o.href?.startsWith("#") ? o.href : "#/collections")}" class="occasion-card">
-                  <img src="${esc(imgs[idx] || "./brand/hero-desktop.jpg")}" alt="${esc(o.title)}" loading="lazy" decoding="async" />
+                <a href="${esc(o.href?.startsWith("#") ? o.href : "#/collections")}" class="occasion-card uph-stagger-item" style="--stagger-i:${idx}">
+                  <div class="occasion-card-media">
+                    <img src="${esc(imgs[idx] || "./brand/hero-desktop.jpg")}" alt="${esc(o.title)}" loading="lazy" decoding="async" />
+                  </div>
                   <div class="occasion-card-body">
-                    <h3 style="font-size:17px;color:#111;">${esc(o.title)}</h3>
+                    <h3 style="font-size:16.5px;font-weight:700;color:#15181c;">${esc(o.title)}</h3>
                     <div class="occasion-bar"></div>
-                    <p style="font-size:13.5px;color:#555;">${esc(o.desc)}</p>
+                    <p style="font-size:13.5px;color:#57524d;line-height:1.55;">${esc(o.desc)}</p>
                   </div>
                 </a>`
                 )
@@ -994,47 +1037,57 @@
     }
 
     if (sec.type === "final-cta") {
+      const ic = window.ic || (() => "");
       const html = `
-        <section class="section-cta-dark">
-          <div class="container" style="max-width:780px;">
-            <h2 style="font-size:clamp(28px,4vw,40px);font-weight:600;color:#ffffff;margin-bottom:12px;">${esc(s.heading)}</h2>
-            <p style="color:rgba(255,255,255,0.82);margin-bottom:26px;font-size:15.5px;">${esc(s.subheading || "")}</p>
-            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;">
-              ${s.primaryLabel ? `<a href="${esc(s.primaryLink || "#/best-sellers")}" class="btn-orange">${esc(s.primaryLabel)}</a>` : ""}
-              ${s.secondaryLabel ? `<a href="${esc(s.secondaryLink || "#/collections")}" class="btn-outline-white">${esc(s.secondaryLabel)}</a>` : ""}
+        <div class="sec-band uph-reveal">
+          <section class="section-cta-dark">
+            <div style="max-width:740px;margin:0 auto;">
+              <span class="eyebrow" style="color:#f0cb85;">Ready to Hang · Pan-India Dispatch</span>
+              <h2 style="font-size:clamp(28px,3.8vw,42px);font-weight:700;color:#ffffff;margin-bottom:12px;line-height:1.15;">${esc(s.heading)}</h2>
+              <p style="color:rgba(255,255,255,0.8);margin-bottom:28px;font-size:16px;">${esc(s.subheading || "")}</p>
+              <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;">
+                ${s.primaryLabel ? `<a href="${esc(s.primaryLink || "#/best-sellers")}" class="btn-orange">${esc(s.primaryLabel)} ${ic("arrowRight", 15)}</a>` : ""}
+                ${s.secondaryLabel ? `<a href="${esc(s.secondaryLink || "#/collections")}" class="btn-glass">${esc(s.secondaryLabel)}</a>` : ""}
+              </div>
             </div>
-          </div>
-        </section>`;
+          </section>
+        </div>`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
     if (sec.type === "blog-posts") {
+      const ic = window.ic || (() => "");
       const posts = (D.blogs || []).filter((b) => b.status !== "hidden" && b.status !== "draft").slice(0, Math.max(1, Number(s.count) || 3));
       const html = `
-        <section class="section section-white">
-          <div class="container">
+        <div class="sec-band uph-reveal">
+          <section class="sec-island sec-island-glass">
             <div class="section-head">
-              <h2>${esc(s.heading)}</h2>
-              <a href="#/blog" style="font-size:14px;font-weight:600;color:#797068;text-decoration:underline;">View All</a>
+              <div>
+                <span class="eyebrow">Uphariq Journal &amp; Vastu Guides</span>
+                <h2>${esc(s.heading)}</h2>
+              </div>
+              <a href="#/blog" class="pill-btn">View All Articles ${ic("arrowRight", 13)}</a>
             </div>
             <div class="grid-3">
               ${posts
                 .map(
-                  (b) => `
-                <a href="#/blog/${esc(b.slug)}" class="prod-card">
-                  ${b.featuredImage ? `<div style="aspect-ratio:16/10;overflow:hidden;"><img src="${esc(b.featuredImage)}" alt="${esc(b.title)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;" /></div>` : ""}
-                  <div style="padding:18px;display:flex;flex-direction:column;gap:8px;">
-                    <span style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.06em;">${esc(b.category || "Guides")} · ${b.readingTimeMin || 4} min read</span>
-                    <h3 style="font-size:16.5px;color:#111;line-height:1.35;">${esc(b.title)}</h3>
-                    <p style="font-size:13px;color:#555;">${esc(S.strip(b.excerpt || b.contentHtml || "").slice(0, 120))}...</p>
-                    <span style="font-size:12px;font-weight:700;color:#96602c;margin-top:4px;">READ MORE →</span>
+                  (b, idx) => `
+                <a href="#/blog/${esc(b.slug)}" class="prod-card uph-stagger-item" style="--stagger-i:${idx}">
+                  ${b.featuredImage ? `<div style="aspect-ratio:16/10;overflow:hidden;margin:8px 8px 0;border-radius:16px;"><img src="${esc(b.featuredImage)}" alt="${esc(b.title)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;transition:transform 0.55s cubic-bezier(0.22,1,0.36,1);" /></div>` : ""}
+                  <div style="padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-between;">
+                    <div>
+                      <span style="font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;">${esc(b.category || "Guides")} · ${b.readingTimeMin || 4} min read</span>
+                      <h3 style="font-size:16.5px;color:#15181c;line-height:1.36;margin-top:6px;">${esc(b.title)}</h3>
+                      <p style="font-size:13.5px;color:#5c5752;margin-top:6px;line-height:1.55;">${esc(S.strip(b.excerpt || b.contentHtml || "").slice(0, 115))}...</p>
+                    </div>
+                    <span style="font-size:12.5px;font-weight:700;color:var(--accent-deep);margin-top:6px;display:inline-flex;align-items:center;gap:5px;">Read Article ${ic("arrowRight", 13)}</span>
                   </div>
                 </a>`
                 )
                 .join("")}
             </div>
-          </div>
-        </section>`;
+          </section>
+        </div>`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
@@ -1048,13 +1101,16 @@
         : D.globalFaqs || [];
       if (!entries.length) return "";
       const html = `
-        <section class="section">
-          <div class="container" style="max-width:900px;">
-            <h2 style="font-size:32px;font-weight:600;color:#111;text-align:center;margin-bottom:28px;">${esc(s.heading || "Frequently Asked Questions")}</h2>
-            <div style="display:flex;flex-direction:column;gap:10px;">
+        <section class="section uph-reveal">
+          <div class="container" style="max-width:880px;">
+            <div class="section-center-head">
+              <span class="eyebrow">Helpful Answers</span>
+              <h2>${esc(s.heading || "Frequently Asked Questions")}</h2>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
               ${entries
-                .map((f) => {
-                  const row = `<details class="card" style="padding:16px 20px;border:1px solid #e0e0e0;border-radius:8px;"><summary style="font-weight:600;font-size:15px;color:#111;cursor:pointer;display:flex;justify-content:space-between;align-items:center;"><span>${esc(f.q || f.question)}</span><span style="font-size:18px;color:#888">+</span></summary><p style="margin-top:10px;font-size:14px;color:#555;">${esc(S.strip(f.a || f.answer))}</p></details>`;
+                .map((f, idx) => {
+                  const row = `<details class="faq-glass-item uph-stagger-item" style="--stagger-i:${idx}"><summary style="font-weight:600;font-size:15px;color:#15181c;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px;"><span>${esc(f.q || f.question)}</span><span class="faq-plus-pill">+</span></summary><p style="margin-top:12px;font-size:14px;color:#57524d;line-height:1.65;">${esc(S.strip(f.a || f.answer))}</p></details>`;
                   return f.blk ? wrapBlockHook(sec, f.blk, group, "FAQ item", row, hooks) : row;
                 })
                 .join("")}
@@ -1066,18 +1122,18 @@
 
     if (sec.type === "image-with-text") {
       const media = `<div class="hero-media"><img src="${esc(s.image || "./brand/hero-desktop.jpg")}" alt="${esc(s.heading)}" loading="lazy"/></div>`;
-      const copy = `<div><h2 style="font-size:32px;font-weight:700;color:#111;margin-bottom:12px;">${esc(s.heading)}</h2><p style="font-size:15px;color:#555;">${esc(s.body)}</p></div>`;
-      const html = `<section class="section section-white"><div class="container hero-grid">${s.layout === "image-right" ? copy + media : media + copy}</div></section>`;
+      const copy = `<div><span class="eyebrow">Archival Craft</span><h2 style="font-size:32px;font-weight:700;color:#15181c;margin-bottom:12px;">${esc(s.heading)}</h2><p style="font-size:15.5px;color:#57524d;">${esc(s.body)}</p></div>`;
+      const html = `<div class="sec-band uph-reveal"><section class="sec-island sec-island-editorial"><div class="hero-grid">${s.layout === "image-right" ? copy + media : media + copy}</div></section></div>`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
     if (sec.type === "rich-text") {
-      const html = `<section class="section section-white"><div class="container" style="max-width:820px;text-align:center"><h2 style="font-size:32px;font-weight:700;color:#111;margin-bottom:12px">${esc(s.heading)}</h2><p style="color:#555;font-size:15px">${esc(s.body)}</p></div></section>`;
+      const html = `<div class="sec-band uph-reveal"><section class="sec-island sec-island-glass"><div style="max-width:780px;margin:0 auto;text-align:center"><h2 style="font-size:32px;font-weight:700;color:#15181c;margin-bottom:12px">${esc(s.heading)}</h2><p style="color:#57524d;font-size:15.5px">${esc(s.body)}</p></div></section></div>`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
     if (sec.type === "newsletter") {
-      const html = `<section class="section"><div class="container" style="max-width:680px"><div class="card" style="text-align:center"><h2 style="font-size:28px;font-weight:700;color:#111;margin-bottom:8px">${esc(s.heading)}</h2><p style="color:#555;font-size:14px;margin-bottom:16px">${esc(s.subheading)}</p><form onsubmit="event.preventDefault();toast('Subscribed to Uphariq updates!');this.reset();" style="display:flex;gap:10px;max-width:460px;margin:0 auto"><input required type="email" class="input" placeholder="Enter your email address" /><button class="btn-gold" style="padding:10px 22px;font-size:14px">Subscribe</button></form></div></div></section>`;
+      const html = `<div class="sec-band uph-reveal"><section class="sec-island sec-island-champagne" style="text-align:center"><div style="max-width:560px;margin:0 auto"><span class="eyebrow">Stay Connected</span><h2 style="font-size:30px;font-weight:700;color:#15181c;margin-bottom:8px">${esc(s.heading)}</h2><p style="color:#57524d;font-size:14.5px;margin-bottom:20px">${esc(s.subheading)}</p><form onsubmit="event.preventDefault();toast('Subscribed to Uphariq updates!');this.reset();" style="display:flex;gap:10px;max-width:460px;margin:0 auto;flex-wrap:wrap"><input required type="email" class="input input-pill" style="flex:1;min-width:210px" placeholder="Enter your email address" /><button class="btn-primary" style="padding:11px 24px;font-size:14px">Subscribe</button></form></div></section></div>`;
       return wrapHook(sec, group, label, html, hooks);
     }
 

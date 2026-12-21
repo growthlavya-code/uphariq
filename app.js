@@ -203,7 +203,7 @@ function submitProductReview(e, slug) {
   render();
 }
 
-function productCardHtml(p) {
+function productCardHtml(p, idx) {
   const minPrice = p.variants.length ? Math.min(...p.variants.map((v) => v.price)) : p.regularPrice;
   const hasSave = p.regularPrice > minPrice;
   const pct = hasSave ? Math.round(((p.regularPrice - minPrice) / p.regularPrice) * 100) : 0;
@@ -212,34 +212,38 @@ function productCardHtml(p) {
   const img = p.media[0]?.url || "./brand/hero-desktop.jpg";
   const revs = getProductReviews(p);
   const avg = revs.length ? (revs.reduce((a, r) => a + Number(r.rating || 5), 0) / revs.length).toFixed(1) : null;
+  const staggerIndex = typeof idx === "number" ? idx % 8 : 0;
 
   const ic = window.ic || (() => "");
-  const starsSvg = window.starsSvg || (() => "");
+  const singleBadge =
+    hasSave && pct >= 5
+      ? `<span class="badge-sale">−${pct}% OFF</span>`
+      : p.isBestSeller
+      ? `<span class="badge-dark">Bestseller</span>`
+      : "";
+
   return `
-    <article class="prod-card" itemscope itemtype="https://schema.org/Product">
+    <article class="prod-card uph-stagger-item" style="--stagger-i:${staggerIndex}" itemscope itemtype="https://schema.org/Product">
       <div class="prod-img-wrap">
         <a href="#/product/${esc(p.slug)}">
           <img itemprop="image" src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" decoding="async" />
         </a>
-        <div class="prod-badges">
-          ${hasSave && pct >= 5 ? `<span class="badge-sale">SALE · ${pct}% OFF</span>` : ""}
-          ${p.isBestSeller ? '<span class="badge-dark">Best Seller</span>' : ""}
-        </div>
+        ${singleBadge ? `<div class="prod-badges">${singleBadge}</div>` : ""}
         <div class="prod-actions">
           <button class="mini-round ${wl ? "active" : ""}" onclick="toggleWishlist('${esc(p.slug)}')" title="Wishlist" aria-label="Save to wishlist">${ic(wl ? "heartFill" : "heart", 15)}</button>
         </div>
       </div>
       <div class="prod-body">
         <div>
-          <p class="prod-cat">${esc(p.category?.name || "Wall Art")}</p>
-          <a href="#/product/${esc(p.slug)}" class="prod-title" itemprop="name">${esc(p.title)}</a>
-          <div class="prod-rating-row">
+          <div class="prod-meta-top">
+            <p class="prod-cat">${esc(p.category?.name || "Wall Art")}</p>
             ${
               avg
-                ? `<span class="stars-gold" aria-label="${avg} out of 5 stars">${starsSvg(avg, 12)}</span><span><strong>${avg}</strong> (${revs.length})</span>`
-                : `<span class="stars-empty">${starsSvg(0, 12, false)}</span><a href="#/product/${esc(p.slug)}" style="color:#777;text-decoration:underline;">Review product</a>`
+                ? `<span class="prod-rating-pill" aria-label="${avg} out of 5 stars"><span class="stars-gold">${ic("starFill", 11)}</span> ${avg} <span style="opacity:0.7;font-weight:500;">(${revs.length})</span></span>`
+                : `<a href="#/product/${esc(p.slug)}" style="font-size:11px;color:#847a70;font-weight:600;">New</a>`
             }
           </div>
+          <a href="#/product/${esc(p.slug)}" class="prod-title" itemprop="name">${esc(p.title)}</a>
         </div>
         <div>
           <div class="prod-price-row">
@@ -248,7 +252,7 @@ function productCardHtml(p) {
           </div>
           <div class="prod-cta-row">
             <a href="#/product/${esc(p.slug)}" class="btn-view-prod">View Product</a>
-            <button type="button" class="btn-quick-bag" onclick="addToCart('${esc(p.slug)}','${esc(firstSku)}',1)" title="Quick Add to Cart" aria-label="Quick Add to Cart">+${ic("cart", 13)}</button>
+            <button type="button" class="btn-quick-bag" onclick="addToCart('${esc(p.slug)}','${esc(firstSku)}',1)" title="Quick Add to Bag" aria-label="Quick Add to Bag">${ic("cart", 15)}</button>
           </div>
         </div>
       </div>
@@ -1796,7 +1800,7 @@ function renderMain() {
   }
   if (r === "/wishlist") return renderCatalog("Your Saved Wishlist", "Frames you saved for later.", DATA.products.filter((p) => state.wishlist.includes(p.slug)));
   if (r === "/collections") {
-    return `<div class="container section"><h1 class="editorial" style="font-size:40px;margin-bottom:24px;">All Uphariq Collections</h1><div class="grid-3">${DATA.collections.map((c) => `<a href="#/collection/${esc(c.slug)}" class="col-card"><img src="${esc(c.heroImage)}" alt="${esc(c.title)}" loading="lazy" /><div class="col-card-body"><div style="font-size:11px;color:#e1c3a5;">${c.productSlugs.length} Items</div><h3 style="font-size:20px;">${esc(c.title)}</h3></div></a>`).join("")}</div></div>`;
+    return `<div class="sec-band uph-reveal"><section class="sec-island sec-island-glass"><div class="section-head"><div><span class="eyebrow">Curated Galleries</span><h1 class="editorial" style="font-size:38px;">All Uphariq Collections</h1></div></div><div class="grid-3">${DATA.collections.map((c, idx) => `<a href="#/collection/${esc(c.slug)}" class="col-card uph-stagger-item" style="--stagger-i:${idx % 6}"><div class="col-card-img"><img src="${esc(c.heroImage)}" alt="${esc(c.title)}" loading="lazy" /></div><div class="col-card-body"><div><h3>${esc(c.title)}</h3><div class="col-count">${c.productSlugs.length} Curated Designs</div></div><span class="col-card-arrow">${ic("arrowRight", 14)}</span></div></a>`).join("")}</div></section></div>`;
   }
   if (r.startsWith("/collection/")) {
     const slug = r.replace("/collection/", "");
@@ -1813,7 +1817,7 @@ function renderMain() {
   if (r.startsWith("/order/")) return renderOrderReceipt(r.replace("/order/", ""));
   if (r === "/admin") return renderAdmin();
   if (r === "/blog") {
-    return `<div class="container section"><h1 class="editorial" style="font-size:40px;margin-bottom:26px;">The Uphariq Journal</h1><div class="grid-3">${DATA.blogs.map((b) => `<a href="#/blog/${esc(b.slug)}" class="prod-card">${b.featuredImage ? `<div style="aspect-ratio:16/10;overflow:hidden;"><img src="${esc(b.featuredImage)}" style="width:100%;height:100%;object-fit:cover;" /></div>` : ""}<div style="padding:18px;"><span style="font-size:11px;color:var(--accent);font-weight:600;">${esc(b.category)} · ${b.readingTimeMin} min read</span><h3 style="font-size:17px;margin:6px 0;">${esc(b.title)}</h3><p style="font-size:13px;color:#5b534b;">${esc((b.excerpt || "").slice(0, 120))}...</p></div></a>`).join("")}</div></div>`;
+    return `<div class="sec-band uph-reveal"><section class="sec-island sec-island-glass"><div class="section-head"><div><span class="eyebrow">Editorial &amp; Vastu</span><h1 class="editorial" style="font-size:38px;">The Uphariq Journal</h1></div></div><div class="grid-3">${DATA.blogs.map((b, idx) => `<a href="#/blog/${esc(b.slug)}" class="prod-card uph-stagger-item" style="--stagger-i:${idx % 6}">${b.featuredImage ? `<div style="aspect-ratio:16/10;overflow:hidden;margin:8px 8px 0;border-radius:16px;"><img src="${esc(b.featuredImage)}" style="width:100%;height:100%;object-fit:cover;" /></div>` : ""}<div style="padding:18px 20px 20px;"><span style="font-size:11px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.08em;">${esc(b.category)} · ${b.readingTimeMin} min read</span><h3 style="font-size:17px;margin:6px 0;">${esc(b.title)}</h3><p style="font-size:13.5px;color:#5b534b;">${esc((b.excerpt || "").slice(0, 120))}...</p></div></a>`).join("")}</div></section></div>`;
   }
   if (r.startsWith("/blog/")) {
     const slug = r.replace("/blog/", "");
@@ -1836,11 +1840,11 @@ function renderMain() {
     return `<div class="container section" style="max-width:860px;"><h1 class="editorial" style="font-size:40px;margin-bottom:20px;">${esc(pg.title)}</h1><div class="card prose">${pg.contentHtml}</div></div>`;
   }
   if (r === "/faqs") {
-    return `<div class="container section" style="max-width:820px;"><h1 class="editorial" style="font-size:40px;margin-bottom:22px;">Frequently Asked Questions</h1><div style="display:flex;flex-direction:column;gap:12px;">${DATA.globalFaqs.map((f) => `<details class="card"><summary style="font-weight:600;cursor:pointer;">${esc(f.q)}</summary><p style="margin-top:8px;color:#544c44;">${esc(f.a)}</p></details>`).join("")}</div></div>`;
+    return `<div class="container section" style="max-width:840px;"><div class="section-center-head"><span class="eyebrow">Helpful Answers</span><h1 class="editorial" style="font-size:40px;">Frequently Asked Questions</h1></div><div style="display:flex;flex-direction:column;gap:12px;">${DATA.globalFaqs.map((f, idx) => `<details class="faq-glass-item uph-stagger-item" style="--stagger-i:${idx}"><summary style="font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;"><span>${esc(f.q)}</span><span class="faq-plus-pill">+</span></summary><p style="margin-top:10px;color:#544c44;">${esc(f.a)}</p></details>`).join("")}</div></div>`;
   }
   if (r === "/track-order") {
     const allOrders = [...state.orders, ...DATA.seedOrders];
-    return `<div class="container section" style="max-width:740px;"><h1 class="editorial" style="font-size:38px;margin-bottom:14px;">Track Your Order</h1><div class="card" style="margin-bottom:20px;"><form onsubmit="event.preventDefault();navTo('/order/'+document.getElementById('trkNum').value.trim().toUpperCase());" style="display:flex;gap:10px;"><input id="trkNum" class="input" value="${esc(allOrders[0]?.orderNumber || "UPH-2026-1001")}" placeholder="Order # (e.g. UPH-2026-1001)" /><button class="btn-primary">Track</button></form></div></div>`;
+    return `<div class="container section" style="max-width:740px;"><h1 class="editorial" style="font-size:38px;margin-bottom:14px;">Track Your Order</h1><div class="card" style="margin-bottom:20px;"><form onsubmit="event.preventDefault();navTo('/order/'+document.getElementById('trkNum').value.trim().toUpperCase());" style="display:flex;gap:10px;"><input id="trkNum" class="input input-pill" value="${esc(allOrders[0]?.orderNumber || "UPH-2026-1001")}" placeholder="Order # (e.g. UPH-2026-1001)" /><button class="btn-primary">Track</button></form></div></div>`;
   }
   if (r === "/gift-finder") {
     const budget = state.filterMaxPrice || 1000;
@@ -1876,6 +1880,39 @@ function renderMain() {
   return renderHome();
 }
 
+function initUphariqMotion() {
+  const nodes = document.querySelectorAll(".uph-reveal, .uph-stagger-item");
+  if (!nodes.length) return;
+  if (!("IntersectionObserver" in window)) {
+    nodes.forEach((n) => n.classList.add("is-visible"));
+    return;
+  }
+  if (window.__uphariqMotionObs) {
+    window.__uphariqMotionObs.disconnect();
+  }
+  const vh = window.innerHeight || 900;
+  const obs = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add("is-visible");
+          obs.unobserve(e.target);
+        }
+      });
+    },
+    { threshold: 0.08, rootMargin: "0px 0px -32px 0px" }
+  );
+  window.__uphariqMotionObs = obs;
+  nodes.forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < vh * 0.94) {
+      el.classList.add("is-visible");
+    } else {
+      obs.observe(el);
+    }
+  });
+}
+
 function render() {
   if (!DATA) return;
   window.DATA = DATA;
@@ -1886,6 +1923,9 @@ function render() {
   const consentBar = !isAdmin && window.UphariqOptimization?.renderConsentBanner ? window.UphariqOptimization.renderConsentBanner() : "";
   const searchModal = !isAdmin && window.UphariqOptimization?.renderSmartSearchModal ? window.UphariqOptimization.renderSmartSearchModal() : "";
   app.innerHTML = `<a href="#main-content" class="skip-link">Skip to main content</a>${isAdmin ? "" : renderHeader()}<main id="main-content">${renderMain()}</main>${isAdmin ? "" : renderFooter()}${renderMobileDrawer()}${renderCartDrawer()}${isAdmin ? "" : renderAiWidget()}${consentBar}${searchModal}`;
+  if (!isAdmin) {
+    requestAnimationFrame(initUphariqMotion);
+  }
   if (window.UphariqOptimization && typeof window.UphariqOptimization.onRouteRender === "function") {
     window.UphariqOptimization.onRouteRender(state.route);
   }
