@@ -72,3 +72,64 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: msg }, { status: msg === "UNAUTHORIZED" ? 401 : 403 });
   }
 }
+
+export async function POST(request: Request) {
+  try {
+    const staff = await requireStaff("homepage:write");
+    const body = await request.json();
+    const type = String(body.type || "PROMO_BANNER").toUpperCase();
+    const title = String(body.title || "New Promotional Section").trim();
+    const count = await prisma.homepageSection.count();
+    const key = `${type.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now().toString().slice(-4)}`;
+
+    const section = await prisma.homepageSection.create({
+      data: {
+        key,
+        type,
+        title,
+        subtitle: body.subtitle ? String(body.subtitle) : null,
+        config: body.config && typeof body.config === "object" ? body.config : { ctaText: "Shop Now", ctaHref: "/shop" },
+        sortOrder: count + 1,
+        isVisible: true,
+        status: body.status === "DRAFT" ? "DRAFT" : "PUBLISHED",
+      },
+    });
+
+    await writeAuditLog({
+      userId: staff.id,
+      actorEmail: staff.email,
+      action: "homepage.add_section",
+      entityType: "HomepageSection",
+      entityId: section.id,
+    });
+    revalidatePath("/");
+    return NextResponse.json({ section }, { status: 201 });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Error";
+    return NextResponse.json({ error: msg }, { status: msg === "UNAUTHORIZED" ? 401 : 403 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const staff = await requireStaff("homepage:write");
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+    if (!id) return NextResponse.json({ error: "Missing section id" }, { status: 400 });
+
+    await prisma.homepageSection.delete({ where: { id } });
+    await writeAuditLog({
+      userId: staff.id,
+      actorEmail: staff.email,
+      action: "homepage.delete_section",
+      entityType: "HomepageSection",
+      entityId: id,
+    });
+    revalidatePath("/");
+    return NextResponse.json({ ok: true });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Error";
+    return NextResponse.json({ error: msg }, { status: msg === "UNAUTHORIZED" ? 401 : 403 });
+  }
+}
+

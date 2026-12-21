@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireStaff, writeAuditLog } from "@/lib/auth";
 import { encryptSecret, decryptSecret } from "@/lib/crypto";
+import { validateBlueprintFields } from "@/lib/integration-blueprints";
 
 export async function GET() {
   try {
@@ -76,20 +77,30 @@ export async function PATCH(request: Request) {
       }
     }
 
+    const mergedPublic: Record<string, string> = {
+      ...((existing.publicConfig as Record<string, string>) || {}),
+      ...((publicConfig as Record<string, string>) || {}),
+    };
+    const existingSecretKeys = Object.keys(mergedSecrets);
     const hasCredentials =
-      Object.keys(mergedSecrets).length > 0 ||
-      (publicConfig && Object.values(publicConfig).some((v) => Boolean(v)));
+      existingSecretKeys.length > 0 ||
+      Object.values(mergedPublic).some((v) => typeof v === "string" && v.trim().length > 0);
 
-    // Honest connection test: never claim connected unless credentials are supplied and pass format validation
+    // Honest connection test: validate provider-specific credential format before marking connected
     let isConnected = existing.isConnected;
     let lastTestStatus = existing.lastTestStatus;
     let lastError: string | null = null;
 
     if (action === "test") {
+      const check = validateBlueprintFields(key, mergedPublic, mergedSecrets, existingSecretKeys);
       if (!hasCredentials) {
         isConnected = false;
         lastTestStatus = "FAILED";
-        lastError = "Missing required API credentials or IDs. Provide valid credentials before connecting.";
+        lastError = "Missing required API credentials or IDs. Fill the fields above before connecting.";
+      } else if (!check.ok) {
+        isConnected = false;
+        lastTestStatus = "FAILED";
+        lastError = check.error || "Credential validation failed.";
       } else {
         isConnected = true;
         lastTestStatus = "SUCCESS";
@@ -101,7 +112,7 @@ export async function PATCH(request: Request) {
       where: { key },
       data: {
         ...(mode && { mode }),
-        ...(publicConfig !== undefined && { publicConfig }),
+        ...(publicConfig !== undefined && { publicConfig: mergedPublic }),
         ...(Object.keys(mergedSecrets).length > 0 && {
           encryptedSecrets: encryptSecret(JSON.stringify(mergedSecrets)),
         }),

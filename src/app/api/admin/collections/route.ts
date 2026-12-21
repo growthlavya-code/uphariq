@@ -24,7 +24,18 @@ export async function GET() {
         },
       }),
       prisma.product.findMany({
-        select: { id: true, title: true, slug: true, status: true, media: { take: 1, orderBy: { position: "asc" } } },
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          status: true,
+          regularPrice: true,
+          salePrice: true,
+          tags: true,
+          isBestSeller: true,
+          categoryId: true,
+          media: { take: 1, orderBy: { position: "asc" } },
+        },
         orderBy: { title: "asc" },
       }),
     ]);

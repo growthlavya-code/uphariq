@@ -289,22 +289,46 @@ export function ProductEditorPanel({
             </div>
           </div>
 
-          {/* Variants Manager */}
+          {/* Variants Manager + Shopify Option Matrix Generator */}
           <div className={`rounded-2xl border p-5 space-y-3 text-xs ${cardClass}`}>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-semibold text-sm">Variants (Sizes / Finishes / Pricing / Stock)</h3>
-              <button
-                type="button"
-                onClick={() =>
-                  setVariants((prev) => [
-                    ...prev,
-                    { title: "12x18 inch", sku: `${form.sku || "UPH"}-V${prev.length + 1}`, price: form.regularPrice, compareAtPrice: "", stockQuantity: "25", imageUrl: "" },
-                  ])
-                }
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#23211f] text-white font-semibold"
-              >
-                <Plus className="w-3.5 h-3.5" /> Add Variant
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const sizes = ["8×12 inch", "12×18 inch"];
+                    const finishes = ["Matte Black", "Teak Wood"];
+                    const base = Number(form.salePrice || form.regularPrice || 599);
+                    const generated = sizes.flatMap((sz, si) =>
+                      finishes.map((fn, fi) => ({
+                        title: `${sz} / ${fn}`,
+                        sku: `${form.sku || "UPH"}-${si + 1}${fi + 1}`,
+                        price: String(base + si * 250 + fi * 50),
+                        compareAtPrice: String(base + si * 250 + fi * 50 + 200),
+                        stockQuantity: "25",
+                        imageUrl: "",
+                      }))
+                    );
+                    setVariants(generated);
+                  }}
+                  className="px-3 py-1.5 rounded-lg border border-[#8c6239] text-[#8c6239] font-semibold"
+                >
+                  ⚡ Auto-Generate Size × Finish Matrix
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setVariants((prev) => [
+                      ...prev,
+                      { title: "12x18 inch", sku: `${form.sku || "UPH"}-V${prev.length + 1}`, price: form.regularPrice, compareAtPrice: "", stockQuantity: "25", imageUrl: "" },
+                    ])
+                  }
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#23211f] text-white font-semibold"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Variant
+                </button>
+              </div>
             </div>
             <div className="space-y-2">
               {variants.map((v, idx) => (

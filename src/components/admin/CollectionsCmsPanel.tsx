@@ -35,6 +35,11 @@ interface ProductPick {
   title: string;
   slug: string;
   status: string;
+  regularPrice?: number | string;
+  salePrice?: number | string | null;
+  tags?: string[];
+  isBestSeller?: boolean;
+  categoryId?: string | null;
 }
 
 export function CollectionsCmsPanel({
@@ -50,6 +55,7 @@ export function CollectionsCmsPanel({
   const [collections, setCollections] = useState<CollectionItem[]>([]);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [products, setProducts] = useState<ProductPick[]>([]);
+  const [smartRule, setSmartRule] = useState({ maxPrice: "", tagContains: "", onlyBestSellers: false, categoryId: "" });
   const [editingCol, setEditingCol] = useState<{
     id?: string;
     title: string;
@@ -176,6 +182,68 @@ export function CollectionsCmsPanel({
             <label className="flex items-center gap-2"><input type="checkbox" checked={editingCol.isFeatured} onChange={(e) => setEditingCol({ ...editingCol, isFeatured: e.target.checked })} /> Featured on Homepage</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={editingCol.isPublished} onChange={(e) => setEditingCol({ ...editingCol, isPublished: e.target.checked })} /> Published</label>
           </div>
+          <div className="p-3.5 rounded-xl bg-[#f7f2eb] border border-[#e3d6c6] space-y-2.5 text-[#23211f]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-semibold">⚡ Shopify Smart Collection Auto-Rules (Optional)</p>
+              <button
+                type="button"
+                onClick={() => {
+                  const maxP = Number(smartRule.maxPrice || 0);
+                  const tagQ = smartRule.tagContains.trim().toLowerCase();
+                  const matched = products.filter((p) => {
+                    const effPrice = Number(p.salePrice ?? p.regularPrice ?? 0);
+                    if (maxP > 0 && effPrice > maxP) return false;
+                    if (smartRule.onlyBestSellers && !p.isBestSeller) return false;
+                    if (smartRule.categoryId && p.categoryId !== smartRule.categoryId) return false;
+                    if (tagQ) {
+                      const hay = `${p.title} ${(p.tags || []).join(" ")}`.toLowerCase();
+                      if (!hay.includes(tagQ)) return false;
+                    }
+                    return true;
+                  });
+                  setEditingCol({ ...editingCol, productIds: matched.map((m) => m.id) });
+                  notify(`Smart Rule matched & selected ${matched.length} products!`);
+                }}
+                className="px-3 py-1 rounded-lg bg-[#23211f] text-white font-semibold"
+              >
+                Apply Smart Rule
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <input
+                type="number"
+                value={smartRule.maxPrice}
+                onChange={(e) => setSmartRule({ ...smartRule, maxPrice: e.target.value })}
+                placeholder="Max Price ₹ (e.g. 500)"
+                className="px-2.5 py-1.5 rounded-lg border border-[#d6cbc0] bg-white"
+              />
+              <input
+                value={smartRule.tagContains}
+                onChange={(e) => setSmartRule({ ...smartRule, tagContains: e.target.value })}
+                placeholder="Tag/Title contains (e.g. pooja)"
+                className="px-2.5 py-1.5 rounded-lg border border-[#d6cbc0] bg-white"
+              />
+              <select
+                value={smartRule.categoryId}
+                onChange={(e) => setSmartRule({ ...smartRule, categoryId: e.target.value })}
+                className="px-2.5 py-1.5 rounded-lg border border-[#d6cbc0] bg-white"
+              >
+                <option value="">Any Category</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+              <label className="flex items-center gap-1.5 px-2">
+                <input
+                  type="checkbox"
+                  checked={smartRule.onlyBestSellers}
+                  onChange={(e) => setSmartRule({ ...smartRule, onlyBestSellers: e.target.checked })}
+                />
+                Best Sellers only
+              </label>
+            </div>
+          </div>
+
           <div>
             <p className="font-semibold mb-2">Assign Products to Collection ({editingCol.productIds.length} selected)</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-56 overflow-y-auto border border-inherit rounded-xl p-3">

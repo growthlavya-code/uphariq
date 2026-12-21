@@ -30,6 +30,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   RefreshCw,
+  Boxes,
 } from "lucide-react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from "recharts";
 import { formatInr } from "@/lib/commerce";
@@ -38,6 +39,9 @@ import { ProductEditorPanel } from "./ProductEditorPanel";
 import { CollectionsCmsPanel } from "./CollectionsCmsPanel";
 import { CustomerCrmPanel } from "./CustomerCrmPanel";
 import { CmsPagesMediaSettings } from "./CmsPagesMediaSettings";
+import { ShopifyVisualCustomizer } from "./ShopifyVisualCustomizer";
+import { MetaobjectsCmsPanel } from "./MetaobjectsCmsPanel";
+import { IntegrationHubPanel } from "./IntegrationHubPanel";
 
 type TabId =
   | "overview"
@@ -48,6 +52,7 @@ type TabId =
   | "crm"
   | "discounts"
   | "homepage"
+  | "metaobjects"
   | "blogs"
   | "pages"
   | "media"
@@ -114,7 +119,6 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
   const [newDiscount, setNewDiscount] = useState({ code: "", title: "", type: "PERCENTAGE", value: "10", minOrderAmount: "499" });
   const [newRedirect, setNewRedirect] = useState({ sourcePath: "", targetPath: "", statusCode: "301" });
   const [newKeyword, setNewKeyword] = useState({ keyword: "", cluster: "PRODUCT", targetUrl: "", city: "" });
-  const [integInputs, setIntegInputs] = useState<Record<string, { publicId: string; apiSecret: string; mode: string }>>({});
   const [mfaSetup, setMfaSetup] = useState<{ secret: string; otpauthUri: string } | null>(null);
   const [mfaCode, setMfaCode] = useState("");
   const [crmSegment, setCrmSegment] = useState("ALL");
@@ -130,7 +134,7 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
       if (target === "overview") {
         const res = await fetch("/api/admin/overview?days=30");
         if (res.ok) setOverview(await res.json());
-      } else if (target === "products") {
+      } else if (target === "products" || target === "metaobjects") {
         const [pRes, cRes] = await Promise.all([
           fetch("/api/products?status=ALL&limit=100"),
           fetch("/api/admin/collections"),
@@ -207,12 +211,13 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
     { id: "inventory", label: "Inventory & Warehouses", icon: Warehouse },
     { id: "crm", label: "Customers & 360° CRM", icon: Users },
     { id: "discounts", label: "Discounts & Gift Cards", icon: Tag },
-    { id: "homepage", label: "Homepage Visual CMS", icon: LayoutTemplate },
+    { id: "homepage", label: "Theme & Visual Customizer", icon: LayoutTemplate },
+    { id: "metaobjects", label: "Metaobjects & Bulk CMS", icon: Boxes },
     { id: "blogs", label: "Blog CMS (Tiptap)", icon: FileText },
     { id: "pages", label: "Website Pages & Menus", icon: FileEdit },
     { id: "media", label: "Media Library", icon: ImageIcon },
     { id: "seo", label: "SEO, Sitemaps & Feeds", icon: SearchCheck },
-    { id: "integrations", label: "Integration Manager", icon: Plug },
+    { id: "integrations", label: "App & Integration Hub", icon: Plug },
     { id: "automation", label: "Marketing Automation", icon: Zap },
     { id: "security", label: "Staff, Roles, MFA & Audit", icon: ShieldCheck },
     { id: "settings", label: "Store & GST Settings", icon: Settings },
@@ -834,68 +839,26 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
             </div>
           )}
 
-          {/* 7. HOMEPAGE VISUAL CMS */}
+          {/* 7. SHOPIFY ONLINE STORE 2.0 VISUAL THEME CUSTOMIZER */}
           {tab === "homepage" && homepageData && (
-            <div className="space-y-4">
-              <p className={`text-xs ${mutedClass}`}>
-                Edit headlines, subtitles, visibility, and publish live changes to the Uphariq homepage with zero code edits.
-              </p>
-              {homepageData.sections.map((sec: { id: string; key: string; type: string; title: string; subtitle: string | null; isVisible: boolean; sortOrder: number }) => (
-                <div key={sec.id} className={`rounded-2xl border p-5 space-y-3 ${cardClass}`}>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#f3efe9] text-[#23211f]">
-                      #{sec.sortOrder} · {sec.type}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await fetch("/api/admin/homepage", {
-                          method: "PATCH",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ id: sec.id, isVisible: !sec.isVisible }),
-                        });
-                        notify(`Section ${sec.key} visibility updated`);
-                        loadTab("homepage");
-                      }}
-                      className={`text-xs px-3 py-1 rounded-full font-semibold ${sec.isVisible ? "bg-[#2c5e3b] text-white" : "border border-inherit"}`}
-                    >
-                      {sec.isVisible ? "Visible" : "Hidden"}
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <input
-                      defaultValue={sec.title}
-                      onBlur={async (e) => {
-                        if (e.target.value !== sec.title) {
-                          await fetch("/api/admin/homepage", {
-                            method: "PATCH",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ id: sec.id, title: e.target.value }),
-                          });
-                          notify("Headline published to live homepage!");
-                        }
-                      }}
-                      className="text-xs px-3 py-2 border border-inherit rounded-lg bg-transparent font-medium"
-                    />
-                    <input
-                      defaultValue={sec.subtitle || ""}
-                      placeholder="Subtitle"
-                      onBlur={async (e) => {
-                        if (e.target.value !== (sec.subtitle || "")) {
-                          await fetch("/api/admin/homepage", {
-                            method: "PATCH",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ id: sec.id, subtitle: e.target.value }),
-                          });
-                          notify("Subtitle published to live homepage!");
-                        }
-                      }}
-                      className="text-xs px-3 py-2 border border-inherit rounded-lg bg-transparent"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
+            <ShopifyVisualCustomizer
+              sections={homepageData.sections || []}
+              cardClass={cardClass}
+              mutedClass={mutedClass}
+              notify={notify}
+              onReload={() => loadTab("homepage")}
+            />
+          )}
+
+          {/* 7B. SHOPIFY METAOBJECTS & BULK SPREADSHEET CMS */}
+          {tab === "metaobjects" && (
+            <MetaobjectsCmsPanel
+              products={products}
+              cardClass={cardClass}
+              mutedClass={mutedClass}
+              notify={notify}
+              onProductsUpdated={() => loadTab("metaobjects")}
+            />
           )}
 
           {/* 8. BLOG CMS (TIPTAP) */}
@@ -1171,104 +1134,15 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
             </div>
           )}
 
-          {/* 10. INTEGRATION MANAGER */}
+          {/* 10. GUIDED 1-CLICK INTEGRATION HUB */}
           {tab === "integrations" && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {integrations.map((intg) => {
-                const state = integInputs[intg.key] || {
-                  publicId: (intg.publicConfig?.id as string) || "",
-                  apiSecret: "",
-                  mode: intg.mode || "TEST",
-                };
-                return (
-                  <div key={intg.key} className={`rounded-2xl border p-5 space-y-3 ${cardClass}`}>
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8c6239]">
-                          {intg.category}
-                        </span>
-                        <h3 className="font-heading text-sm font-semibold">{intg.name}</h3>
-                      </div>
-                      <span
-                        className={`text-[10px] font-semibold px-2.5 py-1 rounded-full ${
-                          intg.isConnected ? "bg-[#2c5e3b] text-white" : "bg-[#f3efe9] text-[#5b534b]"
-                        }`}
-                      >
-                        {intg.isConnected ? `Connected (${intg.mode})` : "Not Connected"}
-                      </span>
-                    </div>
-                    <p className={`text-xs ${mutedClass}`}>{intg.description}</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      <input
-                        value={state.publicId}
-                        onChange={(e) => setIntegInputs({ ...integInputs, [intg.key]: { ...state, publicId: e.target.value } })}
-                        placeholder="Public ID / Pixel / Key ID"
-                        className="text-xs px-2.5 py-1.5 border border-inherit rounded-lg bg-transparent"
-                      />
-                      <input
-                        type="password"
-                        value={state.apiSecret}
-                        onChange={(e) => setIntegInputs({ ...integInputs, [intg.key]: { ...state, apiSecret: e.target.value } })}
-                        placeholder={intg.configuredSecretKeys?.length ? "Secret saved (AES-256)" : "API Secret / Token"}
-                        className="text-xs px-2.5 py-1.5 border border-inherit rounded-lg bg-transparent"
-                      />
-                    </div>
-                    {intg.lastError && <p className="text-[11px] text-red-600">{intg.lastError}</p>}
-                    <div className="flex items-center justify-between gap-2 pt-1">
-                      <select
-                        value={state.mode}
-                        onChange={(e) => setIntegInputs({ ...integInputs, [intg.key]: { ...state, mode: e.target.value } })}
-                        className="text-[11px] px-2 py-1 border border-inherit rounded bg-transparent"
-                      >
-                        <option value="TEST" className="text-black">Test Mode</option>
-                        <option value="PRODUCTION" className="text-black">Production</option>
-                      </select>
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const res = await fetch("/api/admin/integrations", {
-                              method: "PATCH",
-                              headers: { "Content-Type": "application/json" },
-                              body: JSON.stringify({
-                                key: intg.key,
-                                action: "test",
-                                mode: state.mode,
-                                publicConfig: state.publicId ? { id: state.publicId } : undefined,
-                                secrets: state.apiSecret ? { apiSecret: state.apiSecret } : undefined,
-                              }),
-                            });
-                            const data = await res.json();
-                            notify(data.integration?.isConnected ? `${intg.name} verified & connected!` : data.integration?.lastError || "Credentials required");
-                            loadTab("integrations");
-                          }}
-                          className="px-3 py-1.5 rounded-lg bg-[#23211f] text-white text-xs font-semibold"
-                        >
-                          Save & Test
-                        </button>
-                        {intg.isConnected && (
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              await fetch("/api/admin/integrations", {
-                                method: "PATCH",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({ key: intg.key, action: "disconnect" }),
-                              });
-                              notify(`${intg.name} disconnected`);
-                              loadTab("integrations");
-                            }}
-                            className="px-2.5 py-1.5 rounded-lg border border-inherit text-xs"
-                          >
-                            Disconnect
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <IntegrationHubPanel
+              integrations={integrations}
+              cardClass={cardClass}
+              mutedClass={mutedClass}
+              notify={notify}
+              onReload={() => loadTab("integrations")}
+            />
           )}
 
           {/* 11. MARKETING AUTOMATION */}
