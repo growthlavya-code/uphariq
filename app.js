@@ -259,6 +259,9 @@ if (!window.__uphariqOfferTimerStarted) {
 }
 
 function renderHeader() {
+  if (window.UphariqTheme && typeof window.UphariqTheme.renderHeader === "function") {
+    return window.UphariqTheme.renderHeader();
+  }
   const c = calcCart();
   const t = getOfferTimerParts();
   const cmsOverride = JSON.parse(localStorage.getItem(LS_CMS) || "{}");
@@ -334,6 +337,9 @@ function renderMobileDrawer() {
 }
 
 function renderFooter() {
+  if (window.UphariqTheme && typeof window.UphariqTheme.renderFooter === "function") {
+    return window.UphariqTheme.renderFooter();
+  }
   return `
     <footer class="footer no-print">
       <div class="container">
@@ -393,6 +399,9 @@ function renderFooter() {
 }
 
 function renderHome() {
+  if (window.UphariqTheme && typeof window.UphariqTheme.renderHome === "function") {
+    return window.UphariqTheme.renderHome();
+  }
   const cmsOverride = JSON.parse(localStorage.getItem(LS_CMS) || "{}");
   const hero = DATA.sections.find((s) => s.key === "hero-banner") || {};
   const trust = DATA.sections.find((s) => s.key === "trust-pillars") || {};
@@ -654,6 +663,9 @@ function renderCatalog(title, subtitle, list) {
 }
 
 function renderPdp(slug) {
+  if (window.UphariqTheme && typeof window.UphariqTheme.renderProductPage === "function") {
+    return window.UphariqTheme.renderProductPage(slug);
+  }
   const p = DATA.products.find((x) => x.slug === slug);
   if (!p) return `<div class="container section"><h1>Product not found</h1><a href="#/shop" class="btn-primary">Back to Shop</a></div>`;
   const v = p.variants[state.pdpVariantIdx] || p.variants[0];
@@ -1702,6 +1714,10 @@ function renderMain() {
   }
   if (r.startsWith("/collection/")) {
     const slug = r.replace("/collection/", "");
+    if (window.UphariqTheme?.renderCollectionPage) {
+      const h = window.UphariqTheme.renderCollectionPage(slug);
+      if (h) return h;
+    }
     const col = DATA.collections.find((c) => c.slug === slug);
     const prods = col ? DATA.products.filter((p) => col.productSlugs.includes(p.slug)) : DATA.products;
     return renderCatalog(col?.title || "Collection", col?.description || "", prods);
@@ -1715,12 +1731,20 @@ function renderMain() {
   }
   if (r.startsWith("/blog/")) {
     const slug = r.replace("/blog/", "");
+    if (window.UphariqTheme?.renderArticlePage) {
+      const h = window.UphariqTheme.renderArticlePage(slug);
+      if (h) return h;
+    }
     const b = DATA.blogs.find((x) => x.slug === slug);
     if (!b) return `<div class="container section"><h1>Article not found</h1></div>`;
     return `<article class="container section" style="max-width:860px;"><p class="eyebrow">${esc(b.category)} · ${b.readingTimeMin} min read</p><h1 class="editorial" style="font-size:40px;line-height:1.15;margin-bottom:20px;">${esc(b.title)}</h1>${b.featuredImage ? `<img src="${esc(b.featuredImage)}" style="border-radius:20px;margin-bottom:24px;width:100%;" />` : ""}<div class="card prose">${b.contentHtml}</div></article>`;
   }
   if (r.startsWith("/page/")) {
     const slug = r.replace("/page/", "");
+    if (window.UphariqTheme?.renderStaticPage) {
+      const h = window.UphariqTheme.renderStaticPage(slug);
+      if (h) return h;
+    }
     const pg = DATA.pages.find((x) => x.slug === slug);
     if (!pg) return `<div class="container section"><h1>Page not found</h1></div>`;
     return `<div class="container section" style="max-width:860px;"><h1 class="editorial" style="font-size:40px;margin-bottom:20px;">${esc(pg.title)}</h1><div class="card prose">${pg.contentHtml}</div></div>`;
@@ -1756,6 +1780,10 @@ function renderMain() {
   if (r === "/customize/love-collage") return typeof window.renderGhLoveCustomizer === "function" ? window.renderGhLoveCustomizer() : renderHome();
   if (r.startsWith("/blogs/news/")) {
     const slug = r.replace("/blogs/news/", "");
+    if (window.UphariqTheme?.renderArticlePage) {
+      const h = window.UphariqTheme.renderArticlePage(slug);
+      if (h) return h;
+    }
     const b = DATA.blogs.find((x) => x.slug === slug);
     if (b) return `<article class="container section" style="max-width:860px;"><p class="eyebrow">${esc(b.category)} · ${b.readingTimeMin} min read</p><h1 class="editorial" style="font-size:40px;line-height:1.15;margin-bottom:20px;">${esc(b.title)}</h1>${b.featuredImage ? `<img src="${esc(b.featuredImage)}" style="border-radius:20px;margin-bottom:24px;width:100%;" />` : ""}<div class="card prose">${b.contentHtml}</div></article>`;
   }
@@ -1768,12 +1796,18 @@ function render() {
   window.state = state;
   const app = document.getElementById("app");
   const isAdmin = state.route === "/admin";
+  document.body.classList.toggle("admin-mode", isAdmin);
   app.innerHTML = `${isAdmin ? "" : renderHeader()}<main>${renderMain()}</main>${isAdmin ? "" : renderFooter()}${renderMobileDrawer()}${renderCartDrawer()}${isAdmin ? "" : renderAiWidget()}`;
 }
 
 window.esc = esc;
 window.toast = toast;
 window.addToCart = addToCart;
+window.productCardHtml = productCardHtml;
+window.fmtInr = fmtInr;
+window.calcCart = calcCart;
+window.getOfferTimerParts = getOfferTimerParts;
+window.checkPin = typeof checkPin === "function" ? checkPin : undefined;
 window.render = render;
 window.state = state;
 

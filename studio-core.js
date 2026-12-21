@@ -188,7 +188,7 @@
       console.error(err);
       body = Studio.page({ title: mod.title || tab, body: `<div class="sh-card"><strong style="color:#B83838">This module failed to render.</strong><pre class="st-code">${Studio.esc(err && err.stack)}</pre></div>` });
     }
-    return `<div class="sh-admin-shell">${Studio.sidebar(tab)}<div class="sh-main">${Studio.demoBanner()}${body}</div></div>
+    return `<div class="sh-admin-shell ${tab === "theme-editor" ? "st-theme-full" : ""}">${Studio.sidebar(tab)}<div class="sh-main">${Studio.demoBanner()}${body}</div></div>
       <div class="sh-sidekick-bar"><span class="sh-sidekick-dot">✦</span><span>Uphariq AI assistant</span><button class="sh-btn" style="padding:3px 10px;border-radius:999px;font-size:11.5px;" onclick="state.aiOpen=true;render();">Ask</button></div>`;
   };
   Studio.demoBanner = () =>
