@@ -50,11 +50,15 @@ import { PersonalizationOsPanel } from "./PersonalizationOsPanel";
 import { OperationsOsPanel } from "./OperationsOsPanel";
 import { TemplateBuilderPanel } from "./TemplateBuilderPanel";
 import { NotificationTemplatesPanel } from "./NotificationTemplatesPanel";
+import { DataHealthPanel } from "./DataHealthPanel";
+import { KnowledgeBasePanel } from "./KnowledgeBasePanel";
+import { ProductionBoardPanel } from "./ProductionBoardPanel";
 
 type TabId =
   | "overview"
   | "orders"
   | "operations"
+  | "production"
   | "products"
   | "personalization"
   | "collections"
@@ -69,6 +73,8 @@ type TabId =
   | "media"
   | "markets"
   | "seo"
+  | "data-health"
+  | "knowledge-base"
   | "integrations"
   | "automation"
   | "notifications"
@@ -220,8 +226,9 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
     { id: "overview", label: "Home & Analytics", icon: LayoutDashboard },
     { id: "orders", label: "Orders, Shipping & GST", icon: ShoppingCart },
     { id: "operations", label: "Drafts, POs & Transfers", icon: Truck },
+    { id: "production", label: "Production Queue", icon: Sparkles },
     { id: "products", label: "Products & Variants", icon: Package },
-    { id: "personalization", label: "Personalization & Queue", icon: Sparkles },
+    { id: "personalization", label: "Personalization Templates", icon: Sparkles },
     { id: "collections", label: "Collections & Categories", icon: FolderKanban },
     { id: "inventory", label: "Inventory & Warehouses", icon: Warehouse },
     { id: "crm", label: "Customers & 360° CRM", icon: Users },
@@ -234,6 +241,8 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
     { id: "media", label: "Media Library", icon: ImageIcon },
     { id: "markets", label: "Markets, Channels & Migration", icon: Globe2 },
     { id: "seo", label: "SEO, Sitemaps & Feeds", icon: SearchCheck },
+    { id: "data-health", label: "Data Health Audit", icon: AlertTriangle },
+    { id: "knowledge-base", label: "AI Knowledge Base", icon: CheckCircle2 },
     { id: "integrations", label: "App & Integration Hub", icon: Plug },
     { id: "automation", label: "Marketing Automation", icon: Zap },
     { id: "notifications", label: "Email & WA Templates", icon: Mail },
@@ -241,21 +250,21 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
     { id: "settings", label: "Store & GST Settings", icon: Settings },
   ];
 
-  const shellClass = darkMode ? "bg-[#0f0f0f] text-[#f3f3f3]" : "bg-[#f1f1f1] text-[#303030]";
-  const cardClass = darkMode ? "bg-[#1c1c1c] border-[#303030]" : "bg-white border-[#e3e3e3] shadow-[0_1px_0_rgba(0,0,0,0.04)]";
-  const mutedClass = darkMode ? "text-[#a3a3a3]" : "text-[#616161]";
+  const shellClass = darkMode ? "bg-[#0f141a] text-[#e6ecf2]" : "bg-[#F3F5F7] text-[#18212A]";
+  const cardClass = darkMode ? "bg-[#17212B] border-[#304151]" : "bg-white border-[#DEE4EA]";
+  const mutedClass = darkMode ? "text-[#9fb0c2]" : "text-[#626E79]";
 
   return (
     <div className={`min-h-screen flex ${shellClass}`}>
-      {/* Shopify-Style Sleek Dark Sidebar (#1a1a1a) */}
-      <aside className="w-[244px] shrink-0 bg-[#1a1a1a] text-[#e3e3e3] hidden lg:flex flex-col justify-between select-none">
+      {/* Uphariq Commerce Studio Navigation (#17212B) */}
+      <aside className="w-[232px] shrink-0 bg-[#17212B] text-[#C9D2DC] hidden lg:flex flex-col justify-between select-none">
         <div>
           <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-[#95bf47] text-[#1a1a1a] font-bold text-xs flex items-center justify-center">U</span>
-              <span className="font-heading text-sm font-semibold text-white tracking-tight">Uphariq</span>
+              <span className="w-7 h-7 rounded-[6px] bg-[#176C78] text-white font-bold text-xs flex items-center justify-center">U</span>
+              <span className="font-heading text-sm font-semibold text-white tracking-tight">Uphariq Studio</span>
             </div>
-            <Link href="/" target="_blank" title="Open Online Store" className="p-1.5 rounded-lg text-[#b5b5b5] hover:bg-[#2a2a2a] hover:text-white">
+            <Link href="/" target="_blank" title="Open Online Store" className="p-1.5 rounded-[6px] text-[#C9D2DC] hover:bg-[#304151] hover:text-white">
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -264,10 +273,10 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#303030] border border-[#404040] text-[#b5b5b5] text-xs hover:bg-[#383838] transition-colors"
+              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[6px] bg-[#22303e] border border-[#304151] text-[#C9D2DC] text-xs hover:bg-[#304151] transition-colors"
             >
               <span>Search</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#1a1a1a] text-[#b5b5b5]">⌘K</span>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#17212B] text-[#C9D2DC]">⌘K</span>
             </button>
           </div>
           <nav className="px-2 py-1 space-y-0.5 overflow-y-auto max-h-[calc(100vh-195px)]">
@@ -282,10 +291,10 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
                     setTab(item.id);
                     setShowBlogEditor(false);
                   }}
-                  className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] font-medium transition-colors text-left ${
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[6px] text-[12.5px] font-medium transition-colors text-left ${
                     active
-                      ? "bg-[#303030] text-white"
-                      : "text-[#c9c9c9] hover:bg-[#262626] hover:text-white"
+                      ? "bg-[#304151] text-white"
+                      : "text-[#C9D2DC] hover:bg-[#22303e] hover:text-white"
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0 opacity-90" />
@@ -296,12 +305,12 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
           </nav>
         </div>
 
-        <div className="p-3 border-t border-[#2e2e2e] space-y-2 text-xs">
+        <div className="p-3 border-t border-[#304151] space-y-2 text-xs">
           <div className="flex items-center gap-2 px-1">
-            <span className="w-7 h-7 rounded-lg bg-[#d946ef] text-white font-bold text-[10px] flex items-center justify-center shrink-0">UPH</span>
+            <span className="w-7 h-7 rounded-[6px] bg-[#176C78] text-white font-bold text-[10px] flex items-center justify-center shrink-0">UPH</span>
             <div className="min-w-0">
               <p className="font-semibold text-white truncate">{user.name}</p>
-              <p className="text-[10px] text-[#a3a3a3] truncate">{user.roleName || "Owner"}</p>
+              <p className="text-[10px] text-[#9fb0c2] truncate">{user.roleName || "Owner"}</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5 pt-1">
@@ -903,6 +912,21 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
           {/* 7E. EMAIL, WHATSAPP & SMS NOTIFICATION TEMPLATE EDITOR */}
           {tab === "notifications" && (
             <NotificationTemplatesPanel cardClass={cardClass} mutedClass={mutedClass} notify={notify} />
+          )}
+
+          {/* 7F. PRODUCTION QUEUE KANBAN & LIST */}
+          {tab === "production" && (
+            <ProductionBoardPanel notify={notify} />
+          )}
+
+          {/* 7G. STORE DATA HEALTH & PRE-LAUNCH VALIDATION */}
+          {tab === "data-health" && (
+            <DataHealthPanel onNavigate={(t) => setTab(t as TabId)} />
+          )}
+
+          {/* 7H. AI COMMERCE KNOWLEDGE BASE */}
+          {tab === "knowledge-base" && (
+            <KnowledgeBasePanel notify={notify} />
           )}
 
           {/* 7B. SHOPIFY METAOBJECTS & BULK SPREADSHEET CMS */}
