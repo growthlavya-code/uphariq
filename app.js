@@ -1636,6 +1636,7 @@ function renderCartDrawer() {
   if (!state.cartOpen) return "";
   const c = calcCart();
   const rem = Math.max(0, 499 - (c.subtotal - c.discountTotal));
+  const t = getOfferTimerParts();
   return `
     <div class="overlay no-print" onclick="if(event.target===this){state.cartOpen=false;render();}">
       <div class="drawer">
@@ -1646,6 +1647,18 @@ function renderCartDrawer() {
         <div style="background:var(--linen);padding:10px 20px;font-size:12px;border-bottom:1px solid var(--border);">
           ${rem === 0 && c.totalQty > 0 ? '<span style="color:var(--green);font-weight:600;">✓ You unlocked FREE pan-India shipping!</span>' : `Add <strong>${fmtInr(rem)}</strong> more for FREE shipping`}
         </div>
+        ${!t.expired ? `
+        <div style="padding:10px 16px;background:linear-gradient(135deg,#fff1f2,#ffe4e6);border-bottom:2px solid #e11d48;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div style="font-size:11.5px;font-weight:700;color:#881337;">
+            <span class="offer-ending-tag">🔥 OFFER ENDING</span>
+            <span>Use <strong>WELCOME10</strong> (10% OFF)</span>
+          </div>
+          <div class="offer-timer-box" style="font-size:12px;">
+            <span class="offer-timer-tile" style="padding:3px 7px;min-width:34px;font-size:12px;"><span class="uphariq-timer-mm">${t.mm}</span>m</span>
+            <span style="color:#be123c;font-weight:800;">:</span>
+            <span class="offer-timer-tile" style="padding:3px 7px;min-width:34px;font-size:12px;"><span class="uphariq-timer-ss">${t.ss}</span>s</span>
+          </div>
+        </div>` : ""}
         <div class="drawer-body">
           ${c.items.length === 0 ? `<p style="text-align:center;color:#797068;margin-top:40px;">Your shopping bag is empty.</p>` : c.items.map((item, idx) => `
             <div class="card" style="padding:12px;display:flex;gap:12px;">
@@ -1756,21 +1769,21 @@ function renderMain() {
       <div class="container" style="padding-top:32px;">
         <div class="offer-timer-banner">
           <div>
-            <p class="eyebrow" style="color:var(--gold);margin-bottom:6px;">⏱ Live Offer Window · Auto-Resets Every 30 Min</p>
-            <h2 class="editorial" style="font-size:32px;line-height:1.15;margin-bottom:6px;">Offer Ending Soon — Save 10% + 15% Bundle Off</h2>
-            <p style="font-size:13px;color:#cfc5ba;">Use code <strong style="color:#fff;">WELCOME10</strong> at checkout or buy 2+ frames for automatic 15% off.</p>
+            <div style="margin-bottom:8px;"><span class="offer-alert-badge">🔥 OFFER ENDING SOON</span></div>
+            <h2 class="editorial" style="font-size:32px;line-height:1.15;margin-bottom:6px;">Save 10% + 15% Bundle Off Before Timer Ends</h2>
+            <p style="font-size:13.5px;color:#ffe4e6;">Use code <strong style="color:#ffc669;">WELCOME10</strong> at checkout or buy 2+ frames for automatic 15% off.</p>
           </div>
-          <div style="display:flex;align-items:center;gap:12px;">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
             <div class="offer-timer-banner-tile">
-              <div class="uphariq-timer-mm" style="font-size:24px;font-weight:700;font-family:monospace;">${t.mm}</div>
-              <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);">Min</div>
+              <div class="uphariq-timer-mm" style="font-size:24px;font-weight:700;font-family:monospace;color:#ffc669;">${t.mm}</div>
+              <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff;">Min</div>
             </div>
-            <span style="font-size:22px;font-weight:700;color:var(--gold);">:</span>
+            <span style="font-size:22px;font-weight:700;color:#ffc669;">:</span>
             <div class="offer-timer-banner-tile">
-              <div class="uphariq-timer-ss" style="font-size:24px;font-weight:700;font-family:monospace;">${t.ss}</div>
-              <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);">Sec</div>
+              <div class="uphariq-timer-ss" style="font-size:24px;font-weight:700;font-family:monospace;color:#ffc669;">${t.ss}</div>
+              <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff;">Sec</div>
             </div>
-            <button class="btn-outline" style="background:var(--gold);color:var(--ink);border-color:var(--gold);" onclick="navigator.clipboard?.writeText('WELCOME10');toast('Coupon WELCOME10 copied!');">Copy WELCOME10</button>
+            <button class="btn-primary" onclick="navigator.clipboard?.writeText('WELCOME10');toast('Coupon WELCOME10 copied!');">Copy WELCOME10</button>
           </div>
         </div>
       </div>
@@ -1818,7 +1831,7 @@ function renderMain() {
     return `<div class="container section" style="max-width:860px;"><h1 class="editorial" style="font-size:40px;margin-bottom:20px;">${esc(pg.title)}</h1><div class="card prose">${pg.contentHtml}</div></div>`;
   }
   if (r === "/faqs") {
-    return `<div class="container section" style="max-width:820px;"><h1 class="editorial" style="font-size:40px;margin-bottom:22px;">Frequently Asked Questions</h1><div style="display:flex;flex-direction:column;gap:12px;">${DATA.globalFaqs.map((f) => `<details open class="card"><summary style="font-weight:600;">${esc(f.q)}</summary><p style="margin-top:8px;color:#544c44;">${esc(f.a)}</p></details>`).join("")}</div></div>`;
+    return `<div class="container section" style="max-width:820px;"><h1 class="editorial" style="font-size:40px;margin-bottom:22px;">Frequently Asked Questions</h1><div style="display:flex;flex-direction:column;gap:12px;">${DATA.globalFaqs.map((f) => `<details class="card"><summary style="font-weight:600;cursor:pointer;">${esc(f.q)}</summary><p style="margin-top:8px;color:#544c44;">${esc(f.a)}</p></details>`).join("")}</div></div>`;
   }
   if (r === "/track-order") {
     const allOrders = [...state.orders, ...DATA.seedOrders];

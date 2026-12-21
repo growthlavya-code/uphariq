@@ -7,7 +7,7 @@
   const S = window.Studio;
   if (!S) return;
   const esc = S.esc;
-  const THEMES_KEY = "themes_v3";
+  const THEMES_KEY = "themes_v4";
 
   if (!document.getElementById("st-css-theme")) {
     const st = document.createElement("style");
@@ -48,13 +48,13 @@
     "announcement-bar": {
       label: "Offer ending timer & alert bar",
       defaults: {
-        badgeText: "⚡ OFFER ALERT",
+        badgeText: "🔥 OFFER ENDING",
         text: "Extra 10% OFF with code WELCOME10 + Free Shipping ₹499+",
         showTimer: true,
         showAlertBtn: true,
         ctaText: "Claim Deal →",
         ctaHref: "#/offers",
-        bg: "#12161a",
+        bg: "#991b1b",
         color: "#ffffff",
       },
       schema: [
@@ -628,10 +628,11 @@
         --accent: ${s.accent || "#96602c"};
         --pdp-accent: ${s.pdpAccent || "#ff6b6b"};
         --gold: ${s.gold || "#d4af37"};
+        --btn-radius: ${rad};
         --font-heading: '${s.headingFont || "DM Sans"}', 'Assistant', system-ui, sans-serif;
         --font-body: '${s.bodyFont || "Jost"}', 'DM Sans', system-ui, sans-serif;
       }
-      ${scopeSel || ""} .btn-primary, ${scopeSel || ""} .btn-outline, ${scopeSel || ""} .btn-view-prod {
+      ${scopeSel || ""} .btn-primary, ${scopeSel || ""} .btn-gold, ${scopeSel || ""} .btn-orange, ${scopeSel || ""} .btn-outline, ${scopeSel || ""} .btn-outline-white, ${scopeSel || ""} .btn-view-prod, ${scopeSel || ""} .btn-quick-bag, ${scopeSel || ""} .mp-btn-cart, ${scopeSel || ""} .mp-btn-buy, ${scopeSel || ""} .footer-news-btn, ${scopeSel || ""} .pill-btn {
         border-radius: ${rad};
       }
       ${s.customCss || ""}
@@ -690,15 +691,17 @@
     if (sec.type === "announcement-bar") {
       if (timer.expired && s.showTimer) return "";
       const urgent = (timer.secsTotal || 999) <= 300;
+      const hasCustomBg = s.bg && s.bg !== "#12161a" && s.bg !== "#991b1b";
+      const customStyle = !urgent && hasCustomBg ? `background:${esc(s.bg)};color:${esc(s.color || "#ffffff")};` : "";
       const html = `
-        <div class="announce no-print ${urgent ? "is-urgent" : ""}" style="${urgent ? "" : `background:${esc(s.bg || "#12161a")};color:${esc(s.color || "#ffffff")};`}">
-          <span class="offer-alert-badge">${esc(s.badgeText || "⚡ OFFER ALERT")}</span>
-          <span>${esc(s.text)}</span>
-          ${s.showTimer !== false ? `<span class="offer-timer-pill">⏱ Ending In: <strong class="uphariq-timer-mmss">${esc(timer.formatted)}</strong></span>` : ""}
+        <div class="announce no-print ${urgent ? "is-urgent" : ""}" ${customStyle ? `style="${customStyle}"` : ""}>
+          <span class="offer-alert-badge">${esc(s.badgeText || "🔥 OFFER ENDING")}</span>
+          <span style="font-weight:600;">${esc(s.text)}</span>
+          ${s.showTimer !== false ? `<span class="offer-timer-pill">⏱ OFFER ENDING IN: <strong class="uphariq-timer-mmss">${esc(timer.formatted)}</strong></span>` : ""}
           ${s.ctaText ? `<a href="${esc(s.ctaHref || "#/offers")}">${esc(s.ctaText)}</a>` : ""}
-          ${s.showAlertBtn !== false ? `<button type="button" onclick="window.toggleOfferExpiryAlert && window.toggleOfferExpiryAlert()" style="background:${alertArmed ? "#2e7d32" : "rgba(255,255,255,0.14)"};color:#fff;border:1px solid rgba(255,255,255,0.28);border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600;">${alertArmed ? "🔔 Alert Active" : "🔔 Alert Me"}</button>` : ""}
+          ${s.showAlertBtn !== false ? `<button type="button" onclick="window.toggleOfferExpiryAlert && window.toggleOfferExpiryAlert()" style="background:${alertArmed ? "#2e7d32" : "rgba(255,255,255,0.14)"};color:#fff;border:1.5px solid ${alertArmed ? "#a7f3d0" : "#ffc669"};border-radius:var(--btn-radius,6px);padding:4px 10px;font-size:11.5px;font-weight:700;">${alertArmed ? "🔔 Alert Active" : "🔔 Alert Me"}</button>` : ""}
         </div>
-        ${st.offerAlertBanner ? `<div class="offer-alert-floating no-print" role="alert"><span>⚠️ <strong>OFFER ENDING ALERT:</strong> Less than 5 minutes left on your current offer window! Apply code <strong>WELCOME10</strong> at checkout before expiry.</span><button class="pill-btn" onclick="navigator.clipboard?.writeText('WELCOME10');toast('Code WELCOME10 copied!');">Copy WELCOME10</button><button class="pill-btn" onclick="state.offerAlertBanner=false;render();">Dismiss</button></div>` : ""}`;
+        ${st.offerAlertBanner ? `<div class="offer-alert-floating no-print" role="alert"><span>⚠️ <strong>OFFER ENDING ALERT:</strong> Less than 5 minutes left on your current offer window! Apply code <strong>WELCOME10</strong> at checkout before expiry.</span><button class="btn-primary" style="padding:5px 12px;font-size:12px;" onclick="navigator.clipboard?.writeText('WELCOME10');toast('Code WELCOME10 copied!');">Copy WELCOME10</button><button class="pill-btn" onclick="state.offerAlertBanner=false;render();">Dismiss</button></div>` : ""}`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
@@ -747,7 +750,7 @@
             <h1>${esc(s.heading)}</h1>
             <p class="lead">${esc(s.subheading)}</p>
             <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;">
-              ${s.ctaLabel ? `<a href="${esc(s.ctaLink || "#/collections")}" class="btn-gold">${esc(s.ctaLabel)}</a>` : ""}
+              ${s.ctaLabel ? `<a href="${esc(s.ctaLink || "#/collections")}" class="btn-primary">${esc(s.ctaLabel)}</a>` : ""}
               ${s.secondaryLabel ? `<a href="${esc(s.secondaryLink || "#/shop")}" class="btn-outline-white">${esc(s.secondaryLabel)}</a>` : ""}
               ${blks.filter((b) => b.type === "button").map((b) => `<a href="${esc(b.settings.link || "#/customize")}" class="btn-outline-white">${esc(b.settings.text)}</a>`).join("")}
             </div>
@@ -810,7 +813,7 @@
             </div>
             <div class="grid-4">${items.map(renderCardFallback).join("")}</div>
             <div style="text-align:center;margin-top:28px;">
-              <a href="${col ? `#/collection/${esc(col.slug)}` : "#/shop"}" class="btn-outline" style="background:#b7aca2;color:#262626;border-color:#b7aca2;">View All ${(D.products || []).length} Products</a>
+              <a href="${col ? `#/collection/${esc(col.slug)}` : "#/shop"}" class="btn-outline">View All ${(D.products || []).length} Products</a>
             </div>
           </div>
         </section>`;
@@ -1094,21 +1097,24 @@
             if (timer.expired) return "";
             bh = `<div class="offer-timer-strip" role="region" aria-label="Limited time offer countdown">
               <div>
-                <div style="font-size:12.5px;font-weight:700;color:#991b1b;">${esc(bs.alertLabel || "⚡ HURRY! Offer Ending Soon")} · Extra 10% OFF: <span style="color:#ff6b6b;">${esc(bs.code || "WELCOME10")}</span></div>
-                <div style="font-size:11px;color:#666;">Buy 2+ frames for 15% auto-discount · <button type="button" onclick="window.toggleOfferExpiryAlert && window.toggleOfferExpiryAlert()" style="background:none;border:0;color:#991b1b;font-weight:700;text-decoration:underline;font-size:11px;">${alertArmed ? "🔔 Expiry Alert On" : "🔔 Set Expiry Alert"}</button></div>
+                <div style="font-size:13px;font-weight:700;color:#881337;display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
+                  <span class="offer-ending-tag">🔥 OFFER ENDING</span>
+                  <span>${esc(bs.alertLabel || "Limited Window")} · Extra 10% OFF: <strong style="color:#be123c;background:#fff;padding:1px 6px;border-radius:4px;border:1px dashed #e11d48;">${esc(bs.code || "WELCOME10")}</strong></span>
+                </div>
+                <div style="font-size:11.5px;color:#4c0519;margin-top:4px;">Buy 2+ frames for 15% auto-discount · <button type="button" onclick="window.toggleOfferExpiryAlert && window.toggleOfferExpiryAlert()" style="background:none;border:0;color:#be123c;font-weight:700;text-decoration:underline;font-size:11.5px;">${alertArmed ? "🔔 Expiry Alert On" : "🔔 Set Expiry Alert"}</button></div>
               </div>
               <div style="display:flex;align-items:center;gap:8px;">
-                <div class="offer-timer-box">
+                <div class="offer-timer-box" title="Offer Ending Countdown">
                   <span class="offer-timer-tile"><span class="uphariq-timer-mm">${esc(timer.mm)}</span>m</span>
-                  <span style="color:#ff6b6b;font-weight:800;">:</span>
+                  <span style="color:#be123c;font-weight:800;font-size:16px;">:</span>
                   <span class="offer-timer-tile"><span class="uphariq-timer-ss">${esc(timer.ss)}</span>s</span>
                 </div>
-                <button type="button" class="pill-btn" onclick="navigator.clipboard?.writeText('${esc(bs.code || "WELCOME10")}');toast('Coupon ${esc(bs.code || "WELCOME10")} copied!');">Copy</button>
+                <button type="button" class="btn-primary" style="padding:7px 14px;font-size:12.5px;" onclick="navigator.clipboard?.writeText('${esc(bs.code || "WELCOME10")}');toast('Coupon ${esc(bs.code || "WELCOME10")} copied!');">Copy Code</button>
               </div>
             </div>`;
           } else if (b.type === "variant-picker") {
             bh = `<div class="mp-variants">
-              <div class="mp-var-title">Size &amp; Finish: <span style="color:#ff6b6b">${esc(v.title)}</span></div>
+              <div class="mp-var-title">Size &amp; Finish: <span style="color:var(--accent)">${esc(v.title)}</span></div>
               <div class="mp-var-list">
                 ${variants.map((vr, idx) => `<button type="button" class="mp-var-pill ${idx === st.pdpVariantIdx ? "active" : ""}" onclick="state.pdpVariantIdx=${idx};state.pdpImg=${vr.imageUrl ? `'${esc(vr.imageUrl)}'` : "null"};render();">${esc(vr.title)} · ${fmt(vr.price)}</button>`).join("")}
               </div>
@@ -1150,7 +1156,7 @@
       const accordions =
         s.showAccordions !== false
           ? `<div class="mp-accordions">
-              <details open><summary>Description</summary><div class="mp-acc-body prose">${p.descriptionHtml || `<p>${esc(p.shortDescription || "")}</p>`}</div></details>
+              <details><summary>Description</summary><div class="mp-acc-body prose">${p.descriptionHtml || `<p>${esc(p.shortDescription || "")}</p>`}</div></details>
               <details><summary>Offers &amp; Discounts</summary><div class="mp-acc-body">• Extra 10% OFF with code <strong>WELCOME10</strong><br>• Flat ₹150 OFF above ₹999 with <strong>FESTIVE150</strong><br>• Buy 2 or more frames for automatic 15% bundle savings<br>• Free pan-India shipping on orders ₹499+</div></details>
               <details><summary>Product Specifications</summary><div class="mp-acc-body">${specEntries.map(([k, val]) => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f3f3f3;"><strong>${esc(k)}</strong><span>${esc(val)}</span></div>`).join("")}</div></details>
               <details><summary>Use Case &amp; Care</summary><div class="mp-acc-body">Ideal for Indian living rooms, pooja rooms, home offices, bedrooms, and festival/anniversary gifting. Wipe gently with a dry microfibre cloth; keep out of direct moisture.</div></details>
@@ -1237,8 +1243,8 @@
             ${
               s.showStorewideTab !== false
                 ? `<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
-                    <button type="button" class="pill-btn" style="${showTab === "product" ? "background:#1c2228;color:#fff;" : ""}" onclick="state.pdpReviewTab='product';render();">This Product (${prodRevs.length})</button>
-                    <button type="button" class="pill-btn" style="${showTab !== "product" ? "background:#1c2228;color:#fff;" : ""}" onclick="state.pdpReviewTab='storewide';render();">Verified Uphariq Buyer Reviews (${storeRevs.length})</button>
+                    <button type="button" class="pill-btn" style="${showTab === "product" ? "background:var(--accent);color:#fff;border-color:var(--accent);" : ""}" onclick="state.pdpReviewTab='product';render();">This Product (${prodRevs.length})</button>
+                    <button type="button" class="pill-btn" style="${showTab !== "product" ? "background:var(--accent);color:#fff;border-color:var(--accent);" : ""}" onclick="state.pdpReviewTab='storewide';render();">Verified Uphariq Buyer Reviews (${storeRevs.length})</button>
                   </div>`
                 : ""
             }
@@ -1255,7 +1261,7 @@
                               <span class="stars-gold">${"★".repeat(Math.max(1, Math.min(5, Number(r.rating || 5))))}</span>
                               <span class="badge-save" style="font-size:10px;">✓ Verified</span>
                             </div>
-                            ${r.title ? `<strong style="font-size:14.5px;color:#111;display:block;margin-bottom:4px;">${esc(r.title)}</strong>` : ""}
+                            ${r.title ? `<strong style="font-size:14.5px;color:#111;display-block;margin-bottom:4px;">${esc(r.title)}</strong>` : ""}
                             <p style="font-size:13.5px;color:#444;">${esc(r.body || r.comment || "")}</p>
                           </div>
                           <div style="border-top:1px solid #f0f0f0;padding-top:8px;font-size:12px;color:#777;">
@@ -1279,7 +1285,7 @@
       if (related.length < 4) related = [...related, ...(D.products || []).filter((x) => (!p || x.slug !== p.slug) && !related.includes(x))];
       related = related.slice(0, Math.max(1, Number(s.limit) || 4));
       if (!related.length) return "";
-      const html = `<div class="container" style="padding:12px 20px 56px;"><h2 style="font-size:28px;font-weight:700;color:#111;margin-bottom:20px;text-align:center;">${esc(s.heading || "You May Also Like")}</h2><div class="grid-4">${related.map(renderCardFallback).join("")}</div><div style="text-align:center;margin-top:22px;"><a href="#/shop" class="btn-outline" style="background:#b7aca2;color:#262626;border-color:#b7aca2;">View all</a></div></div>`;
+      const html = `<div class="container" style="padding:12px 20px 56px;"><h2 style="font-size:28px;font-weight:700;color:#111;margin-bottom:20px;text-align:center;">${esc(s.heading || "You May Also Like")}</h2><div class="grid-4">${related.map(renderCardFallback).join("")}</div><div style="text-align:center;margin-top:22px;"><a href="#/shop" class="btn-outline">View All Products</a></div></div>`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
