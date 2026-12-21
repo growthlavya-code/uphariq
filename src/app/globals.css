@@ -1,16 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --uphariq-bg: #faf8f5;
+  --uphariq-bg: #f4f4f4;
   --uphariq-surface: #ffffff;
-  --uphariq-linen: #f3efe9;
-  --uphariq-sand: #e7dfd5;
+  --uphariq-linen: #f9f8f6;
+  --uphariq-sand: #efefef;
   --uphariq-taupe: #b7aca2;
-  --uphariq-stone: #797068;
-  --uphariq-ink: #23211f;
-  --uphariq-navy: #0e1d34;
-  --uphariq-gold: #a67c52;
-  --uphariq-border: #e5ddd3;
+  --uphariq-stone: #6e6e6e;
+  --uphariq-ink: #1c2228;
+  --uphariq-navy: #001128;
+  --uphariq-gold: #d4af37;
+  --uphariq-accent: #96602c;
+  --uphariq-pdp-accent: #ff6b6b;
+  --uphariq-border: #e5e5e5;
 }
 
 @theme inline {
@@ -18,7 +20,7 @@
   --color-foreground: var(--uphariq-ink);
   --font-sans: var(--font-jost), system-ui, sans-serif;
   --font-heading: var(--font-dm-sans), system-ui, sans-serif;
-  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-serif: var(--font-dm-sans), system-ui, sans-serif;
 }
 
 html {
@@ -37,17 +39,13 @@ html {
 
 body {
   background-color: var(--uphariq-bg);
-  color: var(--uphariq-ink);
+  color: #2b2c2d;
   font-family: var(--font-jost), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4, .font-heading {
+h1, h2, h3, h4, .font-heading, .font-editorial {
   font-family: var(--font-dm-sans), system-ui, sans-serif;
-}
-
-.font-editorial {
-  font-family: var(--font-cormorant), Georgia, serif;
 }
 
 /* Rich prose styles for Uphariq Shopify-imported product descriptions & blog guides */

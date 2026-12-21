@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Jost, Cormorant_Garamond } from "next/font/google";
+import { DM_Sans, Jost, Assistant } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/components/storefront/StoreProvider";
 import { getSiteUrl, buildOrganizationJsonLd, buildWebsiteJsonLd } from "@/lib/seo";
@@ -18,9 +18,9 @@ const jost = Jost({
   display: "swap",
 });
 
-const cormorant = Cormorant_Garamond({
+const assistant = Assistant({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["400", "600", "700"],
   variable: "--font-cormorant",
   display: "swap",
 });
@@ -57,7 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const webJsonLd = buildWebsiteJsonLd();
 
   return (
-    <html lang="en" className={`${dmSans.variable} ${jost.variable} ${cormorant.variable}`}>
+    <html lang="en-IN" className={`${dmSans.variable} ${jost.variable} ${assistant.variable}`}>
       <head>
         <script
           type="application/ld+json"
