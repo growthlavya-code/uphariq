@@ -130,7 +130,7 @@ export function IntegrationHubPanel({
       notify(`${activeItem.name} disconnected & secrets cleared.`);
       setActiveKey(null);
     } else if (data.integration?.isConnected) {
-      notify(`✓ ${activeItem.name} verified & connected (${data.integration.mode})!`);
+      notify(`${activeItem.name} verified & connected (${data.integration.mode})!`);
     } else if (data.integration?.lastError) {
       notify(`Validation error: ${data.integration.lastError}`);
     } else {
@@ -193,7 +193,7 @@ export function IntegrationHubPanel({
                   )}
                 </div>
                 <p className="text-xs font-semibold truncate">{item.name}</p>
-                <p className="text-[10px] text-[#cfc5ba] mt-0.5">{item.isConnected ? "Connected ✓" : "Setup Now →"}</p>
+                <p className="text-[10px] text-[#cfc5ba] mt-0.5">{item.isConnected ? "Connected" : "Setup Now →"}</p>
               </button>
             );
           })}

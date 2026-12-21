@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Scale, ShoppingBag } from "lucide-react";
+import { Scale, ShoppingBag, Star } from "lucide-react";
 import { Navbar } from "@/components/storefront/Navbar";
 import { Footer } from "@/components/storefront/Footer";
 import { useStore } from "@/components/storefront/StoreProvider";
@@ -122,7 +122,15 @@ export default function ComparePage() {
                 <td className="p-4 font-semibold text-[#5b534b]">Verified Rating</td>
                 {products.map((p) => (
                   <td key={p.id} className="p-4">
-                    {p.reviewCount > 0 ? `${Number(p.ratingAverage).toFixed(1)} ★ (${p.reviewCount})` : "No reviews yet"}
+                    {p.reviewCount > 0 ? (
+                      <span className="inline-flex items-center gap-1">
+                        {Number(p.ratingAverage).toFixed(1)}
+                        <Star className="w-3.5 h-3.5 text-[#c48b3b] fill-[#c48b3b]" />
+                        <span>({p.reviewCount})</span>
+                      </span>
+                    ) : (
+                      "No reviews yet"
+                    )}
                   </td>
                 ))}
               </tr>

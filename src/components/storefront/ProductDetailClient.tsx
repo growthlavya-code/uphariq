@@ -655,9 +655,10 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
                   key={n}
                   type="button"
                   onClick={() => setReviewForm({ ...reviewForm, rating: n })}
-                  className={`px-2 py-1 rounded ${reviewForm.rating >= n ? "text-[#c48b3b]" : "text-[#ccc]"}`}
+                  className={`p-1 rounded ${reviewForm.rating >= n ? "text-[#c48b3b]" : "text-[#ccc]"}`}
+                  aria-label={`Rate ${n} stars`}
                 >
-                  ★
+                  <Star className={`w-4 h-4 ${reviewForm.rating >= n ? "fill-[#c48b3b]" : ""}`} />
                 </button>
               ))}
             </div>

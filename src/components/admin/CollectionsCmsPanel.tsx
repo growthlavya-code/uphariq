@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plus, Save, Trash2, FolderKanban } from "lucide-react";
+import { Plus, Save, Trash2, FolderKanban, Zap, Check } from "lucide-react";
 
 interface CollectionItem {
   id: string;
@@ -184,7 +184,7 @@ export function CollectionsCmsPanel({
           </div>
           <div className="p-3.5 rounded-xl bg-[#f7f2eb] border border-[#e3d6c6] space-y-2.5 text-[#23211f]">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-semibold">⚡ Shopify Smart Collection Auto-Rules (Optional)</p>
+              <p className="font-semibold inline-flex items-center gap-1.5"><Zap className="w-3.5 h-3.5 text-[#8c6239]" /> Shopify Smart Collection Auto-Rules (Optional)</p>
               <button
                 type="button"
                 onClick={() => {
@@ -330,7 +330,13 @@ export function CollectionsCmsPanel({
                   </td>
                   <td className="p-3.5">{c.collectionType}</td>
                   <td className="p-3.5 font-semibold">{c.products.length}</td>
-                  <td className="p-3.5">{c.isFeatured ? "Featured ✓" : "—"}</td>
+                  <td className="p-3.5">
+                    {c.isFeatured ? (
+                      <span className="inline-flex items-center gap-1">Featured <Check className="w-3.5 h-3.5 text-[#2c5e3b]" /></span>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
                   <td className="p-3.5 flex items-center gap-3">
                     <button
                       type="button"

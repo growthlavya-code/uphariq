@@ -122,7 +122,7 @@ const DEFAULT_METAOBJECT_ENTRIES: MetaobjectEntry[] = [
     fields: {
       headline: "Hand-Finished in Jodhpur",
       detail: "Every frame is quality-checked, corner-protected, and dispatched within 24–48 hours across India.",
-      icon: "✦",
+      icon: "sparkles",
     },
     updatedAt: new Date().toISOString(),
   },

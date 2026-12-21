@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Clock, Copy, Check } from "lucide-react";
+import { Clock, Copy, Check, Flame, Zap } from "lucide-react";
 
 const CYCLE_MS = 30 * 60 * 1000; // 30 minutes
 const STORAGE_KEY = "uphariq_offer_timer_end_v1";
@@ -70,9 +70,11 @@ export function OfferCountdownTimer({
     return (
       <span className="inline-flex items-center flex-wrap justify-center gap-2 tabular-nums" aria-live="off">
         <span className="inline-flex items-center gap-1 rounded-md bg-[#ffc669] text-[#111111] px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider animate-pulse">
-          🔥 OFFER ENDING
+          <Flame className="w-3 h-3" /> OFFER ENDING
         </span>
-        <span className="font-bold text-white">⚡ Extra 10% OFF:</span>
+        <span className="inline-flex items-center gap-1 font-bold text-white">
+          <Zap className="w-3 h-3 text-[#ffc669]" /> Extra 10% OFF:
+        </span>
         <span className="inline-flex items-center rounded bg-[#fff1f2] text-[#9f1239] border-[1.5px] border-dashed border-[#fb7185] px-2 py-0.5 text-[11px] font-extrabold tracking-wider">
           {couponCode}
         </span>
@@ -104,7 +106,7 @@ export function OfferCountdownTimer({
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-[#881337]">
             <span className="inline-flex items-center gap-1 rounded bg-[#e11d48] text-white px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider animate-pulse">
-              🔥 OFFER ENDING
+              <Flame className="w-3 h-3" /> OFFER ENDING
             </span>
             <span>
               {label} · Extra 10% OFF:{" "}
@@ -142,7 +144,7 @@ export function OfferCountdownTimer({
     <div className="rounded-xl bg-gradient-to-br from-[#7f1d1d] via-[#991b1b] to-[#1c2228] text-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 mb-6 border-2 border-[#ffc669] shadow-[0_10px_28px_rgba(153,27,27,0.25)]">
       <div className="space-y-1.5">
         <span className="inline-flex items-center gap-1.5 rounded-md bg-[#ffc669] text-[#111111] px-2.5 py-1 text-[11px] uppercase tracking-wider font-extrabold animate-pulse">
-          🔥 OFFER ENDING SOON
+          <Flame className="w-3.5 h-3.5" /> OFFER ENDING SOON
         </span>
         <h2 className="font-heading text-xl sm:text-2xl font-bold text-white">
           {label} — Unlock 10% Off + Free Pan-India Shipping

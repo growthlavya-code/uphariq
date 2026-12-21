@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   ChevronDown,
   TrendingUp,
+  Sparkles,
 } from "lucide-react";
 import { useStore } from "./StoreProvider";
 import { formatInr } from "@/lib/commerce";
@@ -171,8 +172,8 @@ export function Navbar({
                 Categories &amp; Gifts <ChevronDown className="w-3.5 h-3.5" />
               </Link>
             </div>
-            <Link href="/customize" className="text-sm text-[#8c6239] hover:text-[#23211f] font-semibold">
-              Personalise ✦
+            <Link href="/customize" className="inline-flex items-center gap-1 text-sm text-[#8c6239] hover:text-[#23211f] font-semibold">
+              Personalise <Sparkles className="w-3.5 h-3.5" />
             </Link>
             <Link href="/best-sellers" className="text-sm text-[#443e38] hover:text-[#23211f] font-medium">
               Best Sellers

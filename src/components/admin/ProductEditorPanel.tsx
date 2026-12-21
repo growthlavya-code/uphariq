@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Save, Plus, Trash2, Copy, ArrowLeft, Image as ImageIcon, HelpCircle } from "lucide-react";
+import { Save, Plus, Trash2, Copy, ArrowLeft, Image as ImageIcon, HelpCircle, Zap } from "lucide-react";
 import { RichVisualEditor } from "./RichVisualEditor";
 
 interface VariantDraft {
@@ -318,9 +318,9 @@ export function ProductEditorPanel({
                     );
                     setVariants(generated);
                   }}
-                  className="px-3 py-1.5 rounded-lg border border-[#8c6239] text-[#8c6239] font-semibold"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#8c6239] text-[#8c6239] font-semibold"
                 >
-                  ⚡ Auto-Generate Size × Finish Matrix
+                  <Zap className="w-3.5 h-3.5" /> Auto-Generate Size × Finish Matrix
                 </button>
                 <button
                   type="button"
