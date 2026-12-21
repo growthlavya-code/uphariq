@@ -664,8 +664,9 @@
 
   const renderCardFallback = (p, idx) => {
     if (typeof window.productCardHtml === "function") return window.productCardHtml(p, idx);
+    const opt = window.optImg || ((u) => u);
     const minP = p.variants?.length ? Math.min(...p.variants.map((v) => v.price)) : p.salePrice || p.regularPrice;
-    return `<article class="prod-card"><div class="prod-img-wrap"><img src="${esc(p.media?.[0]?.url || "./brand/hero-desktop.jpg")}" alt="${esc(p.title)}"/></div><div class="prod-body"><a class="prod-title" href="#/product/${esc(p.slug)}">${esc(p.title)}</a><span class="price-now">${S.inr(minP)}</span></div></article>`;
+    return `<article class="prod-card"><div class="prod-img-wrap"><img src="${esc(opt(p.media?.[0]?.url || "./brand/hero-desktop.jpg", 540))}" alt="${esc(p.title)}" loading="lazy" decoding="async"/></div><div class="prod-body"><a class="prod-title" href="#/product/${esc(p.slug)}">${esc(p.title)}</a><span class="price-now">${S.inr(minP)}</span></div></article>`;
   };
 
   const wrapHook = (sec, group, label, html, hooks) => {
@@ -691,6 +692,8 @@
     const hooks = ctx.hooks || null;
     const label = SECTION_LIBRARY[sec.type]?.label || sec.type;
     const fmt = window.fmtInr || S.inr;
+    const opt = window.optImg || ((u) => u);
+    const pageHero = window.renderPageHero || (() => "");
     const timer = typeof window.getOfferTimerParts === "function" ? window.getOfferTimerParts() : { mm: "29", ss: "59", formatted: "29:59", secsTotal: 1799, expired: false };
     const alertArmed = Boolean(localStorage.getItem("uphariq_offer_alert_armed_v1") === "1");
 
@@ -771,35 +774,33 @@
 
     if (sec.type === "hero-banner") {
       const blks = (sec.blocks || []).filter((b) => !b.hidden);
-      const bgImg = esc(s.image || "./brand/hero-desktop.jpg");
+      const bgImg = esc(opt(s.image || "./brand/hero-desktop.jpg", 1600));
       const ic = window.ic || (() => "");
       const clean = window.stripLeadEmoji || ((v) => v);
       const html = `
-        <div class="hero-stage-wrap">
-          <section class="hero-full uph-reveal is-visible">
-            <div class="hero-bg-media" style="background-image:url('${bgImg}')" aria-hidden="true"></div>
-            <div class="hero-full-inner">
-              <span class="hero-eyebrow">Handcrafted in Jodhpur · Pan-India Safe Delivery</span>
-              ${blks.filter((b) => b.type === "badge").map((b) => `<div style="margin-bottom:10px;"><span class="badge-save">${esc(b.settings.text)}</span></div>`).join("")}
-              <h1>${esc(s.heading)}</h1>
-              <p class="lead">${esc(s.subheading)}</p>
-              <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;">
-                ${s.ctaLabel ? `<a href="${esc(s.ctaLink || "#/collections")}" class="btn-primary">${esc(s.ctaLabel)} ${ic("arrowRight", 15)}</a>` : ""}
-                ${s.secondaryLabel ? `<a href="${esc(s.secondaryLink || "#/shop")}" class="btn-glass">${esc(s.secondaryLabel)}</a>` : ""}
-                ${blks.filter((b) => b.type === "button").map((b) => `<a href="${esc(b.settings.link || "#/customize")}" class="btn-glass">${esc(clean(b.settings.text))}</a>`).join("")}
-              </div>
-              <div class="hero-trust-strip">
-                <span style="display:inline-flex;align-items:center;gap:6px;">${ic("truck", 14)} ${esc(clean(s.trust1 || "Fast 24–48h Dispatch"))}</span>
-                <span style="opacity:0.4;">•</span>
-                <span style="display:inline-flex;align-items:center;gap:6px;">${ic("box", 14)} ${esc(clean(s.trust2 || "Free Shipping ₹499+"))}</span>
-                <span style="opacity:0.4;">•</span>
-                <span style="display:inline-flex;align-items:center;gap:6px;">${ic("refresh", 14)} ${esc(clean(s.trust3 || "Transit Damage Cover"))}</span>
-                <span style="opacity:0.4;">•</span>
-                <span style="display:inline-flex;align-items:center;gap:6px;">${ic("award", 14)} ${esc(clean(s.trust4 || "300 GSM Matte Art"))}</span>
-              </div>
+        <section class="hero-full uph-reveal is-visible">
+          <div class="hero-bg-media" style="background-image:url('${bgImg}')" aria-hidden="true"></div>
+          <div class="hero-full-inner">
+            <span class="hero-eyebrow">Handcrafted in Jodhpur · Pan-India Safe Delivery</span>
+            ${blks.filter((b) => b.type === "badge").map((b) => `<div style="margin-bottom:10px;"><span class="badge-save">${esc(b.settings.text)}</span></div>`).join("")}
+            <h1>${esc(s.heading)}</h1>
+            <p class="lead">${esc(s.subheading)}</p>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;">
+              ${s.ctaLabel ? `<a href="${esc(s.ctaLink || "#/collections")}" class="btn-primary">${esc(s.ctaLabel)} ${ic("arrowRight", 15)}</a>` : ""}
+              ${s.secondaryLabel ? `<a href="${esc(s.secondaryLink || "#/shop")}" class="btn-glass">${esc(s.secondaryLabel)}</a>` : ""}
+              ${blks.filter((b) => b.type === "button").map((b) => `<a href="${esc(b.settings.link || "#/customize")}" class="btn-glass">${esc(clean(b.settings.text))}</a>`).join("")}
             </div>
-          </section>
-        </div>`;
+            <div class="hero-trust-strip">
+              <span style="display:inline-flex;align-items:center;gap:6px;">${ic("truck", 14)} ${esc(clean(s.trust1 || "Fast 24–48h Dispatch"))}</span>
+              <span style="opacity:0.4;">•</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;">${ic("box", 14)} ${esc(clean(s.trust2 || "Free Shipping ₹499+"))}</span>
+              <span style="opacity:0.4;">•</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;">${ic("refresh", 14)} ${esc(clean(s.trust3 || "Transit Damage Cover"))}</span>
+              <span style="opacity:0.4;">•</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;">${ic("award", 14)} ${esc(clean(s.trust4 || "300 GSM Matte Art"))}</span>
+            </div>
+          </div>
+        </section>`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
@@ -824,7 +825,7 @@
                   (c, idx) => `
                 <a href="#/collection/${esc(c.slug)}" class="col-card uph-stagger-item" style="--stagger-i:${idx}">
                   <div class="col-card-img">
-                    <img src="${esc(c.heroImage || "./brand/hero-desktop.jpg")}" alt="${esc(c.title)}" loading="lazy" decoding="async" />
+                    <img src="${esc(opt(c.heroImage || "./brand/hero-desktop.jpg", 600))}" alt="${esc(c.title)}" loading="lazy" decoding="async" />
                   </div>
                   <div class="col-card-body">
                     <div>
@@ -905,7 +906,7 @@
                 </div>
               </div>
               <div class="hero-media">
-                <img src="${esc(s.image || "./brand/hero-desktop.jpg")}" alt="${esc(s.heading)}" loading="lazy" decoding="async" />
+                <img src="${esc(opt(s.image || "./brand/hero-desktop.jpg", 900))}" alt="${esc(s.heading)}" loading="lazy" decoding="async" />
                 <div class="hero-media-glass-tag">
                   <span><strong>Archival 300 GSM Matte</strong> · Glassfree Black Fiber Frame</span>
                   <span style="background:rgba(255,255,255,0.18);padding:4px 11px;border-radius:9999px;font-size:11px;font-weight:600;">Jodhpur Studio</span>
@@ -934,7 +935,7 @@
                   (sp, idx) => `
                 <a href="#/shop" class="space-glass-card uph-stagger-item" style="--stagger-i:${idx}">
                   <div class="space-glass-img">
-                    <img src="${esc(sp.image)}" alt="${esc(sp.title)}" loading="lazy" decoding="async" />
+                    <img src="${esc(opt(sp.image, 600))}" alt="${esc(sp.title)}" loading="lazy" decoding="async" />
                   </div>
                   <div class="space-glass-body">
                     <div>
@@ -1001,7 +1002,7 @@
         { title: "Housewarming & New Home", desc: "Divine photo frames and living room art welcoming positivity.", href: "#/collections" },
         { title: "Festivals & Ceremonies", desc: "Heartfelt devotional pieces for Diwali, Raksha Bandhan, and family functions.", href: "#/collections" },
       ];
-      const imgs = (D.collections || []).slice(0, 4).map((c) => c.heroImage || "./brand/hero-desktop.jpg");
+      const imgs = (D.collections || []).slice(0, 4).map((c) => opt(c.heroImage || "./brand/hero-desktop.jpg", 600));
       const html = `
         <section class="section uph-reveal">
           <div class="container">
@@ -1073,7 +1074,7 @@
                 .map(
                   (b, idx) => `
                 <a href="#/blog/${esc(b.slug)}" class="prod-card uph-stagger-item" style="--stagger-i:${idx}">
-                  ${b.featuredImage ? `<div style="aspect-ratio:16/10;overflow:hidden;margin:8px 8px 0;border-radius:16px;"><img src="${esc(b.featuredImage)}" alt="${esc(b.title)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;transition:transform 0.55s cubic-bezier(0.22,1,0.36,1);" /></div>` : ""}
+                  ${b.featuredImage ? `<div style="aspect-ratio:16/10;overflow:hidden;margin:8px 8px 0;border-radius:16px;"><img src="${esc(opt(b.featuredImage, 640))}" alt="${esc(b.title)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;transition:transform 0.55s cubic-bezier(0.22,1,0.36,1);" /></div>` : ""}
                   <div style="padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-between;">
                     <div>
                       <span style="font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;">${esc(b.category || "Guides")} · ${b.readingTimeMin || 4} min read</span>
@@ -1121,7 +1122,7 @@
     }
 
     if (sec.type === "image-with-text") {
-      const media = `<div class="hero-media"><img src="${esc(s.image || "./brand/hero-desktop.jpg")}" alt="${esc(s.heading)}" loading="lazy"/></div>`;
+      const media = `<div class="hero-media"><img src="${esc(opt(s.image || "./brand/hero-desktop.jpg", 900))}" alt="${esc(s.heading)}" loading="lazy" decoding="async"/></div>`;
       const copy = `<div><span class="eyebrow">Archival Craft</span><h2 style="font-size:32px;font-weight:700;color:#15181c;margin-bottom:12px;">${esc(s.heading)}</h2><p style="font-size:15.5px;color:#57524d;">${esc(s.body)}</p></div>`;
       const html = `<div class="sec-band uph-reveal"><section class="sec-island sec-island-editorial"><div class="hero-grid">${s.layout === "image-right" ? copy + media : media + copy}</div></section></div>`;
       return wrapHook(sec, group, label, html, hooks);
@@ -1155,9 +1156,9 @@
       const galleryCol = `
         <div class="mp-gallery">
           <div class="mp-gallery-hero" onmousemove="this.firstElementChild.style.transform='scale(1.5)';this.firstElementChild.style.transformOrigin=((event.offsetX/this.offsetWidth)*100)+'% '+((event.offsetY/this.offsetHeight)*100)+'%'" onmouseleave="this.firstElementChild.style.transform='scale(1)'">
-            <img src="${esc(heroImg)}" alt="${esc(p.title)}" fetchpriority="high" />
+            <img src="${esc(opt(heroImg, 1100))}" alt="${esc(p.title)}" fetchpriority="high" decoding="async" />
           </div>
-          ${mediaList.length > 1 ? mediaList.slice(0, 6).map((m) => `<button type="button" class="mp-gallery-tile ${heroImg === m.url ? "active" : ""}" onclick="state.pdpImg='${esc(m.url)}';render();"><img src="${esc(m.url)}" alt="${esc(m.alt || p.title)}" loading="lazy" /></button>`).join("") : ""}
+          ${mediaList.length > 1 ? mediaList.slice(0, 6).map((m) => `<button type="button" class="mp-gallery-tile ${heroImg === m.url ? "active" : ""}" onclick="state.pdpImg='${esc(m.url)}';render();"><img src="${esc(opt(m.url, 220))}" alt="${esc(m.alt || p.title)}" loading="lazy" decoding="async" /></button>`).join("") : ""}
         </div>`;
 
       const infoBlocks = blks
@@ -1175,7 +1176,7 @@
                   ${avgRating ? `<span class="stars-gold">${starsSvg(avgRating, 13)}</span> <span>${avgRating} (${revs.length} ${revs.length === 1 ? "review" : "reviews"})</span>` : `<span class="stars-gold">${ic("star", 13)}</span> <span style="text-decoration:underline">Customer Reviews · Write a review</span>`}
                 </a>
               </div>
-              <h1 class="mp-title">${esc(p.title)}</h1>
+              <h2 class="mp-title">${esc(p.title)}</h2>
               ${p.shortDescription ? `<p class="mp-short" style="margin-top:6px;">${esc(p.shortDescription)}</p>` : ""}
             </div>`;
           } else if (b.type === "price") {
@@ -1213,7 +1214,7 @@
               ${bs.showStock !== false ? `<p style="font-size:12px;color:#2e7d32;font-weight:600;margin-top:8px;display:flex;align-items:center;gap:5px;">${ic("check", 13)} In Stock (${v.stockQuantity ?? 20} ready for dispatch from Jodhpur)</p>` : ""}
             </div>`;
           } else if (b.type === "personalisation") {
-            bh = `<div style="background:#fafafa;border:1px solid #ececec;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+            bh = `<div style="background:#fafafa;border:1px solid #ececec;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;">
               <strong style="font-size:12.5px;color:#222;display:flex;align-items:center;gap:6px;"><span style="color:var(--accent)">${ic("gift", 14)}</span> ${esc(clean(bs.heading || "Optional Personalisation & Gift Note"))}</strong>
               <input class="input" placeholder="Free gift message card (optional)" value="${esc(st.pdpGiftMsg || "")}" oninput="state.pdpGiftMsg=this.value;" />
               <input class="input" placeholder="Custom name / date plaque (+₹99)" value="${esc(st.pdpCustomName || "")}" oninput="state.pdpCustomName=this.value;render();" />
@@ -1231,7 +1232,7 @@
               <div class="trust-badge-item"><span style="color:var(--accent)">${ic("award", 18)}</span><strong>${esc(bs.b4 || "A1 Quality")}</strong><span>${esc(bs.s4 || "300 GSM Matte")}</span></div>
             </div>`;
           } else if (b.type === "pincode-checker") {
-            bh = `<div style="border:1px solid #eeeeee;border-radius:8px;padding:12px;">
+            bh = `<div style="border:1px solid #eeeeee;border-radius:14px;padding:12px;">
               <p style="font-size:12px;font-weight:600;margin-bottom:6px;color:#222;display:flex;align-items:center;gap:6px;"><span style="color:var(--accent)">${ic("truck", 14)}</span> ${esc(clean(bs.heading || "Check Delivery Estimate & COD"))}</p>
               <div style="display:flex;gap:8px;">
                 <input id="pinInput" class="input" maxlength="6" placeholder="Enter 6-digit PIN (e.g. 302001)" />
@@ -1257,9 +1258,16 @@
           : "";
 
       const html = `
+        ${pageHero({
+          breadcrumbs: [["Home", "#/"], [p.category?.name || "Catalog", "#/shop"], [p.title]],
+          eyebrow: `${p.brand || "UPHARIQ"} · ${p.category?.name || "Wall Art"} · Jodhpur Studio`,
+          title: p.title,
+          subtitle: p.shortDescription || "",
+          bgImage: heroImg,
+          compact: true,
+        })}
         <div class="mp-wrapper">
           <div class="container">
-            ${s.showBreadcrumbs !== false ? `<nav class="mp-breadcrumb" aria-label="Breadcrumb"><a href="#/">Home</a> / <a href="#/shop">${esc(p.category?.name || "Catalog")}</a> / <strong>${esc(p.title)}</strong></nav>` : ""}
             <div class="mp-grid">
               ${galleryCol}
               <div class="mp-info">${infoBlocks}${accordions}</div>
@@ -1312,7 +1320,7 @@
 
             ${
               st.showWriteReview
-                ? `<form onsubmit="window.submitProductReview && window.submitProductReview(event, '${esc(p.slug)}')" style="background:#f9f9f9;border:1px solid #e5e5e5;border-radius:10px;padding:18px;margin-bottom:22px;display:flex;flex-direction:column;gap:12px;">
+                ? `<form onsubmit="window.submitProductReview && window.submitProductReview(event, '${esc(p.slug)}')" style="background:#f9f9f9;border:1px solid #e5e5e5;border-radius:16px;padding:18px;margin-bottom:22px;display:flex;flex-direction:column;gap:12px;">
                     <strong style="font-size:15px;color:#111;">Share Your Experience with ${esc(p.title)}</strong>
                     <div class="grid-3">
                       <label style="font-size:12.5px;font-weight:600;">Rating *
@@ -1403,17 +1411,19 @@
       const gridClass = String(s.columnsDesktop) === "3" ? "grid-3" : "grid-4";
 
       const html = `
+        ${pageHero({
+          breadcrumbs: [["Home", "#/"], ["Collections", "#/collections"], [col.title]],
+          eyebrow: `Curated Collection · ${filtered.length} Designs`,
+          title: col.title,
+          subtitle: S.strip(col.descriptionHtml || col.description || ""),
+          bgImage: col.heroImage || "./brand/hero-desktop.jpg",
+        })}
         <div class="container section" style="padding-top:32px;">
-          <nav class="mp-breadcrumb" aria-label="Breadcrumb"><a href="#/">Home</a> / <a href="#/collections">Collections</a> / <strong>${esc(col.title)}</strong></nav>
-          <div style="border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:22px;">
-            <h1 style="font-size:34px;font-weight:700;color:#111;">${esc(col.title)}</h1>
-            <p style="color:#555;margin-top:4px;">${esc(S.strip(col.descriptionHtml || col.description || ""))}</p>
-          </div>
           ${
             s.showFilterBar !== false
-              ? `<div class="card" style="padding:14px;margin-bottom:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
-                  <input class="input" style="max-width:280px;" placeholder="Search frames, deities, quotes..." value="${esc(st.searchQ || "")}" oninput="state.searchQ=this.value;render();" />
-                  <select class="select" style="max-width:220px;" onchange="state.filterCat=this.value;render();">
+              ? `<div class="card" style="padding:14px 18px;margin-bottom:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+                  <input class="input input-pill" style="max-width:280px;" placeholder="Search frames, deities, quotes..." value="${esc(st.searchQ || "")}" oninput="state.searchQ=this.value;render();" />
+                  <select class="select" style="max-width:220px;border-radius:9999px;" onchange="state.filterCat=this.value;render();">
                     <option value="">All Categories</option>
                     ${(D.categories || []).map((c) => `<option value="${esc(c.slug)}" ${st.filterCat === c.slug ? "selected" : ""}>${esc(c.name)}</option>`).join("")}
                   </select>
@@ -1421,7 +1431,7 @@
                     Max: <strong>${fmt(st.filterMaxPrice || 2000)}</strong>
                     <input type="range" min="200" max="2000" step="50" value="${st.filterMaxPrice || 2000}" onchange="state.filterMaxPrice=Number(this.value);render();" />
                   </label>
-                  <select class="select" style="max-width:190px;" onchange="state.sort=this.value;render();">
+                  <select class="select" style="max-width:190px;border-radius:9999px;" onchange="state.sort=this.value;render();">
                     <option value="featured" ${st.sort === "featured" ? "selected" : ""}>Sort: Featured</option>
                     <option value="price_asc" ${st.sort === "price_asc" ? "selected" : ""}>Price: Low to High</option>
                     <option value="price_desc" ${st.sort === "price_desc" ? "selected" : ""}>Price: High to Low</option>
@@ -1438,34 +1448,70 @@
     if (sec.type === "main-article") {
       const b = ctx.article || (D.blogs || [])[0];
       if (!b) return "";
+      const ic = window.ic || (() => "");
       const relSlugs = b.relevantProducts || [];
       const relProds = (relSlugs.length ? (D.products || []).filter((p) => relSlugs.includes(p.slug)) : (D.products || []).slice(0, 3)).slice(0, 3);
-      const articleBody = `
-        <div>
-          <nav class="mp-breadcrumb" aria-label="Breadcrumb"><a href="#/">Home</a> / <a href="#/blog">Blog</a> / <strong>${esc(b.title)}</strong></nav>
-          ${s.showProgress ? `<div style="height:4px;background:#96602c;border-radius:999px;width:100%;margin-bottom:18px;"></div>` : ""}
-          <p class="eyebrow">${esc(b.category || "Journal")} · ${b.readingTimeMin || 4} min read · By ${esc(b.authorName || "Uphariq Editorial")}</p>
-          <h1 style="font-size:36px;font-weight:700;color:#111;line-height:1.2;margin-bottom:18px;">${esc(b.title)}</h1>
-          ${s.showImage !== false && b.featuredImage ? `<img src="${esc(b.featuredImage)}" alt="${esc(b.title)}" style="border-radius:10px;margin-bottom:22px;width:100%;" />` : ""}
+      const html = `
+        ${pageHero({
+          breadcrumbs: [["Home", "#/"], ["Journal", "#/blog"], [b.title]],
+          eyebrow: `${b.category || "Journal"} · ${b.readingTimeMin || 4} min read · By ${b.authorName || "Uphariq Editorial"}`,
+          title: b.title,
+          subtitle: S.strip(b.excerptHtml || b.excerpt || ""),
+          bgImage: b.featuredImage || "./brand/hero-desktop.jpg",
+        })}
+        <article class="container section" style="max-width:880px;padding-top:36px;padding-bottom:28px;">
+          ${s.showProgress ? `<div style="height:4px;background:linear-gradient(90deg,#a66d35,#d4af37);border-radius:999px;width:100%;margin-bottom:22px;"></div>` : ""}
+          ${s.showImage !== false && b.featuredImage ? `<img src="${esc(opt(b.featuredImage, 1100))}" alt="${esc(b.title)}" loading="lazy" decoding="async" style="border-radius:22px;margin-bottom:24px;width:100%;max-height:460px;object-fit:cover;" />` : ""}
           <div class="card prose">${b.contentHtml || ""}</div>
-        </div>`;
-      const html =
-        s.sidebar === "right"
-          ? `<article class="container section"><div class="mp-grid" style="grid-template-columns:1.65fr 1fr;align-items:start">${articleBody}<aside class="card"><h3 style="font-size:19px;font-weight:700;color:#111;margin-bottom:14px;">Shop This Article</h3><div style="display:flex;flex-direction:column;gap:14px;">${relProds.map(renderCardFallback).join("")}</div></aside></div></article>`
-          : `<article class="container section" style="max-width:860px;">${articleBody}</article>`;
+        </article>
+        ${
+          relProds.length
+            ? `<section class="container" style="padding-bottom:60px;overflow:visible;">
+                <div class="sec-island sec-island-linen" style="overflow:visible;">
+                  <div class="section-head">
+                    <div>
+                      <span class="eyebrow">Featured In This Guide</span>
+                      <h2 style="font-size:26px;font-weight:700;color:#15181c;">Shop This Story — Recommended Frames</h2>
+                    </div>
+                    <a href="#/shop" class="pill-btn">Browse All Frames ${ic("arrowRight", 13)}</a>
+                  </div>
+                  <div class="grid-3" style="overflow:visible;">${relProds.map((p, idx) => renderCardFallback(p, idx)).join("")}</div>
+                </div>
+              </section>`
+            : ""
+        }`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
     if (sec.type === "main-page") {
       const pg = ctx.page || (D.pages || [])[0] || { title: "Page", contentHtml: "" };
       if (!pg.contentHtml && !s.showTitle) return "";
-      const html = `<div class="container section" style="max-width:860px;">${s.showTitle !== false ? `<h1 style="font-size:36px;font-weight:700;color:#111;margin-bottom:18px;">${esc(pg.title)}</h1>` : ""}${pg.contentHtml ? `<div class="card prose">${pg.contentHtml}</div>` : ""}</div>`;
+      const html = `
+        ${s.showTitle !== false ? pageHero({ breadcrumbs: [["Home", "#/"], [pg.title]], eyebrow: "Uphariq Official Information", title: pg.title, bgImage: "./brand/hero-desktop.jpg", compact: true }) : ""}
+        ${pg.contentHtml ? `<div class="container section" style="max-width:880px;padding-top:36px;"><div class="card prose">${pg.contentHtml}</div></div>` : ""}`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
     if (sec.type === "contact-form") {
       const ic = window.ic || (() => "");
-      const html = `<div class="container section" style="max-width:760px;"><h1 style="font-size:36px;font-weight:700;color:#111;margin-bottom:18px;">${esc(s.heading || "Contact Uphariq")}</h1><div class="card" style="line-height:2;"><p><strong>Uphariq Enterprises</strong></p><p style="display:flex;align-items:center;gap:8px;"><span style="color:var(--accent)">${ic("pin", 15)}</span> Jodhpur, Rajasthan 342005, India</p><p style="display:flex;align-items:center;gap:8px;"><span style="color:var(--accent)">${ic("phone", 15)}</span> +91 9166279396</p><p style="display:flex;align-items:center;gap:8px;"><span style="color:var(--accent)">${ic("mail", 15)}</span> Uphariq@gmail.com</p><p style="display:flex;align-items:center;gap:8px;"><span style="color:var(--accent)">${ic("clock", 15)}</span> ${esc(s.hours || "Mon–Sat, 10:00 AM – 7:00 PM IST")}</p></div></div>`;
+      const html = `
+        ${pageHero({
+          breadcrumbs: [["Home", "#/"], ["Contact"]],
+          eyebrow: "Jodhpur Studio · Customer Care",
+          title: s.heading || "Contact Uphariq",
+          subtitle: "Reach our Jodhpur framing & gifting studio for order support, Vastu recommendations, or corporate enquiries.",
+          bgImage: "./brand/hero-desktop.jpg",
+          compact: true,
+        })}
+        <div class="container section" style="max-width:780px;padding-top:36px;">
+          <div class="card" style="line-height:2.1;">
+            <p><strong>Uphariq Enterprises</strong></p>
+            <p style="display:flex;align-items:center;gap:8px;"><span style="color:var(--accent)">${ic("pin", 15)}</span> Jodhpur, Rajasthan 342005, India</p>
+            <p style="display:flex;align-items:center;gap:8px;"><span style="color:var(--accent)">${ic("phone", 15)}</span> +91 9166279396</p>
+            <p style="display:flex;align-items:center;gap:8px;"><span style="color:var(--accent)">${ic("mail", 15)}</span> Uphariq@gmail.com</p>
+            <p style="display:flex;align-items:center;gap:8px;"><span style="color:var(--accent)">${ic("clock", 15)}</span> ${esc(s.hours || "Mon–Sat, 10:00 AM – 7:00 PM IST")}</p>
+          </div>
+        </div>`;
       return wrapHook(sec, group, label, html, hooks);
     }
 

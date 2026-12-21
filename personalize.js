@@ -81,6 +81,36 @@
     return String(str == null ? "" : str).replace(/^[\u{1F1E6}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{23F0}-\u{23FA}\uFE0F\u200D]+\s*/gu, "");
   };
 
+  /* Responsive Shopify CDN edge resizer — cuts card image bytes by ~90% */
+  window.optImg = function (url, width = 560) {
+    const s = String(url || "").trim();
+    if (!s) return "./brand/hero-desktop.jpg";
+    if (s.includes("cdn.shopify.com") && !/[?&]width=\d+/.test(s)) {
+      return s + (s.includes("?") ? "&" : "?") + "width=" + width;
+    }
+    return s;
+  };
+
+  /* Unified Full-Width Edge-to-Edge Hero Banner used across every storefront page */
+  window.renderPageHero = function (opts = {}) {
+    const e = window.esc || ((v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"));
+    const bg = e(window.optImg(opts.bgImage || "./brand/hero-desktop.jpg", 1400));
+    const crumbs = Array.isArray(opts.breadcrumbs) && opts.breadcrumbs.length
+      ? `<nav class="page-hero-crumb" aria-label="Breadcrumb">${opts.breadcrumbs.map(([lbl, href], idx) => (href && idx < opts.breadcrumbs.length - 1 ? `<a href="${e(href)}">${e(lbl)}</a>` : `<strong>${e(lbl)}</strong>`)).join('<span style="opacity:.45">/</span>')}</nav>`
+      : "";
+    return `
+      <section class="page-hero-full ${opts.compact ? "is-compact" : ""}">
+        <div class="page-hero-bg" style="background-image:url('${bg}')" aria-hidden="true"></div>
+        <div class="container page-hero-inner">
+          ${crumbs}
+          ${opts.eyebrow ? `<span class="hero-eyebrow">${e(opts.eyebrow)}</span>` : ""}
+          <h1>${e(opts.title || "Uphariq")}</h1>
+          ${opts.subtitle ? `<p class="lead">${e(opts.subtitle)}</p>` : ""}
+          ${opts.actionsHtml ? `<div class="page-hero-actions">${opts.actionsHtml}</div>` : ""}
+        </div>
+      </section>`;
+  };
+
   const LS_JOBS = "uphariq_gh_prod_jobs_v1";
   const LS_TUNER = "uphariq_gh_tuner_v1";
   const LS_OPS = "uphariq_gh_ops_v1";
@@ -212,24 +242,29 @@
       ["/customize/love-collage", "4-Photo Mask · Couples Gift", "LOVE 4-Photo Collage Frame", "Upload 4 photos inside L · O · V · E letter frames with couple names & custom anniversary quote.", "From ₹848"],
     ];
     return `
-      <div class="container section">
-        <p class="eyebrow">Uphariq Personalization Engine</p>
-        <h1 class="editorial" style="font-size:42px;margin-bottom:10px;">Design Custom Framed Keepsakes Live</h1>
-        <p style="color:#5b534b;max-width:680px;margin-bottom:30px;">Every customizer generates a live framed preview and queues a print-ready production snapshot for our Jodhpur studio. Customer photos remain private.</p>
-        <div class="grid-3">
-          ${items.map(([href, tag, title, desc, price]) => `
-            <a href="#${href}" class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:24px;">
-              <div>
-                <span class="badge-save" style="display:inline-block;margin-bottom:10px;">${tag}</span>
-                <h2 style="font-size:21px;margin-bottom:8px;">${title}</h2>
-                <p style="font-size:13.5px;color:#5b534b;">${desc}</p>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:12px;">
-                <strong>${price}</strong>
-                <span style="font-size:12px;font-weight:700;color:var(--accent);">Launch Builder →</span>
-              </div>
-            </a>`).join("")}
-        </div>
+      ${window.renderPageHero({
+        breadcrumbs: [["Home", "#/"], ["Personalise Studio"]],
+        eyebrow: "Uphariq Personalization Engine",
+        title: "Design Custom Framed Keepsakes Live",
+        subtitle: "Every customizer generates a live framed preview and queues a print-ready production snapshot for our Jodhpur studio. Customer photos remain private.",
+      })}
+      <div class="sec-band uph-reveal">
+        <section class="sec-island sec-island-glass">
+          <div class="grid-3">
+            ${items.map(([href, tag, title, desc, price], idx) => `
+              <a href="#${href}" class="card uph-stagger-item" style="--stagger-i:${idx};display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:26px;">
+                <div>
+                  <span class="badge-save" style="display:inline-block;margin-bottom:12px;">${tag}</span>
+                  <h2 style="font-size:21px;margin-bottom:8px;">${title}</h2>
+                  <p style="font-size:13.5px;color:#5b534b;">${desc}</p>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:14px;">
+                  <strong>${price}</strong>
+                  <span class="btn-primary" style="padding:7px 16px;font-size:12px;">Launch Builder ${window.ic("arrowRight", 13)}</span>
+                </div>
+              </a>`).join("")}
+          </div>
+        </section>
       </div>`;
   };
 
@@ -241,17 +276,15 @@
     const price = s.size === "12x18" ? 1198 : 898;
 
     return `
+      ${window.renderPageHero({
+        breadcrumbs: [["Home", "#/"], ["Personalise", "#/customize"], ["Family Crossword"]],
+        eyebrow: "Personalization Studio · Up to 20 Names",
+        title: "Family Crossword Photo Frame Customizer",
+        subtitle: "Type family names and preview intersecting wooden-style letter tiles live.",
+        actionsHtml: `<a href="#/customize/birthday-calendar" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">Birthday Calendar</a><a href="#/customize/love-collage" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">LOVE Collage</a>`,
+        compact: true,
+      })}
       <div class="container section">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:22px;">
-          <div>
-            <p class="eyebrow">Personalization Studio · Up to 20 Names</p>
-            <h1 class="editorial" style="font-size:38px;">Family Crossword Photo Frame Customizer</h1>
-          </div>
-          <div style="display:flex;gap:8px;">
-            <a href="#/customize/birthday-calendar" class="pill-btn">Birthday Calendar →</a>
-            <a href="#/customize/love-collage" class="pill-btn">LOVE Collage →</a>
-          </div>
-        </div>
         <div class="pdp-grid">
           <div style="background:${s.lightsOff ? "#121110" : "#f0eae1"};border-radius:24px;padding:28px;display:flex;flex-direction:column;align-items:center;gap:14px;">
             <div style="align-self:flex-end;">
@@ -279,7 +312,7 @@
               <label style="font-size:12px;font-weight:700;">1. Family Member Names (${s.names.length}/20)</label>
               <div style="display:flex;gap:8px;margin-top:6px;">
                 <input id="cwNewName" class="input" placeholder="Type name (A-Z) & click Add" />
-                <button class="btn-primary" style="padding:8px 16px;" onclick="const v=document.getElementById('cwNewName').value.toUpperCase().replace(/[^A-Z]/g,'');if(v.length>=2&&cwState.names.length<20){cwState.names.push(v);render();}">+ Add</button>
+                <button class="btn-primary" style="padding:8px 18px;" onclick="const v=document.getElementById('cwNewName').value.toUpperCase().replace(/[^A-Z]/g,'');if(v.length>=2&&cwState.names.length<20){cwState.names.push(v);render();}">+ Add</button>
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
                 ${s.names.map((n, i) => `<span class="pill-btn" style="background:var(--linen);">${n} <button style="border:none;background:none;color:#b91c1c;margin-left:4px;" onclick="cwState.names.splice(${i},1);render();">×</button></span>`).join("")}
@@ -311,14 +344,15 @@
     const safeDay = Math.min(s.day, daysInMonth);
     const price = s.size === "12x18" ? 1098 : 798;
     return `
+      ${window.renderPageHero({
+        breadcrumbs: [["Home", "#/"], ["Personalise", "#/customize"], ["Birthday Calendar"]],
+        eyebrow: "Leap-Year Validated Calendar Frame",
+        title: "Birthday & Special Date Calendar Customizer",
+        subtitle: "Upload a cherished photo and highlight your special milestone date.",
+        actionsHtml: `<a href="#/customize/crossword" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">Family Crossword</a><a href="#/customize/love-collage" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">LOVE Collage</a>`,
+        compact: true,
+      })}
       <div class="container section">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:22px;">
-          <div>
-            <p class="eyebrow">Leap-Year Validated Calendar Frame</p>
-            <h1 class="editorial" style="font-size:38px;">Birthday &amp; Special Date Calendar Customizer</h1>
-          </div>
-          <a href="#/customize/crossword" class="pill-btn">← Family Crossword</a>
-        </div>
         <div class="pdp-grid">
           <div style="background:#f0eae1;border-radius:24px;padding:28px;display:flex;flex-direction:column;align-items:center;">
             <div style="width:100%;max-width:370px;aspect-ratio:2/3;background:#faf7f2;border:14px solid #1f1d1b;border-radius:8px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;">
@@ -354,14 +388,15 @@
     const price = s.size === "12x18" ? 1148 : 848;
     const letters = ["L", "O", "V", "E"];
     return `
+      ${window.renderPageHero({
+        breadcrumbs: [["Home", "#/"], ["Personalise", "#/customize"], ["LOVE Collage"]],
+        eyebrow: "4-Photo Mask Collage",
+        title: "LOVE 4-Photo Collage Frame Customizer",
+        subtitle: "Upload 4 favourite photos inside L · O · V · E letter frames with couple names & quote.",
+        actionsHtml: `<a href="#/customize/crossword" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">Family Crossword</a><a href="#/customize/birthday-calendar" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">Birthday Calendar</a>`,
+        compact: true,
+      })}
       <div class="container section">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:22px;">
-          <div>
-            <p class="eyebrow">4-Photo Mask Collage</p>
-            <h1 class="editorial" style="font-size:38px;">LOVE 4-Photo Collage Frame Customizer</h1>
-          </div>
-          <a href="#/customize/crossword" class="pill-btn">← Family Crossword</a>
-        </div>
         <div class="pdp-grid">
           <div style="background:#f0eae1;border-radius:24px;padding:28px;display:flex;justify-content:center;">
             <div style="width:100%;max-width:380px;aspect-ratio:2/3;background:#fffdf9;border:14px solid #1f1d1b;border-radius:8px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">
