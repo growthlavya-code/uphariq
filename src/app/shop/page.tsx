@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { CatalogView } from "@/components/storefront/CatalogView";
+import { PageHero } from "@/components/storefront/PageHero";
 import { getCatalogData } from "@/lib/catalog-queries";
 import { buildBreadcrumbJsonLd, buildCollectionPageJsonLd, getSiteUrl } from "@/lib/seo";
 
@@ -56,14 +57,15 @@ export default async function ShopPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(colLd) }} />
 
-      {/* Breadcrumbs + Main Collection Shortcuts */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-4">
-        <nav aria-label="Breadcrumb" className="text-xs text-[#797068] flex items-center gap-1.5">
-          <Link href="/" className="hover:text-[#23211f]">Home</Link>
-          <span>/</span>
-          <span className="text-[#23211f] font-medium">Shop All Products</span>
-        </nav>
+      <PageHero
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Shop All Products" }]}
+        eyebrow={`Jodhpur Studio Catalog · ${products.length} Designs`}
+        title="Shop All Uphariq Photo Frames & Gifts"
+        subtitle="Explore our complete Jodhpur studio catalog — 300 GSM matte-laminated art prints in lightweight glassfree black fiber frames."
+      />
 
+      {/* Main Collection Shortcuts */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <div className="flex flex-wrap gap-2">
           {[
             { label: "Hindu God Frames", href: "/categories/hindu-god-photo-frames" },
@@ -76,7 +78,7 @@ export default async function ShopPage({
             <Link
               key={chip.href}
               href={chip.href}
-              className="text-xs px-3.5 py-1.5 rounded-full bg-white border border-[#e5ddd3] text-[#443e38] hover:border-[#23211f] hover:text-[#23211f]"
+              className="text-xs px-4 py-1.5 rounded-full bg-white border border-[#e5ddd3] text-[#443e38] hover:border-[#96602c] hover:text-[#181c22] transition-colors"
             >
               {chip.label}
             </Link>

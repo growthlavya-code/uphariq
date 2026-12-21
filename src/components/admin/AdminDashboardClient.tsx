@@ -250,36 +250,38 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
     { id: "settings", label: "Store & GST Settings", icon: Settings },
   ];
 
-  const shellClass = darkMode ? "bg-[#0f141a] text-[#e6ecf2]" : "bg-[#F3F5F7] text-[#18212A]";
-  const cardClass = darkMode ? "bg-[#17212B] border-[#304151]" : "bg-white border-[#DEE4EA]";
-  const mutedClass = darkMode ? "text-[#9fb0c2]" : "text-[#626E79]";
+  const shellClass = darkMode ? "bg-[#0e1217] text-[#e6e2dc]" : "bg-[#f4f1ec] text-[#16191d]";
+  const cardClass = darkMode ? "bg-[#161b22] border-white/10" : "bg-white/95 border-[#e4ded4] shadow-[0_10px_28px_rgba(20,18,15,0.05)]";
+  const mutedClass = darkMode ? "text-[#a69f96]" : "text-[#686159]";
 
   return (
     <div className={`min-h-screen flex ${shellClass}`}>
-      {/* Uphariq Commerce Studio Navigation (#17212B) */}
-      <aside className="w-[232px] shrink-0 bg-[#17212B] text-[#C9D2DC] hidden lg:flex flex-col justify-between select-none">
+      {/* Uphariq Commerce Studio Navigation — Unified Warm Obsidian & Gold Theme */}
+      <aside className="w-[238px] shrink-0 bg-gradient-to-b from-[#14181e] to-[#101318] border-r border-white/10 text-[#d3cec7] hidden lg:flex flex-col justify-between select-none">
         <div>
-          <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-[6px] bg-[#176C78] text-white font-bold text-xs flex items-center justify-center">U</span>
+          <div className="px-4 pt-4 pb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#e7c667] to-[#c89d2a] text-[#15181c] font-extrabold text-xs flex items-center justify-center shadow-sm">
+                U
+              </span>
               <span className="font-heading text-sm font-semibold text-white tracking-tight">Uphariq Studio</span>
             </div>
-            <Link href="/" target="_blank" title="Open Online Store" className="p-1.5 rounded-[6px] text-[#C9D2DC] hover:bg-[#304151] hover:text-white">
+            <Link href="/" target="_blank" title="Open Online Store" className="p-1.5 rounded-full text-[#d3cec7] hover:bg-white/10 hover:text-white transition-colors">
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
           </div>
           {/* Sidebar Search (⌘K) */}
-          <div className="px-3 pb-2">
+          <div className="px-3 pb-2.5">
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[6px] bg-[#22303e] border border-[#304151] text-[#C9D2DC] text-xs hover:bg-[#304151] transition-colors"
+              className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-[#d9d4cd] text-xs hover:bg-white/10 hover:border-[#ffd37a]/40 transition-colors"
             >
-              <span>Search</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#17212B] text-[#C9D2DC]">⌘K</span>
+              <span>Search Studio</span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/40 text-[#ffd37a]">⌘K</span>
             </button>
           </div>
-          <nav className="px-2 py-1 space-y-0.5 overflow-y-auto max-h-[calc(100vh-195px)]">
+          <nav className="px-2.5 py-1 space-y-1 overflow-y-auto max-h-[calc(100vh-195px)]">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
@@ -291,10 +293,10 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
                     setTab(item.id);
                     setShowBlogEditor(false);
                   }}
-                  className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[6px] text-[12.5px] font-medium transition-colors text-left ${
+                  className={`w-full flex items-center gap-2.5 px-3.5 py-2 rounded-full text-[12.5px] font-medium transition-all text-left border ${
                     active
-                      ? "bg-[#304151] text-white"
-                      : "text-[#C9D2DC] hover:bg-[#22303e] hover:text-white"
+                      ? "bg-gradient-to-r from-[#a66d35]/35 to-[#d4af37]/20 border-[#d4af37]/35 text-[#ffd37a] font-semibold"
+                      : "border-transparent text-[#d3cec7] hover:bg-white/8 hover:text-white"
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0 opacity-90" />
@@ -305,19 +307,21 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
           </nav>
         </div>
 
-        <div className="p-3 border-t border-[#304151] space-y-2 text-xs">
-          <div className="flex items-center gap-2 px-1">
-            <span className="w-7 h-7 rounded-[6px] bg-[#176C78] text-white font-bold text-[10px] flex items-center justify-center shrink-0">UPH</span>
+        <div className="p-3 border-t border-white/10 space-y-2 text-xs">
+          <div className="flex items-center gap-2.5 px-1">
+            <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#a66d35] to-[#d4af37] text-white font-bold text-[10px] flex items-center justify-center shrink-0">
+              UPH
+            </span>
             <div className="min-w-0">
               <p className="font-semibold text-white truncate">{user.name}</p>
-              <p className="text-[10px] text-[#9fb0c2] truncate">{user.roleName || "Owner"}</p>
+              <p className="text-[10px] text-[#aba49b] truncate">{user.roleName || "Owner"}</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5 pt-1">
             <button
               type="button"
               onClick={() => setDarkMode((d) => !d)}
-              className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg border border-inherit"
+              className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-full border border-white/15 hover:bg-white/10 transition-colors"
             >
               {darkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
               {darkMode ? "Light" : "Dark"}
@@ -328,7 +332,7 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
                 await fetch("/api/auth/logout", { method: "POST" });
                 router.push("/login");
               }}
-              className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg border border-inherit"
+              className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-full border border-white/15 hover:bg-white/10 transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" /> Exit
             </button>
@@ -339,12 +343,12 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className={`px-6 py-4 border-b flex flex-wrap items-center justify-between gap-4 ${cardClass}`}>
+        <header className={`px-6 py-4 border-b flex flex-wrap items-center justify-between gap-4 backdrop-blur-md ${cardClass}`}>
           <div className="flex items-center gap-3">
             <select
               value={tab}
               onChange={(e) => setTab(e.target.value as TabId)}
-              className="lg:hidden text-xs px-3 py-2 rounded-lg border border-inherit bg-transparent font-semibold"
+              className="lg:hidden text-xs px-3.5 py-2 rounded-full border border-inherit bg-transparent font-semibold"
             >
               {navItems.map((n) => (
                 <option key={n.id} value={n.id}>{n.label}</option>
@@ -354,24 +358,24 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
               {navItems.find((n) => n.id === tab)?.label}
             </h1>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="inline-flex items-center gap-2 text-xs px-3.5 py-1.5 rounded-lg border border-inherit opacity-85 hover:opacity-100"
+              className="inline-flex items-center gap-2 text-xs px-4 py-1.5 rounded-full border border-inherit bg-white/80 hover:border-[#96602c]/40 transition-all"
             >
               <Search className="w-3.5 h-3.5" /> Search Admin <kbd className="text-[10px] opacity-60 font-mono">⌘K</kbd>
             </button>
             <button
               type="button"
               onClick={() => loadTab(tab)}
-              className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-inherit hover:opacity-80"
+              className="inline-flex items-center gap-1.5 text-xs px-4 py-1.5 rounded-full border border-inherit bg-white/80 hover:border-[#96602c]/40 transition-all"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
             </button>
             <Link
               href="/"
-              className="text-xs px-3.5 py-1.5 rounded-lg bg-[#23211f] text-white font-medium"
+              className="text-xs px-5 py-1.5 rounded-full bg-gradient-to-r from-[#a66d35] to-[#83501f] text-white font-semibold shadow-sm hover:brightness-105 transition-all"
             >
               View Storefront
             </Link>

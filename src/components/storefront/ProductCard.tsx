@@ -14,12 +14,19 @@ export interface ProductCardData extends QuickViewProduct {
   reviewCount?: number;
 }
 
+function optCardImg(url: string, width = 560): string {
+  if (!url || !url.includes("cdn.shopify.com")) return url;
+  if (/[?&]width=\d+/.test(url)) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}width=${width}`;
+}
+
 export function ProductCard({ product }: { product: ProductCardData }) {
   const { addToCart, wishlistIds, toggleWishlist, setQuickView, compareSlugs, toggleCompare } =
     useStore();
 
-  const primaryImg = product.media[0]?.url || "/brand/hero-desktop.jpg";
-  const hoverImg = product.media[1]?.url || primaryImg;
+  const rawPrimary = product.media[0]?.url || "/brand/hero-desktop.jpg";
+  const primaryImg = optCardImg(rawPrimary, 560);
+  const hoverImg = optCardImg(product.media[1]?.url || rawPrimary, 560);
   const firstVariant = product.variants[0];
   const minPrice = product.variants.length
     ? Math.min(...product.variants.map((v) => Number(v.price)))
@@ -31,7 +38,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   const isCompared = compareSlugs.includes(product.slug);
 
   return (
-    <article className="group bg-white/85 backdrop-blur-md rounded-[22px] border border-white/95 shadow-[0_10px_28px_-12px_rgba(24,28,34,0.09)] overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_22px_44px_-14px_rgba(24,28,34,0.16)] hover:border-[#96602c]/30">
+    <article className="group bg-white/95 rounded-[22px] border border-white/95 shadow-[0_10px_28px_-12px_rgba(24,28,34,0.09)] overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_22px_44px_-14px_rgba(24,28,34,0.16)] hover:border-[#96602c]/30">
       <div className="relative aspect-square overflow-hidden bg-[#efeae2] m-2 mb-0 rounded-2xl">
         <Link href={`/products/${product.slug}`} className="block w-full h-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -39,6 +46,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             src={primaryImg}
             alt={product.media[0]?.altText || product.title}
             loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
           {hoverImg !== primaryImg && (
@@ -47,6 +55,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
               src={hoverImg}
               alt={`${product.title} alternate view`}
               loading="lazy"
+              decoding="async"
               className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"
             />
           )}

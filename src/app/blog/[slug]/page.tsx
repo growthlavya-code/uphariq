@@ -4,10 +4,16 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { ProductCard } from "@/components/storefront/ProductCard";
+import { PageHero } from "@/components/storefront/PageHero";
 import { buildBlogPostingJsonLd, buildBreadcrumbJsonLd, getSiteUrl } from "@/lib/seo";
-import { Calendar, Clock, User, ListTree } from "lucide-react";
+import { ListTree } from "lucide-react";
 
 export const dynamic = "force-dynamic";
+
+function optArticleImg(url: string | null, width = 1100): string {
+  if (!url || !url.includes("cdn.shopify.com") || /[?&]width=\d+/.test(url)) return url || "";
+  return `${url}${url.includes("?") ? "&" : "?"}width=${width}`;
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -86,36 +92,22 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
 
-      <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
-        <nav className="text-xs text-[#797068] flex items-center gap-1.5">
-          <Link href="/" className="hover:text-[#23211f]">Home</Link>
-          <span>/</span>
-          <Link href="/blog" className="hover:text-[#23211f]">Journal</Link>
-          <span>/</span>
-          <span className="text-[#23211f] truncate">{post.title}</span>
-        </nav>
+      <PageHero
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Journal", href: "/blog" },
+          { label: post.title },
+        ]}
+        eyebrow={`${post.category} · ${post.readingTimeMin} min read · By ${post.authorName}`}
+        title={post.title}
+        subtitle={post.excerpt}
+        bgImage={post.featuredImage || "/brand/hero-desktop.jpg"}
+      />
 
-        <header className="space-y-4">
-          <span className="inline-block text-xs font-semibold uppercase tracking-[0.18em] text-[#8c6239]">
-            {post.category}
-          </span>
-          <h1 className="font-editorial text-3xl sm:text-5xl font-semibold text-[#23211f] leading-tight">
-            {post.title}
-          </h1>
-          <div className="flex flex-wrap items-center gap-4 text-xs text-[#797068]">
-            <span className="inline-flex items-center gap-1.5"><User className="w-3.5 h-3.5" /> {post.authorName}</span>
-            <span className="inline-flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5" />
-              Published {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : ""}
-            </span>
-            <span>Updated {new Date(post.updatedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
-            <span className="inline-flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> {post.readingTimeMin} min read</span>
-          </div>
-        </header>
-
+      <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
         {/* Direct Answer Summary (AEO Section 21) */}
         {post.excerpt && (
-          <div className="bg-[#f7f3ed] border-l-4 border-[#8c6239] rounded-r-2xl p-5 text-sm text-[#443e38]">
+          <div className="bg-[#f7f3ed] border-l-4 border-[#96602c] rounded-r-2xl p-5 text-sm text-[#443e38]">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8c6239] mb-1">Key Takeaway</p>
             <p>{post.excerpt}</p>
           </div>
@@ -142,7 +134,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
         {post.featuredImage && (
           <div className="rounded-3xl overflow-hidden border border-[#e5ddd3] bg-[#f3efe9]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={post.featuredImage} alt={post.featuredImageAlt || post.title} className="w-full h-auto object-cover" />
+            <img src={optArticleImg(post.featuredImage, 1100)} alt={post.featuredImageAlt || post.title} loading="lazy" decoding="async" className="w-full h-auto object-cover" />
           </div>
         )}
 
@@ -158,22 +150,24 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
         {/* Related Collections */}
         <div className="flex flex-wrap items-center gap-2 pt-2 text-xs">
           <span className="font-semibold text-[#797068]">Explore Related Collections:</span>
-          <Link href="/collections/hindu-god-photo-frames" className="px-3 py-1 rounded-full bg-white border border-[#e5ddd3]">Hindu God Frames</Link>
-          <Link href="/collections/pooja-room-decor" className="px-3 py-1 rounded-full bg-white border border-[#e5ddd3]">Pooja Room Decor</Link>
-          <Link href="/collections/gifts-under-1000" className="px-3 py-1 rounded-full bg-white border border-[#e5ddd3]">Gifts Under ₹1,000</Link>
-          <Link href="/guides" className="px-3 py-1 rounded-full bg-white border border-[#e5ddd3]">All Buying Guides</Link>
+          <Link href="/collections/hindu-god-photo-frames" className="px-3.5 py-1.5 rounded-full bg-white border border-[#e5ddd3] hover:border-[#96602c]">Hindu God Frames</Link>
+          <Link href="/collections/pooja-room-decor" className="px-3.5 py-1.5 rounded-full bg-white border border-[#e5ddd3] hover:border-[#96602c]">Pooja Room Decor</Link>
+          <Link href="/collections/gifts-under-1000" className="px-3.5 py-1.5 rounded-full bg-white border border-[#e5ddd3] hover:border-[#96602c]">Gifts Under ₹1,000</Link>
+          <Link href="/guides" className="px-3.5 py-1.5 rounded-full bg-white border border-[#e5ddd3] hover:border-[#96602c]">All Buying Guides</Link>
         </div>
       </article>
 
       {recCards.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-          <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#23211f] mb-6">
-            Featured Frames Mentioned in This Guide
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {recCards.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 overflow-visible">
+          <div className="rounded-[28px] bg-[#faf7f2] border border-[#e6ded3] p-6 sm:p-9 overflow-visible">
+            <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#23211f] mb-6">
+              Shop This Story — Recommended Frames
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 overflow-visible">
+              {recCards.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
           </div>
         </section>
       )}
