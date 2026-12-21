@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Save, Plus, Copy, Trash2, Globe, FileEdit, Image as ImageIcon, Menu as MenuIcon } from "lucide-react";
+import { RichVisualEditor } from "./RichVisualEditor";
 
 export function CmsPagesMediaSettings({
   mode,
@@ -99,7 +100,13 @@ export function CmsPagesMediaSettings({
               <input required value={editingPage.slug} onChange={(e) => setEditingPage({ ...editingPage, slug: e.target.value })} placeholder="URL Slug" className="px-3 py-2 border border-inherit rounded-lg bg-transparent font-mono" />
               <input value={editingPage.seoTitle || ""} onChange={(e) => setEditingPage({ ...editingPage, seoTitle: e.target.value })} placeholder="SEO Meta Title" className="px-3 py-2 border border-inherit rounded-lg bg-transparent" />
             </div>
-            <textarea rows={8} value={editingPage.contentHtml} onChange={(e) => setEditingPage({ ...editingPage, contentHtml: e.target.value })} className="w-full px-3 py-2 border border-inherit rounded-lg bg-transparent font-mono text-[11px]" />
+            <RichVisualEditor
+              value={editingPage.contentHtml || ""}
+              onChange={(html) => setEditingPage({ ...editingPage, contentHtml: html })}
+              placeholder="Page content (can stay empty when the page template provides sections)"
+              minHeight={200}
+              allowHtmlSource
+            />
           </form>
         )}
 

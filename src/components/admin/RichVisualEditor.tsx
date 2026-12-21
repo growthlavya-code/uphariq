@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Bold,
   Italic,
@@ -25,19 +25,46 @@ import {
  * Users edit formatted text directly (headings, bold, lists, quotes, images, links)
  * without ever seeing or typing raw HTML tags.
  */
+/** Removes scripts, frames, inline event handlers and javascript: URLs from HTML source input. */
+export function sanitizeEditorHtml(html: string): { html: string; removed: number } {
+  if (typeof document === "undefined") return { html, removed: 0 };
+  const tpl = document.createElement("template");
+  tpl.innerHTML = html || "";
+  let removed = 0;
+  tpl.content.querySelectorAll("script,iframe,object,embed,style,link,meta,form").forEach((n) => {
+    n.remove();
+    removed++;
+  });
+  tpl.content.querySelectorAll("*").forEach((el) => {
+    Array.from(el.attributes).forEach((a) => {
+      if (/^on/i.test(a.name) || (/^(href|src|xlink:href)$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) {
+        el.removeAttribute(a.name);
+        removed++;
+      }
+    });
+  });
+  return { html: tpl.innerHTML, removed };
+}
+
 export function RichVisualEditor({
   value,
   onChange,
   placeholder = "Start writing here...",
   minHeight = 220,
+  allowHtmlSource = false,
 }: {
   value: string;
   onChange: (html: string) => void;
   placeholder?: string;
   minHeight?: number;
+  /** Shows an "Edit HTML" toggle for authorized users; output is sanitized when leaving source mode. */
+  allowHtmlSource?: boolean;
 }) {
   const editorRef = useRef<HTMLDivElement>(null);
   const lastHtmlRef = useRef<string>(value || "");
+  const [sourceMode, setSourceMode] = useState(false);
+  const [sourceText, setSourceText] = useState("");
+  const [sanitizeNote, setSanitizeNote] = useState("");
 
   useEffect(() => {
     const el = editorRef.current;
@@ -46,7 +73,21 @@ export function RichVisualEditor({
       el.innerHTML = value || "";
       lastHtmlRef.current = value || "";
     }
-  }, [value]);
+  }, [value, sourceMode]);
+
+  const toggleSource = () => {
+    if (!sourceMode) {
+      setSourceText(editorRef.current?.innerHTML || value || "");
+      setSanitizeNote("");
+      setSourceMode(true);
+      return;
+    }
+    const { html, removed } = sanitizeEditorHtml(sourceText);
+    lastHtmlRef.current = "";
+    onChange(html);
+    setSanitizeNote(removed ? `Removed ${removed} unsafe element(s)/attribute(s) such as scripts or event handlers.` : "");
+    setSourceMode(false);
+  };
 
   const exec = (cmd: string, arg?: string) => {
     const el = editorRef.current;
@@ -153,9 +194,31 @@ export function RichVisualEditor({
         <button type="button" onClick={() => exec("removeFormat")} className={btnClass} title="Clear Formatting">
           <RemoveFormatting className="w-3.5 h-3.5" />
         </button>
+        {allowHtmlSource && (
+          <button
+            type="button"
+            onClick={toggleSource}
+            className="ml-auto text-xs font-semibold px-2 py-1 rounded-md text-[#176C78] hover:bg-[#e6f1f2]"
+            title="Authorized users only. Unsafe code is removed automatically."
+          >
+            {sourceMode ? "Back to visual editor" : "Edit HTML"}
+          </button>
+        )}
       </div>
 
-      {/* Pure Visual Editable Canvas (zero raw HTML) */}
+      {sanitizeNote && <div className="px-4 py-2 text-xs text-[#A26416] bg-[#fdf6eb] border-b border-[#ecd3ac]">{sanitizeNote}</div>}
+
+      {sourceMode ? (
+        <textarea
+          aria-label="HTML source"
+          value={sourceText}
+          onChange={(e) => setSourceText(e.target.value)}
+          spellCheck={false}
+          className="w-full px-4 py-3 font-mono text-xs text-[#18212A] outline-none bg-[#fbfcfd]"
+          style={{ minHeight }}
+        />
+      ) : (
+      /* Visual editable canvas */
       <div
         ref={editorRef}
         contentEditable
@@ -169,6 +232,7 @@ export function RichVisualEditor({
         className="px-4 py-3 text-sm text-[#303030] leading-relaxed outline-none prose prose-sm max-w-none empty:before:content-[attr(data-placeholder)] empty:before:text-[#8a8a8a]"
         style={{ minHeight }}
       />
+      )}
     </div>
   );
 }

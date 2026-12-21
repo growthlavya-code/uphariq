@@ -200,6 +200,31 @@ export function IntegrationHubPanel({
         </div>
       </div>
 
+      {/* How Apps & Integrations Work (4-Step Guide) */}
+      <div className="rounded-xl border border-[#DEE4EA] bg-white p-4 text-xs text-[#18212A]">
+        <p className="font-semibold text-sm mb-2 text-[#176C78]">
+          How Apps, Webhooks &amp; Product Feeds Connect in Uphariq
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div className="p-2.5 rounded-lg bg-[#F3F5F7]">
+            <strong>1. Open Provider Portal</strong>
+            <p className="text-[#626E79] mt-0.5">Click any app card below and use the direct official dashboard link (Razorpay, Shiprocket, Meta, Google Merchant, GA4).</p>
+          </div>
+          <div className="p-2.5 rounded-lg bg-[#F3F5F7]">
+            <strong>2. Copy IDs &amp; Secrets</strong>
+            <p className="text-[#626E79] mt-0.5">Generate your Public ID (e.g. <code className="font-mono">rzp_live_...</code>, <code className="font-mono">G-...</code>) and API Secret.</p>
+          </div>
+          <div className="p-2.5 rounded-lg bg-[#F3F5F7]">
+            <strong>3. Save &amp; Server Vault</strong>
+            <p className="text-[#626E79] mt-0.5">Save credentials in the setup modal (encrypted server-side in PostgreSQL / <code className="font-mono">.env</code>; never exposed to browsers).</p>
+          </div>
+          <div className="p-2.5 rounded-lg bg-[#F3F5F7]">
+            <strong>4. Paste Webhook / Feed URL</strong>
+            <p className="text-[#626E79] mt-0.5">Copy Uphariq’s auto-generated Webhook or XML Catalog Feed URL from the modal into the provider dashboard &amp; click Verify.</p>
+          </div>
+        </div>
+      </div>
+
       {/* Category Filters & Search */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
