@@ -495,7 +495,7 @@
     const r = (cfg.rows || []).find((x) => String(cfg.rowKey(x)) === String(key));
     if (!r) return;
     if (cfg.preview) return cfg.preview(r);
-    Studio.modal({ title: "Preview", wide: true, body: `<table class="sh-table">${cfg.columns.map((c) => `<tr><th style="width:180px">${Studio.esc(c.label)}</th><td>${c.render ? c.render(r) : Studio.esc(r[c.key])}</td></tr>`).join("")}</table>`, actions: [{ label: "Close" }, ...(cfg.onOpen ? [{ label: "Open editor", kind: "primary", run: () => cfg.onOpen(r) }] : [])] });
+    Studio.modal({ title: "Preview", wide: true, body: `<table class="sh-table">${cfg.columns.map((c) => `<tr><th style="width:180px">${Studio.esc(c.label)}</th><td>${c.render ? c.render(r) : Studio.esc(c.text ? c.text(r) : r[c.key])}</td></tr>`).join("")}</table>`, actions: [{ label: "Close" }, ...(cfg.onOpen ? [{ label: "Open editor", kind: "primary", run: () => cfg.onOpen(r) }] : [])] });
   };
 
   Studio.table = (cfg) => {
@@ -556,7 +556,7 @@
           const acts = cfg.rowActions ? cfg.rowActions(r) : [];
           return `<tr class="${s.selected[k] ? "st-row-sel" : ""}">
             <td><input type="checkbox" aria-label="Select row" ${s.selected[k] ? "checked" : ""} onchange="${Studio.on((e) => T.toggle(id, k, e.target.checked))}"/></td>
-            ${cols.map((c, ci) => `<td ${ci === 0 && cfg.onOpen ? `class="st-open-cell" onclick="${Studio.on(() => cfg.onOpen(r))}"` : ""}>${c.render ? c.render(r) : esc(r[c.key])}</td>`).join("")}
+            ${cols.map((c, ci) => `<td ${ci === 0 && cfg.onOpen ? `class="st-open-cell" onclick="${Studio.on(() => cfg.onOpen(r))}"` : ""}>${c.render ? c.render(r) : esc(c.text ? c.text(r) : r[c.key])}</td>`).join("")}
             <td style="text-align:right;white-space:nowrap"><button class="st-icon-btn" title="Preview" onclick="Studio.t.preview('${id}','${esc(k)}')">👁</button>${cfg.onOpen ? `<button class="st-icon-btn" title="Open editor" onclick="${Studio.on(() => cfg.onOpen(r))}">✎</button>` : ""}${acts.length ? Studio.more(acts).replace("More actions ▾", "⋯") : ""}</td>
           </tr>`;
         }).join("") : `<tr><td colspan="${cols.length + 2}"><div class="sh-empty"><strong>${esc(cfg.emptyText || "No results match these conditions")}</strong><span class="st-muted">Try clearing filters or search.</span></div></td></tr>`}</tbody>
