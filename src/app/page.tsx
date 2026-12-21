@@ -115,52 +115,54 @@ export default async function HomePage() {
         />
       )}
 
-      {/* 3. Shop by Category */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="flex items-end justify-between mb-8">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">Browse Departments</p>
-            <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f] mt-1">
-              Shop by Category
-            </h2>
-          </div>
-          <Link href="/shop" className="text-sm font-medium text-[#23211f] hover:text-[#8c6239] inline-flex items-center gap-1">
-            All Products <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {categories.map((cat) => (
-            <Link
-              key={cat.id}
-              href={`/categories/${cat.slug}`}
-              className="group bg-white rounded-2xl border border-[#e5ddd3] p-5 hover:border-[#23211f] transition-all flex flex-col justify-between gap-2"
-            >
-              <div>
-                <p className="text-[11px] uppercase tracking-wider text-[#8c6239] font-semibold">
-                  {cat._count.products} Designs
-                </p>
-                <h3 className="font-heading font-semibold text-base text-[#23211f] mt-1 group-hover:text-[#8c6239]">
-                  {cat.name}
-                </h3>
-                <p className="text-xs text-[#5b534b] mt-1 line-clamp-2">{cat.description}</p>
-              </div>
-              <span className="text-xs font-semibold text-[#23211f] pt-1">Explore →</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* 4. Shop by Occasion */}
-      <section className="bg-[#f3efe9] border-y border-[#e5ddd3] py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* 3. Shop by Category — Highlighted Frosted Glass Island */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <section className="rounded-[32px] bg-white/80 backdrop-blur-xl border border-white/95 shadow-[0_20px_52px_-20px_rgba(24,28,34,0.09)] p-6 sm:p-10">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">Meaningful Celebrations</p>
-              <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f] mt-1">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#8c6239]">Browse Departments</p>
+              <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-[#181c22] mt-1">
+                Shop by Category
+              </h2>
+            </div>
+            <Link href="/shop" className="text-xs font-semibold text-[#784a1e] bg-white/80 border border-[#96602c]/35 px-4 py-2 rounded-full hover:bg-[#96602c] hover:text-white inline-flex items-center gap-1.5 transition-all">
+              All Products <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {categories.map((cat) => (
+              <Link
+                key={cat.id}
+                href={`/categories/${cat.slug}`}
+                className="group bg-white/85 backdrop-blur-md rounded-2xl border border-[#ece4d9] p-5 hover:-translate-y-1 hover:shadow-md hover:border-[#96602c]/40 transition-all flex flex-col justify-between gap-2"
+              >
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-[#8c6239] font-semibold">
+                    {cat._count.products} Designs
+                  </p>
+                  <h3 className="font-heading font-semibold text-base text-[#181c22] mt-1 group-hover:text-[#8c6239]">
+                    {cat.name}
+                  </h3>
+                  <p className="text-xs text-[#5b534b] mt-1 line-clamp-2">{cat.description}</p>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#784a1e] pt-1">Explore <ArrowRight className="w-3 h-3" /></span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* 4. Shop by Occasion — Highlighted Champagne Glass Island */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <section className="rounded-[32px] bg-gradient-to-br from-[#fbf7f0] to-[#f0e5d6] border border-white/90 shadow-[0_20px_50px_-22px_rgba(120,74,30,0.14)] p-6 sm:p-10">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#8c6239]">Meaningful Celebrations</p>
+              <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-[#181c22] mt-1">
                 Shop by Occasion
               </h2>
             </div>
-            <Link href="/gift-finder" className="inline-flex items-center gap-1.5 text-xs font-semibold bg-[#23211f] text-white px-4 py-2 rounded-full">
+            <Link href="/gift-finder" className="inline-flex items-center gap-1.5 text-xs font-semibold bg-gradient-to-r from-[#a66d35] to-[#83501f] text-white px-5 py-2.5 rounded-full shadow-sm hover:-translate-y-0.5 transition-all">
               <Compass className="w-3.5 h-3.5" /> Interactive Gift Finder
             </Link>
           </div>
@@ -176,27 +178,27 @@ export default async function HomePage() {
               <Link
                 key={occ.href}
                 href={occ.href}
-                className="bg-white rounded-2xl p-4 border border-[#e5ddd3] hover:border-[#23211f] text-center transition-colors"
+                className="bg-white/75 backdrop-blur-md rounded-2xl p-4 border border-white/90 hover:bg-white hover:-translate-y-1 text-center transition-all shadow-xs"
               >
-                <p className="font-heading font-semibold text-sm text-[#23211f]">{occ.title}</p>
-                <p className="text-[11px] text-[#8c6239] mt-1">View Ideas →</p>
+                <p className="font-heading font-semibold text-sm text-[#181c22]">{occ.title}</p>
+                <p className="text-[11px] text-[#8c6239] font-medium mt-1">View Ideas →</p>
               </Link>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      {/* 5. Best Sellers */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="flex items-end justify-between mb-8">
+      {/* 5. Best Sellers — Clean Airy Gallery Grid */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">Curated Favorites</p>
-            <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f] mt-1">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#8c6239]">Curated Favorites</p>
+            <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-[#181c22] mt-1">
               Best Sellers
             </h2>
           </div>
-          <Link href="/best-sellers" className="text-sm font-medium text-[#23211f] hover:text-[#8c6239] inline-flex items-center gap-1">
-            All Best Sellers <ArrowRight className="w-4 h-4" />
+          <Link href="/best-sellers" className="text-xs font-semibold text-[#784a1e] bg-white/80 border border-[#96602c]/35 px-4 py-2 rounded-full hover:bg-[#96602c] hover:text-white inline-flex items-center gap-1.5 transition-all">
+            All Best Sellers <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -206,18 +208,18 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 6. Featured Collections */}
-      <section className="bg-white border-y border-[#e5ddd3] py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-end justify-between mb-8">
+      {/* 6. Featured Collections — Obsidian Smoked-Glass Spotlight Island */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <section className="rounded-[32px] bg-gradient-to-br from-[#171c23] to-[#0f1318] text-white border border-white/10 shadow-[0_28px_64px_-20px_rgba(12,16,22,0.45)] p-6 sm:p-10">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8c6239]">Curated Galleries</p>
-              <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#23211f] mt-1">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f0cb85]">Curated Galleries</p>
+              <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-white mt-1">
                 Featured Collections
               </h2>
             </div>
-            <Link href="/collections" className="text-sm font-medium text-[#23211f] hover:text-[#8c6239] inline-flex items-center gap-1">
-              All Collections <ArrowRight className="w-4 h-4" />
+            <Link href="/collections" className="text-xs font-semibold text-white bg-white/12 backdrop-blur-md border border-white/25 px-4 py-2 rounded-full hover:bg-white hover:text-[#181c22] inline-flex items-center gap-1.5 transition-all">
+              All Collections <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -227,26 +229,31 @@ export default async function HomePage() {
                 <Link
                   key={c.id}
                   href={`/collections/${c.slug}`}
-                  className="group relative rounded-2xl overflow-hidden bg-[#23211f] aspect-[4/3] flex items-end p-6 shadow-sm hover:shadow-xl transition-all"
+                  className="group relative rounded-3xl overflow-hidden bg-[#23211f] aspect-[4/3] flex items-end p-4 border border-white/15 shadow-md hover:-translate-y-1.5 transition-all"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={cover}
                     alt={c.title}
                     loading="lazy"
-                    className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500"
+                    className="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
-                  <div className="relative z-10 text-white">
-                    <p className="text-[11px] uppercase tracking-widest text-[#e1c3a5]">{c._count.products} Designs</p>
-                    <h3 className="font-heading text-xl font-semibold mt-0.5">{c.title}</h3>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+                  <div className="relative z-10 w-full bg-[#161b22]/60 backdrop-blur-xl border border-white/20 rounded-2xl px-4 py-3 text-white flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[10.5px] uppercase tracking-widest text-[#f0cb85]">{c._count.products} Designs</p>
+                      <h3 className="font-heading text-base font-semibold mt-0.5">{c.title}</h3>
+                    </div>
+                    <span className="w-8 h-8 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0 group-hover:bg-white group-hover:text-[#181c22] transition-colors">
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
                   </div>
                 </Link>
               );
             })}
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       {/* 7. Shop by Budget */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">

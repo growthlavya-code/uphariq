@@ -119,7 +119,7 @@ export function Navbar({
       onMouseLeave={() => setMegaOpen(false)}
     >
       {/* Sticky Offer Ending Header Bar */}
-      <div className="bg-gradient-to-r from-[#7f1d1d] via-[#991b1b] to-[#7f1d1d] text-white border-b-[1.5px] border-[#ffc669] text-xs tracking-wide py-2 px-4">
+      <div className="bg-gradient-to-r from-[#70161c]/95 via-[#921b24]/95 to-[#70161c]/95 backdrop-blur-lg text-white border-b border-[#ffd37a]/35 text-xs tracking-wide py-1.5 px-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 flex-wrap">
           <OfferCountdownTimer variant="bar" label={announcement || "Offer Ending"} couponCode="WELCOME10" />
           <Link href="/offers" className="underline underline-offset-4 text-[#ffe082] font-bold hover:text-white text-[11.5px]">
@@ -128,36 +128,36 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Main Header */}
-      <div className="bg-[#faf8f5]/95 backdrop-blur-md border-b border-[#e5ddd3]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      {/* Main Liquid-Glass Header */}
+      <div className="bg-white/75 backdrop-blur-xl border-b border-white/80 shadow-[0_8px_28px_-12px_rgba(24,28,34,0.1)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-4">
           <button
             type="button"
             aria-label="Open menu"
             onClick={() => setMobileOpen(true)}
-            className="lg:hidden p-2 -ml-2 text-[#23211f] hover:bg-[#f3efe9] rounded-lg"
+            className="lg:hidden p-2 -ml-2 text-[#181c22] hover:bg-black/5 rounded-full"
           >
             <Menu className="w-5 h-5" />
           </button>
 
           {/* Uphariq Brand Logo */}
           <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-            <span className="w-8 h-8 rounded-full bg-[#23211f] text-[#faf8f5] flex items-center justify-center font-editorial text-lg font-semibold group-hover:bg-[#797068] transition-colors">
+            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#e5c358] to-[#c49a27] text-[#181c22] flex items-center justify-center font-heading text-lg font-extrabold shadow-sm">
               U
             </span>
             <div className="leading-none">
-              <span className="block font-heading text-lg font-semibold tracking-[0.14em] text-[#23211f] uppercase">
+              <span className="block font-heading text-lg font-bold tracking-[0.12em] text-[#181c22] uppercase">
                 UPHARIQ
               </span>
-              <span className="block text-[10px] tracking-[0.18em] text-[#797068] uppercase">
+              <span className="block text-[10px] tracking-[0.16em] text-[#797068] uppercase mt-0.5">
                 Art &amp; Personalised Gifts
               </span>
             </div>
           </Link>
 
-          {/* Desktop Crawlable Navigation + Mega Menu Trigger */}
-          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-5">
-            <Link href="/shop" className="text-sm text-[#443e38] hover:text-[#23211f] font-medium">
+          {/* Desktop Liquid-Glass Pill Capsule Navigation */}
+          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-1 bg-[#f4efe7]/80 backdrop-blur-md border border-white/90 rounded-full px-2 py-1 shadow-inner">
+            <Link href="/shop" className="text-[13px] text-[#3a3530] hover:text-[#181c22] hover:bg-white/90 px-3.5 py-1.5 rounded-full font-medium transition-all">
               Shop All
             </Link>
             <div
@@ -167,47 +167,44 @@ export function Navbar({
               <Link
                 href="/collections"
                 onClick={() => setMegaOpen(false)}
-                className="inline-flex items-center gap-1 text-sm text-[#443e38] hover:text-[#23211f] font-medium py-5"
+                className="inline-flex items-center gap-1 text-[13px] text-[#3a3530] hover:text-[#181c22] hover:bg-white/90 px-3.5 py-1.5 rounded-full font-medium transition-all"
               >
-                Categories &amp; Gifts <ChevronDown className="w-3.5 h-3.5" />
+                Collections <ChevronDown className="w-3.5 h-3.5" />
               </Link>
             </div>
-            <Link href="/customize" className="inline-flex items-center gap-1 text-sm text-[#8c6239] hover:text-[#23211f] font-semibold">
+            <Link href="/customize" className="inline-flex items-center gap-1 text-[13px] text-[#83501f] bg-white/80 hover:bg-white px-3.5 py-1.5 rounded-full font-semibold shadow-xs transition-all">
               Personalise <Sparkles className="w-3.5 h-3.5" />
             </Link>
-            <Link href="/best-sellers" className="text-sm text-[#443e38] hover:text-[#23211f] font-medium">
+            <Link href="/best-sellers" className="text-[13px] text-[#3a3530] hover:text-[#181c22] hover:bg-white/90 px-3.5 py-1.5 rounded-full font-medium transition-all">
               Best Sellers
             </Link>
-            <Link href="/gift-finder" className="text-sm text-[#443e38] hover:text-[#23211f] font-medium">
+            <Link href="/gift-finder" className="text-[13px] text-[#3a3530] hover:text-[#181c22] hover:bg-white/90 px-3.5 py-1.5 rounded-full font-medium transition-all">
               Gift Finder
             </Link>
-            <Link href="/corporate-gifting" className="text-sm text-[#443e38] hover:text-[#23211f] font-medium">
-              Corporate
-            </Link>
-            <Link href="/blog" className="text-sm text-[#443e38] hover:text-[#23211f] font-medium">
+            <Link href="/blog" className="text-[13px] text-[#3a3530] hover:text-[#181c22] hover:bg-white/90 px-3.5 py-1.5 rounded-full font-medium transition-all">
               Journal
             </Link>
           </nav>
 
           {/* Right Utility Controls */}
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               aria-label="Search Uphariq"
               onClick={() => setSearchOpen((s) => !s)}
-              className="p-2 text-[#23211f] hover:bg-[#f3efe9] rounded-full transition-colors"
+              className="p-2 text-[#181c22] bg-white/70 hover:bg-white border border-black/5 rounded-full transition-all shadow-xs"
             >
-              <Search className="w-5 h-5" />
+              <Search className="w-4 h-4" />
             </button>
 
             <Link
               href="/wishlist"
               aria-label="Wishlist"
-              className="relative p-2 text-[#23211f] hover:bg-[#f3efe9] rounded-full transition-colors"
+              className="relative p-2 text-[#181c22] bg-white/70 hover:bg-white border border-black/5 rounded-full transition-all shadow-xs"
             >
-              <Heart className="w-5 h-5" />
+              <Heart className="w-4 h-4" />
               {wishlistIds.size > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-[#a67c52] text-white text-[10px] font-semibold flex items-center justify-center">
+                <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-[#e11d48] text-white text-[10px] font-semibold flex items-center justify-center">
                   {wishlistIds.size}
                 </span>
               )}
@@ -216,14 +213,14 @@ export function Navbar({
             <Link
               href="/account"
               aria-label="My Account"
-              className="p-2 text-[#23211f] hover:bg-[#f3efe9] rounded-full transition-colors"
+              className="p-2 text-[#181c22] bg-white/70 hover:bg-white border border-black/5 rounded-full transition-all shadow-xs"
             >
-              <User className="w-5 h-5" />
+              <User className="w-4 h-4" />
             </Link>
 
             <Link
               href="/admin"
-              className="hidden sm:inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-full border border-[#d9cfc3] text-[#443e38] hover:bg-[#23211f] hover:text-white transition-colors"
+              className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#a66d35] to-[#83501f] text-white hover:brightness-110 transition-all shadow-sm"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               Admin
