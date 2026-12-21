@@ -675,11 +675,17 @@
       badges: S.pill(d.status),
       subtitle: key === "new" ? "New product — saved as a draft until you set it active." : `<a href="#/product/${esc(storeSlug)}" target="_blank">/products/${esc(storeSlug)}</a> · ${d.variants.length} variant(s) · ${totalStock(d)} in stock`,
       actions,
-      body: `${S.liveNotice(d.status)}<div class="st-layout"><div class="st-cards">${main}</div><div class="st-cards">${side}</div></div>`,
+      body: `${S.liveNotice(d.status)}<div class="st-layout"><div class="st-stack">${main}</div><div class="st-stack">${side}</div></div>`,
     });
   };
 
-  const cardTitleDesc = (d) => S.card("", `${fi({ label: "Title", path: "title", value: d.title, required: true, placeholder: "e.g. Radha Krishna Photo Frame – Matte, Glass-free" })}<div class="st-field"><span class="sh-label">Description</span>${frte("descriptionHtml", d.descriptionHtml, "Describe the artwork, sizes, finish, ideal room and gifting story…", 200)}</div>`);
+  const cardTitleDesc = (d) =>
+    S.card(
+      "Product details",
+      `${fi({ label: "Title", path: "title", value: d.title, required: true, placeholder: "e.g. Radha Krishna Photo Frame – Matte, Glass-free" })}
+      ${fi({ label: "Subtitle / short summary", path: "shortDescription", value: d.shortDescription || "", placeholder: "300 GSM archival matte laminated print in lightweight black fiber frame" })}
+      <div class="st-field" style="margin-bottom:0"><span class="sh-label">Description</span>${frte("descriptionHtml", d.descriptionHtml, "Describe the artwork, sizes, finish, ideal room and gifting story…", 220)}</div>`
+    );
 
   const cardMedia = (d, ui) => {
     const move = (i, j) => { if (j < 0 || j >= d.media.length) return; [d.media[i], d.media[j]] = [d.media[j], d.media[i]]; dirtyRerender(); };
@@ -693,13 +699,14 @@
         r.readAsDataURL(f);
       });
     };
+    const ic = window.ic || (() => "");
     const items = d.media
-      .map((m, i) => `<div class="st-catalog-mitem ${i === 0 ? "feat" : ""}">${i === 0 ? `<span class="st-catalog-badge">Featured</span>` : ""}<img src="${esc(m.url)}" alt="${esc(m.alt)}" loading="lazy"/>${fi({ label: "Alt text", path: `media.${i}.alt`, value: m.alt, placeholder: "Describe the image" })}${m.alt ? "" : `<small class="st-catalog-err">Alt text missing</small>`}<div class="st-catalog-mtools">${i ? `<button type="button" onclick="${on(() => { const [x] = d.media.splice(i, 1); d.media.unshift(x); dirtyRerender(); })}">★ Featured</button>` : ""}<button type="button" title="Move left" onclick="${on(() => move(i, i - 1))}">←</button><button type="button" title="Move right" onclick="${on(() => move(i, i + 1))}">→</button><button type="button" style="color:#B83838" onclick="${on(() => { d.media.splice(i, 1); dirtyRerender(); })}">Remove</button></div></div>`)
+      .map((m, i) => `<div class="st-catalog-mitem ${i === 0 ? "feat" : ""}">${i === 0 ? `<span class="st-catalog-badge">Featured</span>` : ""}<img src="${esc(m.url)}" alt="${esc(m.alt)}" loading="lazy"/>${fi({ label: "Alt text", path: `media.${i}.alt`, value: m.alt, placeholder: "Describe the image" })}${m.alt ? "" : `<small class="st-catalog-err">Alt text missing</small>`}<div class="st-catalog-mtools">${i ? `<button type="button" onclick="${on(() => { const [x] = d.media.splice(i, 1); d.media.unshift(x); dirtyRerender(); })}">${ic("star", 12)} Featured</button>` : ""}<button type="button" title="Move left" onclick="${on(() => move(i, i - 1))}">${ic("arrowLeft", 12)}</button><button type="button" title="Move right" onclick="${on(() => move(i, i + 1))}">${ic("arrowRight", 12)}</button><button type="button" style="color:#B83838" onclick="${on(() => { d.media.splice(i, 1); dirtyRerender(); })}">Remove</button></div></div>`)
       .join("");
     return S.card(
       `Media (${d.media.length})`,
-      `${d.media.length ? `<div class="st-catalog-media">${items}</div>` : `<div class="sh-empty"><strong>No media yet</strong><span class="st-muted">Add images by URL or upload from this device. The first image is the featured image.</span></div>`}
-      <div class="st-catalog-row" style="margin-top:10px"><input class="sh-input st-catalog-grow" id="cat-media-url" placeholder="https://… image URL"/>${S.btn("Add by URL", on(addUrl))}<label class="sh-btn" style="cursor:pointer">Upload<input type="file" accept="image/*" multiple style="display:none" onchange="${on(upload)}"/></label></div>`
+      `${d.media.length ? `<div class="st-catalog-media">${items}</div>` : `<label style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:26px 16px;border:1.5px dashed #c8d2dc;border-radius:8px;background:#f8fafc;cursor:pointer;text-align:center"><span style="color:#176c78">${ic("upload", 24)}</span><strong style="font-size:13.5px;color:#18212a">Upload images or paste URL below</strong><span class="st-muted">PNG, JPG, WebP · First image becomes the featured product cover</span><input type="file" accept="image/*" multiple style="display:none" onchange="${on(upload)}"/></label>`}
+      <div class="st-catalog-row" style="margin-top:12px"><input class="sh-input st-catalog-grow" id="cat-media-url" placeholder="https://… image URL"/>${S.btn("Add by URL", on(addUrl))}<label class="sh-btn" style="cursor:pointer">${ic("upload", 13)} Upload files<input type="file" accept="image/*" multiple style="display:none" onchange="${on(upload)}"/></label></div>`
     );
   };
 
@@ -852,7 +859,7 @@
     return S.card(
       "Category attributes",
       `<div class="st-catalog-row">${fsel({ label: "Product category", path: "taxonomyCategory", value: d.taxonomyCategory, options: reg.categories.map((c) => c.name), live: true })}</div><div class="st-list">${rows}</div>${suggHtml}`,
-      cat ? S.btn("✦ Suggest values", on(() => { syncRtes(); ui.sugg = suggestAttrs(d, cat); ui.suggRan = true; S.rerender(); })) : ""
+      cat ? S.btn(`${(window.ic || (() => ""))("sparkles", 13)} Suggest values`, on(() => { syncRtes(); ui.sugg = suggestAttrs(d, cat); ui.suggRan = true; S.rerender(); })) : ""
     );
   };
 
@@ -871,8 +878,9 @@
 
   const faqEditor = (d, base) => {
     const list = getPath(d, base) || [];
+    const ic = window.ic || (() => "");
     const mv = (i, j) => { if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; dirtyRerender(); };
-    return `${list.map((f, i) => `<div class="st-catalog-faq"><div class="st-catalog-row" style="justify-content:space-between"><b style="font-size:12.5px">FAQ ${i + 1}</b><span class="st-catalog-row">${fchk({ label: "Visible", path: `${base}.${i}.visible`, checked: f.visible !== false })}${miniBtn("↑", () => mv(i, i - 1), "Move up")}${miniBtn("↓", () => mv(i, i + 1), "Move down")}${miniBtn("✕", () => { list.splice(i, 1); dirtyRerender(); }, "Remove")}</span></div>${fi({ label: "Question", path: `${base}.${i}.q`, value: f.q })}${fta({ label: "Answer", path: `${base}.${i}.a`, value: f.a, rows: 2 })}</div>`).join("") || `<p class="st-muted">No FAQs yet. Structured FAQs are used for the FAQ section and FAQPage structured data.</p>`}${S.btn("+ Add FAQ", on(() => { list.push({ q: "", a: "", visible: true }); setPath(d, base, list); dirtyRerender(); }))}`;
+    return `${list.map((f, i) => `<div class="st-catalog-faq"><div class="st-catalog-row" style="justify-content:space-between"><b style="font-size:12.5px">FAQ ${i + 1}</b><span class="st-catalog-row">${fchk({ label: "Visible", path: `${base}.${i}.visible`, checked: f.visible !== false })}${miniBtn(ic("arrowUp", 12), () => mv(i, i - 1), "Move up")}${miniBtn(ic("arrowDown", 12), () => mv(i, i + 1), "Move down")}${miniBtn(ic("close", 12), () => { list.splice(i, 1); dirtyRerender(); }, "Remove")}</span></div>${fi({ label: "Question", path: `${base}.${i}.q`, value: f.q })}${fta({ label: "Answer", path: `${base}.${i}.a`, value: f.a, rows: 2 })}</div>`).join("") || `<p class="st-muted">No FAQs yet. Structured FAQs are used for the FAQ section and FAQPage structured data.</p>`}${S.btn("+ Add FAQ", on(() => { list.push({ q: "", a: "", visible: true }); setPath(d, base, list); dirtyRerender(); }))}`;
   };
   const cardFaqs = (d) => S.card(`FAQs (${d.faqs.length})`, faqEditor(d, "faqs"));
 
@@ -1085,7 +1093,7 @@
     const chips = (list) => r[list].map((s) => { const p = products().find((x) => x.slug === s); return `<span class="st-chip">${esc(p ? p.title.slice(0, 40) : s + " (missing)")} <button type="button" onclick="${on(() => toggleList(list, s, false))}">×</button></span>`; }).join("") || `<span class="st-muted">None</span>`;
     const groupsHtml = r.groups
       .map((g, gi) => `<div class="st-catalog-opt"><div class="st-catalog-row" style="justify-content:space-between"><b>Condition group ${gi + 1}</b><span class="st-catalog-row">${fsel({ label: "", path: `rules.groups.${gi}.match`, value: g.match, live: true, options: [["all", "Products must match all conditions"], ["any", "Products can match any condition"]] })}${S.btn("Remove group", on(() => { r.groups.splice(gi, 1); dirtyRerender(); }), "plain")}</span></div>
-        ${g.conditions.map((c, ci) => `<div class="st-catalog-cond">${fsel({ label: "", path: `rules.groups.${gi}.conditions.${ci}.field`, value: c.field, live: true, options: FIELDS })}${fsel({ label: "", path: `rules.groups.${gi}.conditions.${ci}.op`, value: c.op, live: true, options: OPS })}${c.op === "empty" || c.op === "nempty" ? "<span></span>" : fi({ label: "", path: `rules.groups.${gi}.conditions.${ci}.value`, value: c.value, live: true, placeholder: "value" })}${miniBtn("✕", () => { g.conditions.splice(ci, 1); dirtyRerender(); }, "Remove condition")}</div>`).join("")}
+        ${g.conditions.map((c, ci) => `<div class="st-catalog-cond">${fsel({ label: "", path: `rules.groups.${gi}.conditions.${ci}.field`, value: c.field, live: true, options: FIELDS })}${fsel({ label: "", path: `rules.groups.${gi}.conditions.${ci}.op`, value: c.op, live: true, options: OPS })}${c.op === "empty" || c.op === "nempty" ? "<span></span>" : fi({ label: "", path: `rules.groups.${gi}.conditions.${ci}.value`, value: c.value, live: true, placeholder: "value" })}${miniBtn((window.ic || (() => ""))("close", 12), () => { g.conditions.splice(ci, 1); dirtyRerender(); }, "Remove condition")}</div>`).join("")}
         ${S.btn("+ Add condition", on(() => { g.conditions.push({ field: "tag", op: "contains", value: "" }); dirtyRerender(); }))}
         <div class="st-catalog-stat" style="margin-top:4px">${evaluate({ manual: [], exclude: [], groups: [g], sort: "manual" }, { includeDrafts: true }).length} products match this group (all statuses)</div></div>`)
       .join("");
@@ -1095,7 +1103,7 @@
         : `<table class="sh-table"><thead><tr><th>Product</th><th>Status</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody>${pageRows.map((h) => `<tr><td><div class="st-catalog-thumbcell">${thumb(h.p) ? `<img src="${esc(thumb(h.p))}" alt=""/>` : ""}<span>${esc(h.p.title.slice(0, 60))}</span></div></td><td>${S.pill(statusOf(h.p))}</td><td>${S.inr(priceOf(h.p))}</td><td>${totalStock(h.p)}</td><td><button type="button" class="st-catalog-why" onclick="${on(() => why(h))}">Why included?</button></td></tr>`).join("")}</tbody></table>`
       : `<div class="sh-empty"><strong>No products in this collection yet</strong><span class="st-muted">Add products manually or create a condition group.</span></div>`;
     const main = [
-      S.card("", `${fi({ label: "Title", path: "title", value: d.title, required: true, placeholder: "e.g. Hindu God Photo Frames" })}<div class="st-field"><span class="sh-label">Description</span>${frte("descriptionHtml", d.descriptionHtml, "Describe this collection…", 140)}</div>`),
+      S.card("Collection details", `${fi({ label: "Title", path: "title", value: d.title, required: true, placeholder: "e.g. Hindu God Photo Frames" })}<div class="st-field" style="margin-bottom:0"><span class="sh-label">Description</span>${frte("descriptionHtml", d.descriptionHtml, "Describe this collection…", 160)}</div>`),
       S.card(
         "Products",
         `<p class="st-help">Products are combined from the manual list and every condition group, then excluded products are removed, duplicates merged, unpublished products filtered out, and the result sorted.</p>
@@ -1131,7 +1139,7 @@
       back: "collections",
       badges: S.pill(d.published ? "active" : "draft"),
       actions: key === "new" ? "" : `${S.prevNext("collections", keys, key, "edit")}${S.btn("View", on(() => window.open(location.pathname + "#/collection/" + encodeURIComponent(key), "_blank")))}${S.more([{ label: "Delete collection", danger: true, run: () => S.confirm("Delete this collection? Products are not deleted.", () => { S.clearDirty(); D().collections = collections().filter((c) => c.slug !== key); syncAllCollections(); S.persistCatalog(); S.go("collections"); }, "Delete") }])}`,
-      body: `${S.liveNotice(d.published ? "active" : "draft")}<div class="st-layout"><div class="st-cards">${main}</div><div class="st-cards">${side}</div></div>`,
+      body: `${S.liveNotice(d.published ? "active" : "draft")}<div class="st-layout"><div class="st-stack">${main}</div><div class="st-stack">${side}</div></div>`,
     });
   };
 
@@ -1453,7 +1461,7 @@
     return S.page({
       title: key === "new" ? "Add custom field definition" : d.name || "Definition",
       back: "custom-fields",
-      body: `<div class="st-layout"><div class="st-cards">
+      body: `<div class="st-layout"><div class="st-stack">
         ${S.card("Definition", `<div class="st-grid-2">${fi({ label: "Name", path: "name", value: d.name, required: true, placeholder: "e.g. Short Description" })}${fsel({ label: "Resource", path: "resource", value: d.resource, options: CF_RESOURCES })}</div>
           <div class="st-grid-2">${fi({ label: "Namespace", path: "namespace", value: d.namespace, placeholder: "custom" })}${fi({ label: "Key", path: "key", value: d.key, placeholder: "auto from name", help: "Auto-generated from the name until you edit it." })}</div>
           ${fi({ label: "Description", path: "description", value: d.description })}
@@ -1461,7 +1469,7 @@
           ${d.type === "metaobject_reference" ? `<div class="st-grid-2">${fsel({ label: "Metaobject definition", path: "metaobjectType", value: d.metaobjectType, options: [["", "— choose —"], ...m.definitions.map((x) => [x.id, x.name])] })}<div style="padding-top:22px">${fchk({ label: "Allow multiple entries (list)", path: "multiple", checked: d.multiple })}</div></div>` : ""}
           ${fi({ label: "Default value", path: "defaultValue", value: d.defaultValue })}`)}
         ${S.card("Validation", `${fchk({ label: "Required", path: "required", checked: d.required })}${isNum || isText ? `<div class="st-grid-2">${fi({ label: isNum ? "Minimum value" : "Minimum length", path: "min", value: d.min, type: "number" })}${fi({ label: isNum ? "Maximum value" : "Maximum length", path: "max", value: d.max, type: "number" })}</div>` : ""}${fi({ label: "Regular expression", path: "regex", value: d.regex, placeholder: "e.g. ^[A-Z0-9-]+$", help: "Values must match this pattern (optional)." })}`)}
-      </div><div class="st-cards">
+      </div><div class="st-stack">
         ${S.card("Access", `${fchk({ label: "Visible on storefront", path: "storefront", checked: d.storefront })}<br/>${fchk({ label: "API access (read/write)", path: "api", checked: d.api })}<br/>${fchk({ label: "Pin to editor", path: "pinned", checked: d.pinned, help: "Pinned fields show first in the editor; others are under “Show all fields”." })}`)}
         ${S.card("Usage", `<code>${esc(d.namespace)}.${esc(d.key || "…")}</code><p class="st-muted">In theme sections: <code>{{ ${esc(d.resource)}.fields.${esc(d.namespace)}.${esc(d.key || "key")} }}</code></p>`)}
       </div></div>`,

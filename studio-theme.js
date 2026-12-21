@@ -7,7 +7,7 @@
   const S = window.Studio;
   if (!S) return;
   const esc = S.esc;
-  const THEMES_KEY = "themes_v5";
+  const THEMES_KEY = "themes_v6";
 
   if (!document.getElementById("st-css-theme")) {
     const st = document.createElement("style");
@@ -49,8 +49,8 @@
       label: "Sticky Offer Ending Bar (Header / Footer)",
       defaults: {
         dockPosition: "header",
-        badgeText: "🔥 OFFER ENDING",
-        text: "⚡ HURRY! Extra 10% OFF:",
+        badgeText: "OFFER ENDING",
+        text: "HURRY! Extra 10% OFF:",
         code: "WELCOME10",
         subText: "Buy 2+ frames for 15% auto-discount",
         showTimer: true,
@@ -67,7 +67,7 @@
         { key: "code", label: "Coupon code chip", type: "text" },
         { key: "subText", label: "Supporting offer text", type: "text" },
         { key: "showTimer", label: "Show live countdown timer tiles", type: "checkbox" },
-        { key: "showAlertBtn", label: "Show 🔔 Expiry Alert toggle", type: "checkbox" },
+        { key: "showAlertBtn", label: "Show Expiry Alert toggle", type: "checkbox" },
         { key: "ctaText", label: "Optional link label", type: "text" },
         { key: "ctaHref", label: "Optional link target", type: "text" },
         { key: "bg", label: "Background color", type: "color" },
@@ -105,10 +105,10 @@
         secondaryLabel: "Explore All Frames",
         secondaryLink: "#/shop",
         image: "./brand/hero-desktop.jpg",
-        trust1: "🚚 Fast 24–48h Dispatch",
-        trust2: "📦 Free Shipping ₹499+",
-        trust3: "↺ Transit Damage Cover",
-        trust4: "✦ A1 300 GSM Matte Art",
+        trust1: "Fast 24–48h Dispatch",
+        trust2: "Free Shipping ₹499+",
+        trust3: "Transit Damage Cover",
+        trust4: "A1 300 GSM Matte Art",
       },
       schema: [
         { key: "heading", label: "Primary H1 heading", type: "text" },
@@ -390,9 +390,9 @@
   const BLOCK_LIBRARY = {
     title: { label: "Vendor, Title, Rating & Short Desc", defaults: { showVendor: true }, schema: [{ key: "showVendor", label: "Show UPHARIQ vendor label", type: "checkbox" }] },
     price: { label: "Price (#ff6b6b), MRP & % OFF badge", defaults: { taxNote: "Inclusive of all taxes" }, schema: [{ key: "taxNote", label: "Tax note", type: "text" }] },
-    "offer-timer": { label: "Offer Ending Timer + Alert Strip", defaults: { code: "WELCOME10", alertLabel: "⚡ HURRY! Offer Ending Soon" }, schema: [{ key: "alertLabel", label: "Alert title", type: "text" }, { key: "code", label: "Coupon code", type: "text" }] },
+    "offer-timer": { label: "Offer Ending Timer + Alert Strip", defaults: { code: "WELCOME10", alertLabel: "HURRY! Offer Ending Soon" }, schema: [{ key: "alertLabel", label: "Alert title", type: "text" }, { key: "code", label: "Coupon code", type: "text" }] },
     "variant-picker": { label: "Variant Radio Pills (#ff6b6b active)", defaults: { showStock: true }, schema: [{ key: "showStock", label: "Show stock count", type: "checkbox" }] },
-    personalisation: { label: "Personalisation & Gift Note", defaults: { heading: "🎁 Optional Personalisation & Gift Note" }, schema: [{ key: "heading", label: "Heading", type: "text" }] },
+    personalisation: { label: "Personalisation & Gift Note", defaults: { heading: "Optional Personalisation & Gift Note" }, schema: [{ key: "heading", label: "Heading", type: "text" }] },
     "buy-buttons": { label: "ADD TO CART + BUY NOW (#ff6b6b)", defaults: { showBuyNow: true }, schema: [{ key: "showBuyNow", label: "Show BUY NOW button", type: "checkbox" }] },
     "trust-badges": {
       label: "4-Column Trust Badges Grid",
@@ -409,10 +409,10 @@
         { key: "b4", label: "Badge 4 title", type: "text" },
       ],
     },
-    "pincode-checker": { label: "Indian PIN Code & COD Checker", defaults: { heading: "🚚 Check Delivery Estimate & COD" }, schema: [{ key: "heading", label: "Heading", type: "text" }] },
+    "pincode-checker": { label: "Indian PIN Code & COD Checker", defaults: { heading: "Check Delivery Estimate & COD" }, schema: [{ key: "heading", label: "Heading", type: "text" }] },
     pillar: { label: "Trust pillar card", defaults: { title: "Made for Indian Homes", desc: "Designs that suit pooja rooms, living rooms, bedrooms, offices, and family spaces." }, schema: [{ key: "title", label: "Title", type: "text" }, { key: "desc", label: "Description", type: "textarea" }] },
     badge: { label: "Hero badge", defaults: { text: "Pan-India Safe Delivery" }, schema: [{ key: "text", label: "Badge text", type: "text" }] },
-    button: { label: "Extra hero button", defaults: { text: "Personalise Studio ✦", link: "#/customize" }, schema: [{ key: "text", label: "Button text", type: "text" }, { key: "link", label: "Link", type: "text" }] },
+    button: { label: "Extra hero button", defaults: { text: "Personalise Studio", link: "#/customize" }, schema: [{ key: "text", label: "Button text", type: "text" }, { key: "link", label: "Link", type: "text" }] },
     "faq-item": { label: "Custom FAQ entry", defaults: { q: "How are frames packed?", a: "Corner-protected multi-layer packaging dispatched safely from Jodhpur." }, schema: [{ key: "q", label: "Question", type: "text" }, { key: "a", label: "Answer", type: "textarea" }] },
   };
 
@@ -700,12 +700,14 @@
       const hasCustomBg = s.bg && s.bg !== "#12161a" && s.bg !== "#991b1b";
       const customStyle = !urgent && hasCustomBg ? `background:${esc(s.bg)};color:${esc(s.color || "#ffffff")};` : "";
       const code = s.code || "WELCOME10";
+      const ic = window.ic || (() => "");
+      const clean = window.stripLeadEmoji || ((v) => v);
       const html = `
         <div class="announce no-print ${urgent ? "is-urgent" : ""} ${isFooterDock ? "is-sticky-footer" : ""}" ${customStyle ? `style="${customStyle}"` : ""} role="region" aria-label="Limited time offer">
           <div class="announce-inner">
             <div class="announce-left">
-              <span class="offer-alert-badge">${esc(s.badgeText || "🔥 OFFER ENDING")}</span>
-              <span style="font-weight:700;">${esc(s.text || "⚡ HURRY! Extra 10% OFF:")}</span>
+              <span class="offer-alert-badge">${ic("flame", 12)} ${esc(clean(s.badgeText || "OFFER ENDING"))}</span>
+              <span style="font-weight:700;display:inline-flex;align-items:center;gap:4px;">${ic("zap", 13)} ${esc(clean(s.text || "HURRY! Extra 10% OFF:"))}</span>
               ${code ? `<span class="offer-code-chip">${esc(code)}</span>` : ""}
               ${s.subText ? `<span style="font-size:11.5px;color:#ffe4e6;">· ${esc(s.subText)}</span>` : ""}
               ${s.ctaText ? `<a href="${esc(s.ctaHref || "#/offers")}">${esc(s.ctaText)}</a>` : ""}
@@ -722,17 +724,18 @@
                   : ""
               }
               ${code ? `<button type="button" class="btn-primary" style="padding:4px 12px;font-size:11.5px;" onclick="navigator.clipboard?.writeText('${esc(code)}');toast('Coupon ${esc(code)} copied!');">Copy Code</button>` : ""}
-              ${s.showAlertBtn !== false ? `<button type="button" onclick="window.toggleOfferExpiryAlert && window.toggleOfferExpiryAlert()" style="background:${alertArmed ? "#2e7d32" : "rgba(255,255,255,0.14)"};color:#fff;border:1.5px solid ${alertArmed ? "#a7f3d0" : "#ffc669"};border-radius:var(--btn-radius,6px);padding:4px 10px;font-size:11.5px;font-weight:700;">${alertArmed ? "🔔 Expiry Alert On" : "🔔 Alert Me"}</button>` : ""}
+              ${s.showAlertBtn !== false ? `<button type="button" onclick="window.toggleOfferExpiryAlert && window.toggleOfferExpiryAlert()" style="display:inline-flex;align-items:center;gap:5px;background:${alertArmed ? "#2e7d32" : "rgba(255,255,255,0.14)"};color:#fff;border:1.5px solid ${alertArmed ? "#a7f3d0" : "#ffc669"};border-radius:var(--btn-radius,6px);padding:4px 10px;font-size:11.5px;font-weight:700;">${ic("bell", 12)} ${alertArmed ? "Expiry Alert On" : "Alert Me"}</button>` : ""}
             </div>
           </div>
         </div>
-        ${st.offerAlertBanner ? `<div class="offer-alert-floating no-print" role="alert"><span>⚠️ <strong>OFFER ENDING ALERT:</strong> Apply code <strong>${esc(code)}</strong> at checkout before the timer expires!</span><button class="btn-primary" style="padding:5px 12px;font-size:12px;" onclick="navigator.clipboard?.writeText('${esc(code)}');toast('Code ${esc(code)} copied!');">Copy ${esc(code)}</button><button class="pill-btn" onclick="state.offerAlertBanner=false;render();">Dismiss</button></div>` : ""}`;
+        ${st.offerAlertBanner ? `<div class="offer-alert-floating no-print" role="alert"><span style="display:inline-flex;align-items:center;gap:6px;">${ic("alert", 14)} <strong>OFFER ENDING ALERT:</strong> Apply code <strong>${esc(code)}</strong> at checkout before the timer expires!</span><button class="btn-primary" style="padding:5px 12px;font-size:12px;" onclick="navigator.clipboard?.writeText('${esc(code)}');toast('Code ${esc(code)} copied!');">Copy ${esc(code)}</button><button class="pill-btn" onclick="state.offerAlertBanner=false;render();">Dismiss</button></div>` : ""}`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
     if (sec.type === "header") {
       const c = typeof window.calcCart === "function" ? window.calcCart() : { totalQty: (st.cart || []).length };
       const r = st.route || "/";
+      const ic = window.ic || (() => "");
       const html = `
         <header class="header no-print" style="${s.sticky === false ? "position:relative" : ""}">
           <div class="container header-inner">
@@ -747,18 +750,18 @@
               <a href="#/" class="${r === "/" ? "active" : ""}">Home</a>
               <a href="#/shop" class="${r === "/shop" ? "active" : ""}">Catalog</a>
               <a href="#/collections" class="${r.startsWith("/collection") ? "active" : ""}">Collections</a>
-              ${s.showPersonaliseLink !== false ? `<a href="#/customize" class="${r.startsWith("/customize") ? "active" : ""}" style="color:#ffc669;font-weight:700;">Personalise ✦</a>` : ""}
+              ${s.showPersonaliseLink !== false ? `<a href="#/customize" class="${r.startsWith("/customize") ? "active" : ""}" style="color:#ffc669;font-weight:700;display:inline-flex;align-items:center;gap:4px;">Personalise ${ic("sparkles", 13)}</a>` : ""}
               <a href="#/blog" class="${r.startsWith("/blog") ? "active" : ""}">Blog</a>
               <a href="#/contact" class="${r === "/contact" ? "active" : ""}">Contact</a>
             </nav>
             <div class="header-actions">
-              ${s.showSearch !== false ? `<button class="icon-btn" onclick="window.openSmartSearchModal && window.openSmartSearchModal()" title="Search & Voice Search">🔍 <span style="font-size:11.5px">Search</span></button>` : ""}
-              <a href="#/wishlist" class="icon-btn" title="Wishlist" aria-label="Wishlist">♡ ${(st.wishlist || []).length ? `<span class="badge-count">${st.wishlist.length}</span>` : ""}</a>
+              ${s.showSearch !== false ? `<button class="icon-btn" onclick="window.openSmartSearchModal && window.openSmartSearchModal()" title="Search & Voice Search">${ic("search", 15)} <span style="font-size:11.5px">Search</span></button>` : ""}
+              <a href="#/wishlist" class="icon-btn" title="Wishlist" aria-label="Wishlist">${ic((st.wishlist || []).length ? "heartFill" : "heart", 15)} ${(st.wishlist || []).length ? `<span class="badge-count">${st.wishlist.length}</span>` : ""}</a>
               ${s.showAdminBtn !== false ? `<a href="#/admin" class="pill-btn">Admin Studio</a>` : ""}
               <button class="icon-btn" onclick="state.cartOpen=true;render();" title="Shopping Cart" aria-label="Shopping Cart">
-                🛒 ${c.totalQty ? `<span class="badge-count">${c.totalQty}</span>` : ""}
+                ${ic("cart", 16)} ${c.totalQty ? `<span class="badge-count">${c.totalQty}</span>` : ""}
               </button>
-              <button class="icon-btn mobile-menu-btn" onclick="state.mobileMenuOpen=true;render();" aria-label="Open menu">☰</button>
+              <button class="icon-btn mobile-menu-btn" onclick="state.mobileMenuOpen=true;render();" aria-label="Open menu">${ic("menu", 18)}</button>
             </div>
           </div>
         </header>`;
@@ -768,6 +771,8 @@
     if (sec.type === "hero-banner") {
       const blks = (sec.blocks || []).filter((b) => !b.hidden);
       const bgImg = esc(s.image || "./brand/hero-desktop.jpg");
+      const ic = window.ic || (() => "");
+      const clean = window.stripLeadEmoji || ((v) => v);
       const html = `
         <section class="hero-full" style="background-image:url('${bgImg}')">
           <div class="hero-full-inner">
@@ -777,16 +782,16 @@
             <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;">
               ${s.ctaLabel ? `<a href="${esc(s.ctaLink || "#/collections")}" class="btn-primary">${esc(s.ctaLabel)}</a>` : ""}
               ${s.secondaryLabel ? `<a href="${esc(s.secondaryLink || "#/shop")}" class="btn-outline-white">${esc(s.secondaryLabel)}</a>` : ""}
-              ${blks.filter((b) => b.type === "button").map((b) => `<a href="${esc(b.settings.link || "#/customize")}" class="btn-outline-white">${esc(b.settings.text)}</a>`).join("")}
+              ${blks.filter((b) => b.type === "button").map((b) => `<a href="${esc(b.settings.link || "#/customize")}" class="btn-outline-white">${esc(clean(b.settings.text))}</a>`).join("")}
             </div>
             <div class="hero-trust-strip">
-              <span>${esc(s.trust1 || "🚚 Fast 24–48h Dispatch")}</span>
+              <span style="display:inline-flex;align-items:center;gap:5px;">${ic("truck", 14)} ${esc(clean(s.trust1 || "Fast 24–48h Dispatch"))}</span>
               <span>•</span>
-              <span>${esc(s.trust2 || "📦 Free Shipping ₹499+")}</span>
+              <span style="display:inline-flex;align-items:center;gap:5px;">${ic("box", 14)} ${esc(clean(s.trust2 || "Free Shipping ₹499+"))}</span>
               <span>•</span>
-              <span>${esc(s.trust3 || "↺ Transit Damage Cover")}</span>
+              <span style="display:inline-flex;align-items:center;gap:5px;">${ic("refresh", 14)} ${esc(clean(s.trust3 || "Transit Damage Cover"))}</span>
               <span>•</span>
-              <span>${esc(s.trust4 || "✦ A1 300 GSM Matte Art")}</span>
+              <span style="display:inline-flex;align-items:center;gap:5px;">${ic("award", 14)} ${esc(clean(s.trust4 || "A1 300 GSM Matte Art"))}</span>
             </div>
           </div>
         </section>`;
@@ -846,12 +851,13 @@
     }
 
     if (sec.type === "trust-pillars") {
-      const icons = ["🏠", "✍️", "🕉️", "🖼️", "🎁", "📦"];
+      const ic = window.ic || (() => "");
+      const icons = [ic("home", 20), ic("edit", 20), ic("sun", 20), ic("image", 20), ic("gift", 20), ic("box", 20)];
       const blks = (sec.blocks || []).filter((b) => !b.hidden && b.type === "pillar");
       const fallbackItems = ((D.sections || []).find((x) => x.key === "trust-pillars")?.config?.items) || [];
       const cards = blks.length
-        ? blks.map((b, i) => wrapBlockHook(sec, b, group, "Trust badge card", `<div class="trust-prop-card"><div class="trust-prop-icon">${icons[i % icons.length]}</div><h3 style="font-size:16.5px;color:#111;">${esc(b.settings.title)}</h3><p style="font-size:13.5px;color:#555;">${esc(b.settings.desc)}</p></div>`, hooks)).join("")
-        : fallbackItems.map((it, i) => `<div class="trust-prop-card"><div class="trust-prop-icon">${icons[i % icons.length]}</div><h3 style="font-size:16.5px;color:#111;">${esc(it.title)}</h3><p style="font-size:13.5px;color:#555;">${esc(it.desc)}</p></div>`).join("");
+        ? blks.map((b, i) => wrapBlockHook(sec, b, group, "Trust badge card", `<div class="trust-prop-card"><div class="trust-prop-icon" style="color:var(--accent)">${icons[i % icons.length]}</div><h3 style="font-size:16.5px;color:#111;">${esc(b.settings.title)}</h3><p style="font-size:13.5px;color:#555;">${esc(b.settings.desc)}</p></div>`, hooks)).join("")
+        : fallbackItems.map((it, i) => `<div class="trust-prop-card"><div class="trust-prop-icon" style="color:var(--accent)">${icons[i % icons.length]}</div><h3 style="font-size:16.5px;color:#111;">${esc(it.title)}</h3><p style="font-size:13.5px;color:#555;">${esc(it.desc)}</p></div>`).join("");
       const html = `
         <section class="section">
           <div class="container">
@@ -867,13 +873,14 @@
 
     if (sec.type === "brand-story") {
       const bullets = [s.bullet1, s.bullet2, s.bullet3, s.bullet4].filter(Boolean);
+      const ic = window.ic || (() => "");
       const html = `
         <section class="section section-white">
           <div class="container hero-grid">
             <div>
               <h2 style="font-size:clamp(26px,3.2vw,36px);font-weight:700;color:#111111;line-height:1.18;margin-bottom:14px;">${esc(s.heading)}</h2>
               <p style="color:#444444;margin-bottom:16px;font-size:15px;">${esc(s.body || "")}</p>
-              ${bullets.length ? `<ul style="list-style:none;margin:0 0 22px 0;display:flex;flex-direction:column;gap:8px;">${bullets.map((b) => `<li style="font-size:14px;color:#333;">✓ ${esc(b)}</li>`).join("")}</ul>` : ""}
+              ${bullets.length ? `<ul style="list-style:none;margin:0 0 22px 0;display:flex;flex-direction:column;gap:8px;">${bullets.map((b) => `<li style="font-size:14px;color:#333;display:flex;align-items:center;gap:6px;"><span style="color:#2e7d32">${ic("check", 15)}</span> ${esc(b)}</li>`).join("")}</ul>` : ""}
               ${s.ctaLabel ? `<a href="${esc(s.ctaLink || "#/page/about-us")}" class="btn-primary">${esc(s.ctaLabel)}</a>` : ""}
             </div>
             <div class="hero-media">
@@ -916,6 +923,7 @@
 
     if (sec.type === "testimonials") {
       const allRevs = (D.products || []).flatMap((p) => productReviewsFor(p)).slice(0, Math.max(1, Number(s.count) || 3));
+      const starsSvg = window.starsSvg || (() => "");
       const html = `
         <section class="section section-warm">
           <div class="container">
@@ -937,7 +945,7 @@
                           <span style="font-size:12px;color:#777;">${esc(r.authorCity || "India")} · Verified Buyer</span>
                         </div>
                       </div>
-                      <div class="stars-gold" style="margin-bottom:8px;">${"★".repeat(Math.max(1, Math.min(5, Number(r.rating || 5))))}</div>
+                      <div class="stars-gold" style="margin-bottom:8px;">${starsSvg(r.rating || 5, 13)}</div>
                       <p style="font-size:14px;color:#444;font-style:italic;">“${esc(r.body || r.comment || "")}”</p>
                     </div>
                   </blockquote>`;
@@ -1099,13 +1107,16 @@
       const infoBlocks = blks
         .map((b) => {
           const bs = b.settings || {};
+          const ic = window.ic || (() => "");
+          const starsSvg = window.starsSvg || (() => "");
+          const clean = window.stripLeadEmoji || ((val) => val);
           let bh = "";
           if (b.type === "title") {
             bh = `<div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
                 ${bs.showVendor !== false ? `<span class="mp-vendor">${esc(p.brand || "UPHARIQ")} · SKU ${esc(v.sku || p.sku || "")}</span>` : ""}
                 <a href="#pdp-reviews-section" onclick="event.preventDefault();document.getElementById('pdp-reviews-section')?.scrollIntoView({behavior:'smooth'});" style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:#444;">
-                  ${avgRating ? `<span class="stars-gold">★★★★★</span> <span>${avgRating} (${revs.length} ${revs.length === 1 ? "review" : "reviews"})</span>` : `<span class="stars-gold">★</span> <span style="text-decoration:underline">Customer Reviews · Write a review</span>`}
+                  ${avgRating ? `<span class="stars-gold">${starsSvg(avgRating, 13)}</span> <span>${avgRating} (${revs.length} ${revs.length === 1 ? "review" : "reviews"})</span>` : `<span class="stars-gold">${ic("star", 13)}</span> <span style="text-decoration:underline">Customer Reviews · Write a review</span>`}
                 </a>
               </div>
               <h1 class="mp-title">${esc(p.title)}</h1>
@@ -1123,10 +1134,10 @@
             bh = `<div class="offer-timer-strip" role="region" aria-label="Limited time offer countdown">
               <div>
                 <div style="font-size:13px;font-weight:700;color:#881337;display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
-                  <span class="offer-ending-tag">🔥 OFFER ENDING</span>
-                  <span>${esc(bs.alertLabel || "Limited Window")} · Extra 10% OFF: <strong style="color:#be123c;background:#fff;padding:1px 6px;border-radius:4px;border:1px dashed #e11d48;">${esc(bs.code || "WELCOME10")}</strong></span>
+                  <span class="offer-ending-tag">${ic("flame", 12)} OFFER ENDING</span>
+                  <span>${esc(clean(bs.alertLabel || "Limited Window"))} · Extra 10% OFF: <strong style="color:#be123c;background:#fff;padding:1px 6px;border-radius:4px;border:1px dashed #e11d48;">${esc(bs.code || "WELCOME10")}</strong></span>
                 </div>
-                <div style="font-size:11.5px;color:#4c0519;margin-top:4px;">Buy 2+ frames for 15% auto-discount · <button type="button" onclick="window.toggleOfferExpiryAlert && window.toggleOfferExpiryAlert()" style="background:none;border:0;color:#be123c;font-weight:700;text-decoration:underline;font-size:11.5px;">${alertArmed ? "🔔 Expiry Alert On" : "🔔 Set Expiry Alert"}</button></div>
+                <div style="font-size:11.5px;color:#4c0519;margin-top:4px;">Buy 2+ frames for 15% auto-discount · <button type="button" onclick="window.toggleOfferExpiryAlert && window.toggleOfferExpiryAlert()" style="background:none;border:0;color:#be123c;font-weight:700;text-decoration:underline;font-size:11.5px;">${ic("bell", 11)} ${alertArmed ? "Expiry Alert On" : "Set Expiry Alert"}</button></div>
               </div>
               <div style="display:flex;align-items:center;gap:8px;">
                 <div class="offer-timer-box" title="Offer Ending Countdown">
@@ -1143,11 +1154,11 @@
               <div class="mp-var-list">
                 ${variants.map((vr, idx) => `<button type="button" class="mp-var-pill ${idx === st.pdpVariantIdx ? "active" : ""}" onclick="state.pdpVariantIdx=${idx};state.pdpImg=${vr.imageUrl ? `'${esc(vr.imageUrl)}'` : "null"};render();">${esc(vr.title)} · ${fmt(vr.price)}</button>`).join("")}
               </div>
-              ${bs.showStock !== false ? `<p style="font-size:12px;color:#2e7d32;font-weight:600;margin-top:8px;">● In Stock (${v.stockQuantity ?? 20} ready for dispatch from Jodhpur)</p>` : ""}
+              ${bs.showStock !== false ? `<p style="font-size:12px;color:#2e7d32;font-weight:600;margin-top:8px;display:flex;align-items:center;gap:5px;">${ic("check", 13)} In Stock (${v.stockQuantity ?? 20} ready for dispatch from Jodhpur)</p>` : ""}
             </div>`;
           } else if (b.type === "personalisation") {
             bh = `<div style="background:#fafafa;border:1px solid #ececec;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;">
-              <strong style="font-size:12.5px;color:#222;">${esc(bs.heading || "🎁 Optional Personalisation & Gift Note")}</strong>
+              <strong style="font-size:12.5px;color:#222;display:flex;align-items:center;gap:6px;"><span style="color:var(--accent)">${ic("gift", 14)}</span> ${esc(clean(bs.heading || "Optional Personalisation & Gift Note"))}</strong>
               <input class="input" placeholder="Free gift message card (optional)" value="${esc(st.pdpGiftMsg || "")}" oninput="state.pdpGiftMsg=this.value;" />
               <input class="input" placeholder="Custom name / date plaque (+₹99)" value="${esc(st.pdpCustomName || "")}" oninput="state.pdpCustomName=this.value;render();" />
             </div>`;
@@ -1158,19 +1169,19 @@
             </div>`;
           } else if (b.type === "trust-badges") {
             bh = `<div class="trust-grid" aria-label="Store trust guarantees">
-              <div class="trust-badge-item"><span>🚚</span><strong>${esc(bs.b1 || "Fast Delivery")}</strong><span>${esc(bs.s1 || "24–48h Dispatch")}</span></div>
-              <div class="trust-badge-item"><span>📦</span><strong>${esc(bs.b2 || "Free Shipping")}</strong><span>${esc(bs.s2 || "Above ₹499")}</span></div>
-              <div class="trust-badge-item"><span>↺</span><strong>${esc(bs.b3 || "Easy Return")}</strong><span>${esc(bs.s3 || "Damage Cover")}</span></div>
-              <div class="trust-badge-item"><span>✦</span><strong>${esc(bs.b4 || "A1 Quality")}</strong><span>${esc(bs.s4 || "300 GSM Matte")}</span></div>
+              <div class="trust-badge-item"><span style="color:var(--accent)">${ic("truck", 18)}</span><strong>${esc(bs.b1 || "Fast Delivery")}</strong><span>${esc(bs.s1 || "24–48h Dispatch")}</span></div>
+              <div class="trust-badge-item"><span style="color:var(--accent)">${ic("box", 18)}</span><strong>${esc(bs.b2 || "Free Shipping")}</strong><span>${esc(bs.s2 || "Above ₹499")}</span></div>
+              <div class="trust-badge-item"><span style="color:var(--accent)">${ic("refresh", 18)}</span><strong>${esc(bs.b3 || "Easy Return")}</strong><span>${esc(bs.s3 || "Damage Cover")}</span></div>
+              <div class="trust-badge-item"><span style="color:var(--accent)">${ic("award", 18)}</span><strong>${esc(bs.b4 || "A1 Quality")}</strong><span>${esc(bs.s4 || "300 GSM Matte")}</span></div>
             </div>`;
           } else if (b.type === "pincode-checker") {
             bh = `<div style="border:1px solid #eeeeee;border-radius:8px;padding:12px;">
-              <p style="font-size:12px;font-weight:600;margin-bottom:6px;color:#222;">${esc(bs.heading || "🚚 Check Delivery Estimate & COD")}</p>
+              <p style="font-size:12px;font-weight:600;margin-bottom:6px;color:#222;display:flex;align-items:center;gap:6px;"><span style="color:var(--accent)">${ic("truck", 14)}</span> ${esc(clean(bs.heading || "Check Delivery Estimate & COD"))}</p>
               <div style="display:flex;gap:8px;">
                 <input id="pinInput" class="input" maxlength="6" placeholder="Enter 6-digit PIN (e.g. 302001)" />
                 <button type="button" class="pill-btn" onclick="if(window.checkPin){state.pdpPinResult=checkPin(document.getElementById('pinInput').value);render();}">Check</button>
               </div>
-              ${st.pdpPinResult ? (st.pdpPinResult.serviceable ? `<p style="font-size:12px;color:#2e7d32;margin-top:6px;">✓ Delivers to <strong>${esc(st.pdpPinResult.city)}</strong> in <strong>${state.pdpPinResult.min}–${state.pdpPinResult.max} days</strong> · UPI &amp; COD Available</p>` : `<p style="font-size:12px;color:#d32f2f;margin-top:6px;">Enter a valid 6-digit Indian PIN code.</p>`) : ""}
+              ${st.pdpPinResult ? (st.pdpPinResult.serviceable ? `<p style="font-size:12px;color:#2e7d32;margin-top:6px;display:flex;align-items:center;gap:4px;">${ic("check", 13)} Delivers to <strong>${esc(st.pdpPinResult.city)}</strong> in <strong>${state.pdpPinResult.min}–${state.pdpPinResult.max} days</strong> · UPI &amp; COD Available</p>` : `<p style="font-size:12px;color:#d32f2f;margin-top:6px;">Enter a valid 6-digit Indian PIN code.</p>`) : ""}
             </div>`;
           }
           return bh ? wrapBlockHook(sec, b, group, BLOCK_LIBRARY[b.type]?.label || b.type, bh, hooks) : "";
@@ -1206,6 +1217,8 @@
     if (sec.type === "product-reviews") {
       const p = ctx.product || (D.products || [])[0];
       if (!p) return "";
+      const ic = window.ic || (() => "");
+      const starsSvg = window.starsSvg || (() => "");
       const prodRevs = productReviewsFor(p);
       const storeRevs = (D.products || []).flatMap((x) => (x.reviews || []).map((r) => ({ ...r, productTitle: x.title })));
       const showTab = st.pdpReviewTab || (prodRevs.length ? "product" : "all");
@@ -1222,7 +1235,7 @@
                 <h2 style="font-size:22px;font-weight:700;color:#111;margin-bottom:4px;">${esc(s.heading || "Customer Reviews")}</h2>
                 ${
                   avg
-                    ? `<div style="display:flex;align-items:baseline;gap:8px;"><span style="font-size:34px;font-weight:700;color:#111;">${avg}</span><span class="stars-gold" style="font-size:18px;">★★★★★</span></div>
+                    ? `<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:34px;font-weight:700;color:#111;">${avg}</span><span class="stars-gold">${starsSvg(avg, 16)}</span></div>
                        <p style="font-size:12.5px;color:#666;">Based on ${prodRevs.length} verified product ${prodRevs.length === 1 ? "review" : "reviews"}</p>`
                     : `<div style="font-size:14px;color:#555;margin-top:4px;">No product-specific reviews yet for this design.</div>
                        <p style="font-size:12px;color:#777;margin-top:2px;">Be the first to review this frame or read verified Uphariq buyer feedback below.</p>`
@@ -1232,12 +1245,12 @@
                 ${starCounts
                   .map(([n, cnt]) => {
                     const pct = prodRevs.length ? Math.round((cnt / prodRevs.length) * 100) : 0;
-                    return `<div class="review-bar-row"><span style="width:32px">${n} ★</span><div class="review-bar-track"><div class="review-bar-fill" style="width:${pct}%"></div></div><span style="width:28px;text-align:right">${cnt}</span></div>`;
+                    return `<div class="review-bar-row"><span style="width:36px;display:inline-flex;align-items:center;gap:3px;">${n} <span class="stars-gold">${ic("star", 11)}</span></span><div class="review-bar-track"><div class="review-bar-fill" style="width:${pct}%"></div></div><span style="width:28px;text-align:right">${cnt}</span></div>`;
                   })
                   .join("")}
               </div>
               <div>
-                <button type="button" class="btn-primary" onclick="state.showWriteReview=!state.showWriteReview;render();">${st.showWriteReview ? "Close Review Form" : "✎ Write a Review"}</button>
+                <button type="button" class="btn-primary" onclick="state.showWriteReview=!state.showWriteReview;render();">${st.showWriteReview ? "Close Review Form" : `${ic("edit", 14)} Write a Review`}</button>
               </div>
             </div>
 
@@ -1248,11 +1261,11 @@
                     <div class="grid-3">
                       <label style="font-size:12.5px;font-weight:600;">Rating *
                         <select id="revRating" class="select" style="margin-top:4px;">
-                          <option value="5">★★★★★ (5/5 — Excellent)</option>
-                          <option value="4">★★★★☆ (4/5 — Very Good)</option>
-                          <option value="3">★★★☆☆ (3/5 — Good)</option>
-                          <option value="2">★★☆☆☆ (2/5 — Fair)</option>
-                          <option value="1">★☆☆☆☆ (1/5 — Poor)</option>
+                          <option value="5">5 / 5 — Excellent</option>
+                          <option value="4">4 / 5 — Very Good</option>
+                          <option value="3">3 / 5 — Good</option>
+                          <option value="2">2 / 5 — Fair</option>
+                          <option value="1">1 / 5 — Poor</option>
                         </select>
                       </label>
                       <label style="font-size:12.5px;font-weight:600;">Your Name *<input required id="revName" class="input" style="margin-top:4px;" placeholder="e.g. Priya Verma" /></label>
@@ -1283,8 +1296,8 @@
                         return `<div class="testimonial-card">
                           <div>
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                              <span class="stars-gold">${"★".repeat(Math.max(1, Math.min(5, Number(r.rating || 5))))}</span>
-                              <span class="badge-save" style="font-size:10px;">✓ Verified</span>
+                              <span class="stars-gold">${starsSvg(r.rating || 5, 13)}</span>
+                              <span class="badge-save" style="font-size:10px;display:inline-flex;align-items:center;gap:3px;">${ic("check", 11)} Verified</span>
                             </div>
                             ${r.title ? `<strong style="font-size:14.5px;color:#111;display-block;margin-bottom:4px;">${esc(r.title)}</strong>` : ""}
                             <p style="font-size:13.5px;color:#444;">${esc(r.body || r.comment || "")}</p>
@@ -1395,11 +1408,13 @@
     }
 
     if (sec.type === "contact-form") {
-      const html = `<div class="container section" style="max-width:760px;"><h1 style="font-size:36px;font-weight:700;color:#111;margin-bottom:18px;">${esc(s.heading || "Contact Uphariq")}</h1><div class="card" style="line-height:2;"><p><strong>Uphariq Enterprises</strong></p><p>📍 Jodhpur, Rajasthan 342005, India</p><p>📞 +91 9166279396</p><p>✉ Uphariq@gmail.com</p><p>🕒 ${esc(s.hours || "Mon–Sat, 10:00 AM – 7:00 PM IST")}</p></div></div>`;
+      const ic = window.ic || (() => "");
+      const html = `<div class="container section" style="max-width:760px;"><h1 style="font-size:36px;font-weight:700;color:#111;margin-bottom:18px;">${esc(s.heading || "Contact Uphariq")}</h1><div class="card" style="line-height:2;"><p><strong>Uphariq Enterprises</strong></p><p style="display:flex;align-items:center;gap:8px;"><span style="color:var(--accent)">${ic("pin", 15)}</span> Jodhpur, Rajasthan 342005, India</p><p style="display:flex;align-items:center;gap:8px;"><span style="color:var(--accent)">${ic("phone", 15)}</span> +91 9166279396</p><p style="display:flex;align-items:center;gap:8px;"><span style="color:var(--accent)">${ic("mail", 15)}</span> Uphariq@gmail.com</p><p style="display:flex;align-items:center;gap:8px;"><span style="color:var(--accent)">${ic("clock", 15)}</span> ${esc(s.hours || "Mon–Sat, 10:00 AM – 7:00 PM IST")}</p></div></div>`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
     if (sec.type === "footer") {
+      const ic = window.ic || (() => "");
       const html = `
         <footer class="footer no-print">
           <div class="container">
@@ -1410,8 +1425,8 @@
                   <span class="brand-name">UPHARIQ</span>
                 </div>
                 <p style="font-size:13.5px;line-height:1.65;margin-bottom:14px;">${esc(s.summary)}</p>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px;color:#ffc669;">
-                  <span>🔒 256-Bit SSL</span> · <span>✓ Verified Razorpay &amp; COD</span> · <span>🇮🇳 Made in India</span>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:#ffc669;">
+                  <span style="display:inline-flex;align-items:center;gap:4px;">${ic("lock", 13)} 256-Bit SSL</span> · <span style="display:inline-flex;align-items:center;gap:4px;">${ic("shield", 13)} Verified Razorpay &amp; COD</span> · <span style="display:inline-flex;align-items:center;gap:4px;">${ic("award", 13)} Made in India</span>
                 </div>
               </div>
               <div>
@@ -1429,9 +1444,9 @@
               <div>
                 <h4>CONTACT &amp; POLICIES</h4>
                 <ul>
-                  <li>📍 ${esc(s.address || "Jodhpur, Rajasthan 342005, India")}</li>
-                  <li>📞 ${esc(s.phone || "+91 9166279396")}</li>
-                  <li>✉ ${esc(s.email || "Uphariq@gmail.com")}</li>
+                  <li style="display:flex;align-items:center;gap:6px;">${ic("pin", 13)} ${esc(s.address || "Jodhpur, Rajasthan 342005, India")}</li>
+                  <li style="display:flex;align-items:center;gap:6px;">${ic("phone", 13)} ${esc(s.phone || "+91 9166279396")}</li>
+                  <li style="display:flex;align-items:center;gap:6px;">${ic("mail", 13)} ${esc(s.email || "Uphariq@gmail.com")}</li>
                   <li style="margin-top:8px;"><a href="#/page/shipping-policy">Shipping Policy</a></li>
                   <li><a href="#/page/return-and-refund-policy">Return &amp; Refund Policy</a></li>
                   <li><a href="#/page/privacy-policy">Privacy &amp; DPDP Policy</a></li>
@@ -1446,8 +1461,8 @@
                   <button type="submit" class="footer-news-btn">SUBSCRIBE</button>
                 </form>
                 <div style="margin-top:12px;font-size:11.5px;display:flex;gap:10px;flex-wrap:wrap;">
-                  <a href="./sitemap.xml" target="_blank">Sitemap.xml ↗</a>
-                  <a href="./llms.txt" target="_blank">llms.txt ↗</a>
+                  <a href="./sitemap.xml" target="_blank">Sitemap.xml ${ic("external", 11)}</a>
+                  <a href="./llms.txt" target="_blank">llms.txt ${ic("external", 11)}</a>
                   <a href="#/admin">Admin Studio</a>
                 </div>
               </div>
@@ -1737,14 +1752,15 @@
           const toggleHide = S.on((ev) => { ev.stopPropagation(); pushHistory(); sec.hidden = !sec.hidden; S.rerender(); });
           const dup = S.on((ev) => { ev.stopPropagation(); pushHistory(); const copy = S.clone(sec); copy.id = S.uid("sec"); (copy.blocks || []).forEach((b) => { b.id = S.uid("blk"); }); arr.splice(idx + 1, 0, copy); S.rerender(); });
           const del = S.on((ev) => { ev.stopPropagation(); S.confirm("Remove this section from the template?", () => { pushHistory(); arr.splice(idx, 1); if (ED.selSecId === sec.id) ED.selSecId = null; S.rerender(); }, "Remove"); });
+          const ic = window.ic || (() => "");
           const blocksHtml =
             (sec.blocks || []).map((b, bi) => {
               const bDef = BLOCK_LIBRARY[b.type] || { label: b.type };
               return `<div class="st-theme-block-pill ${ED.selBlkId === b.id ? "sel" : ""} ${b.hidden ? "st-hidden-row" : ""}" onclick="${S.on(() => { ED.mode = "sections"; ED.selGroup = groupKey; ED.selSecId = sec.id; ED.selBlkId = b.id; S.rerender(); })}">
                 <span>↳ ${esc((b.settings?.title || bDef.label).slice(0, 24))}</span>
                 <span>
-                  <button class="st-icon-btn" title="Hide/Show" onclick="${S.on((ev) => { ev.stopPropagation(); pushHistory(); b.hidden = !b.hidden; S.rerender(); })}">${b.hidden ? "🚫" : "👁"}</button>
-                  <button class="st-icon-btn" title="Remove block" onclick="${S.on((ev) => { ev.stopPropagation(); pushHistory(); sec.blocks.splice(bi, 1); if (ED.selBlkId === b.id) ED.selBlkId = null; S.rerender(); })}">×</button>
+                  <button class="st-icon-btn" title="Hide/Show" onclick="${S.on((ev) => { ev.stopPropagation(); pushHistory(); b.hidden = !b.hidden; S.rerender(); })}">${b.hidden ? ic("ban", 12) : ic("eye", 12)}</button>
+                  <button class="st-icon-btn" title="Remove block" onclick="${S.on((ev) => { ev.stopPropagation(); pushHistory(); sec.blocks.splice(bi, 1); if (ED.selBlkId === b.id) ED.selBlkId = null; S.rerender(); })}">${ic("close", 12)}</button>
                 </span>
               </div>`;
             }).join("") +
@@ -1753,14 +1769,14 @@
               : "");
 
           return `<div class="st-tree-row ${sel ? "sel" : ""} ${sec.hidden ? "st-hidden-row" : ""}" onclick="${S.on(() => { ED.mode = "sections"; ED.selGroup = groupKey; ED.selSecId = sec.id; ED.selBlkId = null; S.rerender(); })}">
-            <span>▣</span>
+            <span>${ic("layout", 13)}</span>
             <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(def.label)}</span>
             <span class="st-tree-tools">
-              <button title="Move up" onclick="${move(-1)}">↑</button>
-              <button title="Move down" onclick="${move(1)}">↓</button>
-              <button title="${sec.hidden ? "Show" : "Hide"}" onclick="${toggleHide}">${sec.hidden ? "🚫" : "👁"}</button>
-              <button title="Duplicate" onclick="${dup}">⧉</button>
-              <button title="Remove" onclick="${del}">×</button>
+              <button title="Move up" onclick="${move(-1)}">${ic("arrowUp", 12)}</button>
+              <button title="Move down" onclick="${move(1)}">${ic("arrowDown", 12)}</button>
+              <button title="${sec.hidden ? "Show" : "Hide"}" onclick="${toggleHide}">${sec.hidden ? ic("ban", 12) : ic("eye", 12)}</button>
+              <button title="Duplicate" onclick="${dup}">${ic("grid", 12)}</button>
+              <button title="Remove" onclick="${del}">${ic("close", 12)}</button>
             </span>
           </div>${blocksHtml}`;
         })
@@ -1847,7 +1863,7 @@
         const blk = (sec.blocks || []).find((b) => b.id === ED.selBlkId);
         const bDef = blk ? BLOCK_LIBRARY[blk.type] : null;
         rightHtml = blk
-          ? `<div style="margin-bottom:10px"><button class="st-btn-plain" onclick="${S.on(() => { ED.selBlkId = null; S.rerender(); })}">← Back to ${esc(SECTION_LIBRARY[sec.type]?.label || "section")}</button><h3 style="font-size:14px;margin-top:4px">${esc(bDef?.label || blk.type)}</h3></div>${renderSchemaFields(bDef?.schema || [], blk.settings)}`
+          ? `<div style="margin-bottom:10px"><button class="st-btn-plain" onclick="${S.on(() => { ED.selBlkId = null; S.rerender(); })}">${(window.ic || (() => ""))("arrowLeft", 13)} Back to ${esc(SECTION_LIBRARY[sec.type]?.label || "section")}</button><h3 style="font-size:14px;margin-top:4px">${esc(bDef?.label || blk.type)}</h3></div>${renderSchemaFields(bDef?.schema || [], blk.settings)}`
           : `<p class="st-muted">Block not found.</p>`;
       } else {
         const def = SECTION_LIBRARY[sec.type] || { label: sec.type, schema: [] };
@@ -1863,12 +1879,13 @@
 
     const scopedThemeStyle = `<style>${themeCssString(ED.working.settings, "#st-editor-stage")}</style>`;
     const blockLinksAttr = `onclick="if(event.target.closest('a,button,form'))event.preventDefault();"`;
+    const ic0 = window.ic || (() => "");
 
     return `
       ${scopedThemeStyle}
       <div class="st-theme-bar">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <button class="st-back" title="Back to themes" onclick="Studio.go('themes')">←</button>
+          <button class="st-back" title="Back to themes" onclick="Studio.go('themes')">${ic0("arrowLeft", 14)}</button>
           <h1 class="sh-page-title" style="font-size:15px!important;margin:0">${esc(theme.name)}</h1>
           ${S.pill(theme.role === "live" ? "Live" : "Draft", theme.role === "live" ? "ok" : "neutral")}
           <select class="st-mini-select" aria-label="Template selector" onchange="${S.on((e) => { ED.tplKey = e.target.value; ED.selGroup = "template"; ED.selSecId = ED.working.templates[ED.tplKey]?.sections?.[0]?.id || null; ED.selBlkId = null; ED.previewSlug = ""; S.rerender(); })}">
@@ -1878,12 +1895,12 @@
           ${previewResources.length ? `<select class="st-mini-select" aria-label="Preview resource" onchange="${S.on((e) => { ED.previewSlug = e.target.value; S.rerender(); })}">${previewResources.map(([v, l]) => `<option value="${esc(v)}" ${v === (ED.previewSlug || previewResources[0]?.[0]) ? "selected" : ""}>Preview: ${esc(l.slice(0, 30))}</option>`).join("")}</select>` : ""}
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <a class="sh-btn" href="${esc(liveHref)}" title="Open this exact page on the live store">View live ↗</a>
-          <button class="sh-btn ${ED.inspect ? "sh-btn-dark" : ""}" onclick="${S.on(() => { ED.inspect = !ED.inspect; S.rerender(); })}">⌖ Inspector ${ED.inspect ? "On" : "Off"}</button>
-          <button class="sh-btn" onclick="${S.on(() => { ED.viewport = ED.viewport === "desktop" ? "mobile" : "desktop"; S.rerender(); })}">${ED.viewport === "desktop" ? "🖥 Desktop" : "📱 Mobile"}</button>
-          <button class="sh-btn" onclick="${S.on(() => { ED.expanded = !ED.expanded; S.rerender(); })}">${ED.expanded ? "⤡ Split view" : "⤢ Full preview"}</button>
-          <button class="sh-btn" ${ED.history.length ? "" : "disabled"} onclick="${S.on(undoTheme)}" title="Undo">↩</button>
-          <button class="sh-btn" ${ED.future.length ? "" : "disabled"} onclick="${S.on(redoTheme)}" title="Redo">↪</button>
+          <a class="sh-btn" href="${esc(liveHref)}" title="Open this exact page on the live store">View live ${ic0("external", 12)}</a>
+          <button class="sh-btn ${ED.inspect ? "sh-btn-dark" : ""}" onclick="${S.on(() => { ED.inspect = !ED.inspect; S.rerender(); })}">${ic0("eye", 13)} Inspector ${ED.inspect ? "On" : "Off"}</button>
+          <button class="sh-btn" onclick="${S.on(() => { ED.viewport = ED.viewport === "desktop" ? "mobile" : "desktop"; S.rerender(); })}">${ED.viewport === "desktop" ? `${ic0("monitor", 13)} Desktop` : `${ic0("smartphone", 13)} Mobile`}</button>
+          <button class="sh-btn" onclick="${S.on(() => { ED.expanded = !ED.expanded; S.rerender(); })}">${ic0("layout", 13)} ${ED.expanded ? "Split view" : "Full preview"}</button>
+          <button class="sh-btn" ${ED.history.length ? "" : "disabled"} onclick="${S.on(undoTheme)}" title="Undo">${ic0("undo", 13)}</button>
+          <button class="sh-btn" ${ED.future.length ? "" : "disabled"} onclick="${S.on(redoTheme)}" title="Redo">${ic0("redo", 13)}</button>
           ${S.btn("Save draft", S.on(() => commitTheme(false)))}
           ${S.btn("Publish live", S.on(() => commitTheme(true)), "primary")}
         </div>
@@ -2023,7 +2040,7 @@
   const defaultOfferCfg = () => ({
     mode: "rolling-30-min", // Default active 30-min timer with alert per owner's request; switchable to live-promotion
     discountCode: "WELCOME10",
-    headline: "⚡ HURRY! Extra 10% OFF with code WELCOME10 + Free Shipping ₹499+",
+    headline: "HURRY! Extra 10% OFF with code WELCOME10 + Free Shipping ₹499+",
     startsAt: new Date(Date.now() - 3600000).toISOString().slice(0, 16),
     endsAt: new Date(Date.now() + 48 * 3600000).toISOString().slice(0, 16),
     alertThresholdMin: 5,
@@ -2042,10 +2059,12 @@
 
   const renderOfferDisplay = () => {
     const cfg = S.get("offerDisplay", null) || JSON.parse(localStorage.getItem("uphariq_studio_offer_v1") || "null") || defaultOfferCfg();
+    const ic0 = window.ic || (() => "");
+    const clean = window.stripLeadEmoji || ((val) => val);
     const save = () => {
       cfg.mode = S.val("st_of_mode");
       cfg.discountCode = S.val("st_of_disc");
-      cfg.headline = S.val("st_of_head");
+      cfg.headline = clean(S.val("st_of_head"));
       cfg.startsAt = S.val("st_of_start");
       cfg.endsAt = S.val("st_of_end");
       cfg.alertThresholdMin = Math.max(1, Number(S.val("st_of_thr") || 5));
@@ -2065,9 +2084,9 @@
 
     return S.page({
       title: "Offer ending timer & urgency alert manager",
-      actions: `${S.btn("Test Urgency Alert Banner", S.on(() => { window.state.offerAlertBanner = true; S.toast("⚠️ Test Offer Ending Alert triggered on storefront!"); }))}${S.btn("Save settings", "Studio.saveCurrent()", "primary")}`,
+      actions: `${S.btn("Test Urgency Alert Banner", S.on(() => { window.state.offerAlertBanner = true; S.toast("Test Offer Ending Alert triggered on storefront!"); }))}${S.btn("Save settings", "Studio.saveCurrent()", "primary")}`,
       body: `<div class="st-layout">
-        <div>
+        <div class="st-stack">
           ${S.card("Countdown & Expiry Alert Configuration", `
             ${S.select({
               id: "st_of_mode",
@@ -2084,7 +2103,7 @@
               ${S.select({ id: "st_of_disc", label: "Coupon code", value: cfg.discountCode, options: discounts.length ? discounts.map((d) => [d.code || d.id, d.code || d.title]) : [["WELCOME10", "WELCOME10"]] })}
               ${S.input({ id: "st_of_thr", label: "Trigger alert banner when ≤ (minutes left)", type: "number", value: cfg.alertThresholdMin || 5 })}
             </div>
-            ${S.input({ id: "st_of_head", label: "Offer alert headline", value: cfg.headline })}
+            ${S.input({ id: "st_of_head", label: "Offer alert headline", value: clean(cfg.headline) })}
             <div class="st-grid-2">
               ${S.input({ id: "st_of_start", label: "Promotion start (IST)", type: "datetime-local", value: cfg.startsAt })}
               ${S.input({ id: "st_of_end", label: "Promotion end (IST, for Fixed mode)", type: "datetime-local", value: cfg.endsAt })}
@@ -2102,13 +2121,13 @@
             </div>
           `)}
         </div>
-        <div>
+        <div class="st-stack">
           ${S.card("Live alert preview", `
             <div class="st-theme-timer" style="background:${esc(cfg.bgColor)};color:${esc(cfg.textColor)};width:100%;justify-content:space-between;flex-wrap:wrap">
-              <span>${esc(cfg.headline)}</span>
-              <span style="color:#ffc669">⏱ 29:59 · 🔔 Alert ≤ ${cfg.alertThresholdMin || 5}m</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;">${ic0("zap", 14)} ${esc(clean(cfg.headline))}</span>
+              <span style="color:#ffc669;display:inline-flex;align-items:center;gap:6px;">${ic0("clock", 13)} 29:59 · ${ic0("bell", 13)} Alert ≤ ${cfg.alertThresholdMin || 5}m</span>
             </div>
-            <p class="st-muted" style="margin-top:10px">When the timer enters the final ${cfg.alertThresholdMin || 5} minutes (or when a shopper clicks <strong>🔔 Alert Me</strong>), the bar pulses crimson and raises an interactive expiry alert with a 1-click coupon copy action.</p>
+            <p class="st-muted" style="margin-top:10px">When the timer enters the final ${cfg.alertThresholdMin || 5} minutes (or when a shopper clicks <strong>${ic0("bell", 12)} Alert Me</strong>), the bar pulses crimson and raises an interactive expiry alert with a 1-click coupon copy action.</p>
           `)}
         </div>
       </div>`,

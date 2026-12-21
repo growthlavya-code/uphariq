@@ -124,36 +124,38 @@
     Studio.modules[tab] = def;
   };
 
+  Studio.ic = (name, size, style) => (window.ic ? window.ic(name, size, style) : "");
+
   /* ───────── navigation tree (spec §3 / UI 05) ───────── */
   Studio.NAV = [
-    { id: "home", icon: "⌂", label: "Home" },
-    { id: "orders", icon: "▤", label: "Orders", children: [["orders", "All orders"], ["drafts", "Draft orders"], ["abandoned", "Abandoned checkouts"], ["returns", "Returns & RTO"], ["production", "Production queue"]] },
-    { id: "products", icon: "◈", label: "Products", children: [["products", "All products"], ["collections", "Collections"], ["inventory", "Inventory"], ["po", "Purchase orders"], ["transfers", "Transfers"], ["gift-cards", "Gift cards"], ["reviews", "Reviews"], ["categories", "Category attributes"]] },
-    { id: "customers", icon: "◉", label: "Customers", children: [["customers", "All customers"], ["segments", "Segments"]] },
-    { id: "campaigns", icon: "✉", label: "Marketing", children: [["campaigns", "Campaigns"], ["automations", "Automations"]] },
-    { id: "discounts", icon: "%", label: "Discounts" },
-    { id: "blogs", icon: "✎", label: "Content", children: [["blogs", "Blog posts"], ["blog-manage", "Manage blogs"], ["comments", "Comments"], ["pages", "Pages"], ["files", "Files"], ["menus", "Menus"], ["metaobjects", "Reusable content"], ["custom-fields", "Custom fields"]] },
-    { id: "markets", icon: "◍", label: "Markets" },
-    { id: "analytics", icon: "▥", label: "Analytics", children: [["analytics", "Overview"], ["reports", "Reports"]] },
+    { id: "home", icon: "home", label: "Home" },
+    { id: "orders", icon: "orders", label: "Orders", children: [["orders", "All orders"], ["drafts", "Draft orders"], ["abandoned", "Abandoned checkouts"], ["returns", "Returns & RTO"], ["production", "Production queue"]] },
+    { id: "products", icon: "tag", label: "Products", children: [["products", "All products"], ["collections", "Collections"], ["inventory", "Inventory"], ["po", "Purchase orders"], ["transfers", "Transfers"], ["gift-cards", "Gift cards"], ["reviews", "Reviews"], ["categories", "Category attributes"]] },
+    { id: "customers", icon: "users", label: "Customers", children: [["customers", "All customers"], ["segments", "Segments"]] },
+    { id: "campaigns", icon: "mail", label: "Marketing", children: [["campaigns", "Campaigns"], ["automations", "Automations"]] },
+    { id: "discounts", icon: "percent", label: "Discounts" },
+    { id: "blogs", icon: "fileText", label: "Content", children: [["blogs", "Blog posts"], ["blog-manage", "Manage blogs"], ["comments", "Comments"], ["pages", "Pages"], ["files", "Files"], ["menus", "Menus"], ["metaobjects", "Reusable content"], ["custom-fields", "Custom fields"]] },
+    { id: "markets", icon: "globe", label: "Markets" },
+    { id: "analytics", icon: "barChart", label: "Analytics", children: [["analytics", "Overview"], ["reports", "Reports"]] },
     { section: "Online store" },
-    { id: "themes", icon: "▣", label: "Online Store", children: [["themes", "Themes"], ["theme-editor", "Theme editor"], ["templates", "Templates"], ["offer-display", "Offer display"], ["checkout", "Checkout"], ["releases", "Releases"]] },
-    { id: "seo", icon: "⌕", label: "SEO & AI Search", children: [["optimization", "15-Pillar SEO/AEO/GEO"], ["seo", "SEO overview"], ["redirects", "Redirects"], ["sitemap", "Sitemap & robots"], ["structured-data", "Structured data"], ["knowledge-base", "AI knowledge base"], ["data-health", "Data health"]] },
+    { id: "themes", icon: "layout", label: "Online Store", children: [["themes", "Themes"], ["theme-editor", "Theme editor"], ["templates", "Templates"], ["offer-display", "Offer display"], ["checkout", "Checkout"], ["releases", "Releases"]] },
+    { id: "seo", icon: "search", label: "SEO & AI Search", children: [["optimization", "15-Pillar SEO/AEO/GEO"], ["seo", "SEO overview"], ["redirects", "Redirects"], ["sitemap", "Sitemap & robots"], ["structured-data", "Structured data"], ["knowledge-base", "AI knowledge base"], ["data-health", "Data health"]] },
     { section: "Sales channels" },
-    { id: "channel-google", icon: "G", label: "Google & YouTube" },
-    { id: "channel-meta", icon: "f", label: "Facebook & Instagram" },
-    { id: "channel-ai", icon: "✦", label: "AI shopping channels" },
+    { id: "channel-google", icon: "globe", label: "Google & YouTube" },
+    { id: "channel-meta", icon: "users", label: "Facebook & Instagram" },
+    { id: "channel-ai", icon: "sparkles", label: "AI shopping channels" },
     { section: "Apps" },
-    { id: "apps", icon: "⧉", label: "Apps & integrations", children: [["apps", "All apps"], ["app-embeds", "App embeds"], ["customer-events", "Customer events"]] },
-    { id: "personalization", icon: "✧", label: "Personalisation" },
+    { id: "apps", icon: "grid", label: "Apps & integrations", children: [["apps", "All apps"], ["app-embeds", "App embeds"], ["customer-events", "Customer events"]] },
+    { id: "personalization", icon: "gift", label: "Personalisation" },
     { section: "" },
-    { id: "settings", icon: "⚙", label: "Settings", children: [["settings", "General"], ["payments", "Payments"], ["shipping-docs", "Shipping documents"], ["checkout", "Checkout"]] },
+    { id: "settings", icon: "settings", label: "Settings", children: [["settings", "General"], ["payments", "Payments"], ["shipping-docs", "Shipping documents"], ["checkout", "Checkout"]] },
   ];
 
   Studio.sidebar = (rawTab) => {
     const tab = Studio.resolve(rawTab);
     const esc = Studio.esc;
     const item = (id, icon, label, sub) =>
-      `<button class="sh-nav-item ${sub ? "sh-nav-sub" : ""} ${tab === id ? "active" : ""}" onclick="Studio.go('${id}')"><span class="st-nav-ic">${sub ? "" : esc(icon)}</span><span>${esc(label)}</span></button>`;
+      `<button class="sh-nav-item ${sub ? "sh-nav-sub" : ""} ${tab === id ? "active" : ""}" onclick="Studio.go('${id}')"><span class="st-nav-ic">${sub ? "" : Studio.ic(icon, 15)}</span><span>${esc(label)}</span></button>`;
     const rows = Studio.NAV.map((n) => {
       if (n.section !== undefined) return n.section ? `<div class="sh-nav-label">${esc(n.section)}</div>` : `<div class="st-nav-gap"></div>`;
       const inGroup = n.id === tab || (n.children || []).some((c) => c[0] === tab);
@@ -165,9 +167,9 @@
       <div>
         <div class="sh-brand">
           <div style="display:flex;align-items:center;gap:8px;"><span class="sh-brand-mark">U</span><strong style="color:#fff;font-size:14px;">Uphariq Studio</strong></div>
-          <a href="#/" style="color:#C9D2DC;font-size:12px;" title="View online store">↗</a>
+          <a href="#/" style="color:#C9D2DC;display:inline-flex;align-items:center;" title="View online store">${Studio.ic("external", 14)}</a>
         </div>
-        <button class="sh-search-pill" onclick="Studio.palette()"><span>Search admin</span><kbd>⌘K</kbd></button>
+        <button class="sh-search-pill" onclick="Studio.palette()"><span style="display:inline-flex;align-items:center;gap:6px;">${Studio.ic("search", 13)} Search admin</span><kbd>Ctrl+K</kbd></button>
         <nav class="sh-nav-group" aria-label="Admin navigation">${rows}</nav>
       </div>
       <div class="sh-store-foot">
@@ -189,18 +191,18 @@
       body = Studio.page({ title: mod.title || tab, body: `<div class="sh-card"><strong style="color:#B83838">This module failed to render.</strong><pre class="st-code">${Studio.esc(err && err.stack)}</pre></div>` });
     }
     return `<div class="sh-admin-shell ${tab === "theme-editor" ? "st-theme-full" : ""}">${Studio.sidebar(tab)}<div class="sh-main">${Studio.demoBanner()}${body}</div></div>
-      <div class="sh-sidekick-bar"><span class="sh-sidekick-dot">✦</span><span>Uphariq AI assistant</span><button class="sh-btn" style="padding:3px 10px;border-radius:999px;font-size:11.5px;" onclick="state.aiOpen=true;render();">Ask</button></div>`;
+      <div class="sh-sidekick-bar"><span class="sh-sidekick-dot">${Studio.ic("sparkles", 13)}</span><span>Uphariq AI assistant</span><button class="sh-btn" style="padding:3px 10px;border-radius:999px;font-size:11.5px;" onclick="state.aiOpen=true;render();">Ask</button></div>`;
   };
   Studio.demoBanner = () =>
     Studio.get("hideDemoBanner", false)
       ? ""
-      : `<div class="st-demo-banner"><span>ⓘ Static demo admin — changes are saved in <b>this browser</b> (localStorage). The production Next.js build saves to PostgreSQL and keeps secrets on the server.</span><button onclick="${Studio.on(() => { Studio.set("hideDemoBanner", true); Studio.rerender(); })}">Dismiss</button></div>`;
+      : `<div class="st-demo-banner"><span style="display:inline-flex;align-items:center;gap:6px;">${Studio.ic("info", 14)} <span>Static demo admin — changes are saved in <b>this browser</b> (localStorage). The production Next.js build saves to PostgreSQL and keeps secrets on the server.</span></span><button onclick="${Studio.on(() => { Studio.set("hideDemoBanner", true); Studio.rerender(); })}">Dismiss</button></div>`;
 
   /* ───────── layout helpers ───────── */
   Studio.page = ({ title, back, backLabel, badges, actions, body, subtitle }) => `
     <div class="sh-topbar">
       <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-        ${back ? `<button class="st-back" title="${Studio.esc(backLabel || "Back")}" onclick="Studio.go('${back}')">←</button>` : ""}
+        ${back ? `<button class="st-back" style="display:inline-flex;align-items:center;justify-content:center" title="${Studio.esc(backLabel || "Back")}" onclick="Studio.go('${back}')">${Studio.ic("arrowLeft", 15)}</button>` : ""}
         <div style="min-width:0;"><h1 class="sh-page-title">${Studio.esc(title)} ${badges || ""}</h1>${subtitle ? `<div class="st-muted" style="margin-top:2px;">${subtitle}</div>` : ""}</div>
       </div>
       <div class="st-actions">${actions || ""}</div>
@@ -216,8 +218,8 @@
   Studio.liveNotice = (status) => {
     const s = String(status || "draft").toLowerCase();
     if (s === "active" || s === "published")
-      return `<div class="st-notice st-notice-live">● Live resource — saving changes updates the public website immediately.</div>`;
-    if (s === "scheduled") return `<div class="st-notice st-notice-info">◷ Scheduled — becomes visible automatically at the publish time.</div>`;
+      return `<div class="st-notice st-notice-live">${Studio.ic("check", 14)} Live resource — saving changes updates the public website immediately.</div>`;
+    if (s === "scheduled") return `<div class="st-notice st-notice-info">${Studio.ic("clock", 14)} Scheduled — becomes visible automatically at the publish time.</div>`;
     if (s === "archived") return `<div class="st-notice">Archived — hidden from the store and sales channels.</div>`;
     return `<div class="st-notice">Draft — saving does not affect the live website until you publish.</div>`;
   };
@@ -557,7 +559,7 @@
           return `<tr class="${s.selected[k] ? "st-row-sel" : ""}">
             <td><input type="checkbox" aria-label="Select row" ${s.selected[k] ? "checked" : ""} onchange="${Studio.on((e) => T.toggle(id, k, e.target.checked))}"/></td>
             ${cols.map((c, ci) => `<td ${ci === 0 && cfg.onOpen ? `class="st-open-cell" onclick="${Studio.on(() => cfg.onOpen(r))}"` : ""}>${c.render ? c.render(r) : esc(c.text ? c.text(r) : r[c.key])}</td>`).join("")}
-            <td style="text-align:right;white-space:nowrap"><button class="st-icon-btn" title="Preview" onclick="Studio.t.preview('${id}','${esc(k)}')">👁</button>${cfg.onOpen ? `<button class="st-icon-btn" title="Open editor" onclick="${Studio.on(() => cfg.onOpen(r))}">✎</button>` : ""}${acts.length ? Studio.more(acts).replace("More actions ▾", "⋯") : ""}</td>
+            <td style="text-align:right;white-space:nowrap"><button class="st-icon-btn" title="Preview" onclick="Studio.t.preview('${id}','${esc(k)}')">${Studio.ic("eye", 14)}</button>${cfg.onOpen ? `<button class="st-icon-btn" title="Open editor" onclick="${Studio.on(() => cfg.onOpen(r))}">${Studio.ic("edit", 14)}</button>` : ""}${acts.length ? Studio.more(acts).replace("More actions ▾", "⋯") : ""}</td>
           </tr>`;
         }).join("") : `<tr><td colspan="${cols.length + 2}"><div class="sh-empty"><strong>${esc(cfg.emptyText || "No results match these conditions")}</strong><span class="st-muted">Try clearing filters or search.</span></div></td></tr>`}</tbody>
       </table></div>

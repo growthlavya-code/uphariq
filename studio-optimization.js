@@ -81,16 +81,17 @@
 
   const renderConsentBanner = () => {
     if (getConsent()) return "";
+    const ic = window.ic || (() => "");
     return `
       <aside class="consent-bar no-print" role="region" aria-label="Cookie and DPDP privacy consent">
-        <div style="font-weight:700;margin-bottom:4px;color:#ffc669;">🔒 Privacy &amp; Cookie Consent (DPDP Compliant)</div>
+        <div style="font-weight:700;margin-bottom:4px;color:#ffc669;display:flex;align-items:center;gap:6px;">${ic("lock", 14)} <span>Privacy &amp; Cookie Consent (DPDP Compliant)</span></div>
         <p style="color:rgba(255,255,255,0.85);line-height:1.45;margin-bottom:10px;">
           We use essential cookies for your cart &amp; checkout, and optional analytics/marketing cookies only with your consent.
           <a href="#/page/privacy-policy" style="text-decoration:underline;color:#ffc669;">Privacy Policy</a>
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" onclick="window.setUphariqConsent('all')" style="background:#d4af37;color:#111;border:0;border-radius:6px;padding:6px 13px;font-weight:700;font-size:12px;">Accept All</button>
-          <button type="button" onclick="window.setUphariqConsent('essential')" style="background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:6px;padding:6px 13px;font-weight:600;font-size:12px;">Essential Only</button>
+          <button type="button" class="btn-primary" style="padding:6px 14px;font-size:12px;" onclick="window.setUphariqConsent('all')">Accept All</button>
+          <button type="button" class="btn-outline-white" style="padding:6px 14px;font-size:12px;" onclick="window.setUphariqConsent('essential')">Essential Only</button>
         </div>
       </aside>`;
   };
@@ -167,7 +168,7 @@
     rec.lang = "en-IN";
     rec.interimResults = false;
     voiceListening = true;
-    if (window.toast) window.toast("🎤 Listening… Speak e.g. 'Pooja room frame under 600'");
+    if (window.toast) window.toast("Listening... Speak e.g. 'Pooja room frame under 600'");
     rec.onresult = (ev) => {
       voiceListening = false;
       const transcript = ev.results?.[0]?.[0]?.transcript || "";
@@ -182,10 +183,11 @@
   const renderSmartSearchResults = () => {
     const esc = window.esc || ((s) => String(s ?? ""));
     const fmt = window.fmtInr || ((n) => "₹" + n);
+    const ic = window.ic || (() => "");
     const hits = semanticSearchProducts(searchQuery);
     const intent = parseSemanticIntent(searchQuery);
     return `
-      ${intent.maxPrice ? `<div style="font-size:12px;color:#2e7d32;margin-bottom:8px;font-weight:600;">✓ Natural-language budget filter applied: Max ₹${intent.maxPrice}</div>` : ""}
+      ${intent.maxPrice ? `<div style="font-size:12px;color:#2e7d32;margin-bottom:8px;font-weight:600;display:flex;align-items:center;gap:5px;">${ic("check", 13)} <span>Natural-language budget filter applied: Max ₹${intent.maxPrice}</span></div>` : ""}
       ${
         hits.length
           ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;">
@@ -209,13 +211,14 @@
   const renderSmartSearchModal = () => {
     if (!searchModalOpen) return "";
     const esc = window.esc || ((s) => String(s ?? ""));
+    const ic = window.ic || (() => "");
     return `
       <div class="overlay no-print" style="justify-content:center;align-items:flex-start;padding:60px 16px;" onclick="if(event.target===this)window.closeSmartSearchModal()">
         <div style="background:#fff;border-radius:12px;max-width:740px;width:100%;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,0.3);">
           <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
             <input id="uph-smart-q" class="input" value="${esc(searchQuery)}" oninput="window.updateSmartSearchQ(this.value)" placeholder="Search products or ask naturally: 'pooja room frame under 600'..." />
-            <button type="button" class="pill-btn" onclick="window.startVoiceSearch()" title="Voice Search (en-IN)">${voiceListening ? "🔴 Listening" : "🎤 Voice"}</button>
-            <button type="button" class="pill-btn" onclick="window.closeSmartSearchModal()">✕</button>
+            <button type="button" class="pill-btn" style="display:inline-flex;align-items:center;gap:5px;" onclick="window.startVoiceSearch()" title="Voice Search (en-IN)">${ic("mic", 14)} ${voiceListening ? "Listening" : "Voice"}</button>
+            <button type="button" class="pill-btn" style="display:inline-flex;align-items:center;" onclick="window.closeSmartSearchModal()" aria-label="Close search">${ic("close", 14)}</button>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;font-size:11.5px;">
             <span style="color:#777;">Popular:</span>
@@ -568,7 +571,7 @@
         num: "01",
         title: "Search Engine & AI Optimization (SEO · AEO · GEO · LLMO · VSO · Visual · Agentic)",
         status: "Active",
-        summary: "Unified search architecture: crawlable semantic HTML, direct-answer Q&A blocks (AEO), entity-rich brand/product facts (GEO/LLMO), Web Speech en-IN Voice Search (🎤 in header), natural-language budget queries, and machine-readable feeds (ACO).",
+        summary: "Unified search architecture: crawlable semantic HTML, direct-answer Q&A blocks (AEO), entity-rich brand/product facts (GEO/LLMO), Web Speech en-IN Voice Search in header, natural-language budget queries, and machine-readable feeds (ACO).",
         note: "Overlapping industry terms (AIO, LLMO, AISO, GEO, SSO) are engineered as one verified structured-content & entity layer rather than separate artificial scores.",
         action: ["Open AI Knowledge Base", () => S.go("knowledge-base")],
       },

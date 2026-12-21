@@ -213,6 +213,8 @@ function productCardHtml(p) {
   const revs = getProductReviews(p);
   const avg = revs.length ? (revs.reduce((a, r) => a + Number(r.rating || 5), 0) / revs.length).toFixed(1) : null;
 
+  const ic = window.ic || (() => "");
+  const starsSvg = window.starsSvg || (() => "");
   return `
     <article class="prod-card" itemscope itemtype="https://schema.org/Product">
       <div class="prod-img-wrap">
@@ -224,7 +226,7 @@ function productCardHtml(p) {
           ${p.isBestSeller ? '<span class="badge-dark">Best Seller</span>' : ""}
         </div>
         <div class="prod-actions">
-          <button class="mini-round ${wl ? "active" : ""}" onclick="toggleWishlist('${esc(p.slug)}')" title="Wishlist" aria-label="Save to wishlist">${wl ? "♥" : "♡"}</button>
+          <button class="mini-round ${wl ? "active" : ""}" onclick="toggleWishlist('${esc(p.slug)}')" title="Wishlist" aria-label="Save to wishlist">${ic(wl ? "heartFill" : "heart", 15)}</button>
         </div>
       </div>
       <div class="prod-body">
@@ -234,8 +236,8 @@ function productCardHtml(p) {
           <div class="prod-rating-row">
             ${
               avg
-                ? `<span class="stars-gold" aria-label="${avg} out of 5 stars">${"★".repeat(Math.round(Number(avg)))}</span><span><strong>${avg}</strong> (${revs.length})</span>`
-                : `<span class="stars-empty">☆☆☆☆☆</span><a href="#/product/${esc(p.slug)}" style="color:#777;text-decoration:underline;">Review product</a>`
+                ? `<span class="stars-gold" aria-label="${avg} out of 5 stars">${starsSvg(avg, 12)}</span><span><strong>${avg}</strong> (${revs.length})</span>`
+                : `<span class="stars-empty">${starsSvg(0, 12, false)}</span><a href="#/product/${esc(p.slug)}" style="color:#777;text-decoration:underline;">Review product</a>`
             }
           </div>
         </div>
@@ -246,7 +248,7 @@ function productCardHtml(p) {
           </div>
           <div class="prod-cta-row">
             <a href="#/product/${esc(p.slug)}" class="btn-view-prod">View Product</a>
-            <button type="button" class="btn-quick-bag" onclick="addToCart('${esc(p.slug)}','${esc(firstSku)}',1)" title="Quick Add to Cart">+🛒</button>
+            <button type="button" class="btn-quick-bag" onclick="addToCart('${esc(p.slug)}','${esc(firstSku)}',1)" title="Quick Add to Cart" aria-label="Quick Add to Cart">+${ic("cart", 13)}</button>
           </div>
         </div>
       </div>
@@ -262,7 +264,7 @@ function toggleOfferExpiryAlert() {
   localStorage.setItem("uphariq_offer_alert_armed_v1", armed ? "0" : "1");
   if (!armed) {
     state.offerAlertBanner = true;
-    toast("🔔 Offer Expiry Alert enabled! You will be alerted before the timer expires.");
+    toast("Offer Expiry Alert enabled! You will be alerted before the timer expires.");
   } else {
     state.offerAlertBanner = false;
     toast("Offer expiry alert muted.");
@@ -296,7 +298,7 @@ function getOfferTimerParts() {
       end = now + OFFER_CYCLE_MS;
       localStorage.setItem(OFFER_TIMER_KEY, String(end));
       if (hadPrev && state.route !== "/admin") {
-        toast("⚡ Offer window refreshed for 30 minutes — Apply WELCOME10 before expiry!");
+        toast("Offer window refreshed for 30 minutes — Apply WELCOME10 before expiry!");
       }
     }
   } catch {
@@ -316,10 +318,10 @@ function tickOfferTimers() {
   document.querySelectorAll(".uphariq-timer-ss").forEach((el) => { el.textContent = ss; });
   if (!expired && secsTotal === 300 && state.route !== "/admin") {
     state.offerAlertBanner = true;
-    toast("⚠️ HURRY! Only 5 minutes left on your offer — Use code WELCOME10!");
+    toast("HURRY! Only 5 minutes left on your offer — Use code WELCOME10!");
     render();
   } else if (!expired && secsTotal === 60 && state.route !== "/admin") {
-    toast("🚨 FINAL MINUTE! 60 seconds left on WELCOME10 flash offer!");
+    toast("FINAL MINUTE! 60 seconds left on WELCOME10 flash offer!");
   }
 }
 
@@ -337,13 +339,14 @@ function renderHeader() {
   const cmsOverride = JSON.parse(localStorage.getItem(LS_CMS) || "{}");
   const ann = cmsOverride.announcement || DATA.sections.find((s) => s.key === "announcement-bar")?.title || "Extra 10% OFF with code WELCOME10 + Free Shipping ₹499+";
   const r = state.route;
+  const ic = window.ic || (() => "");
 
   return `
     <div class="site-sticky-header no-print">
     <div class="announce">
       <div class="announce-inner">
         <div class="announce-left">
-          <span class="offer-alert-badge">🔥 OFFER ENDING</span>
+          <span class="offer-alert-badge">${ic("flame", 12)} OFFER ENDING</span>
           <span>${esc(ann)}</span>
           <span class="offer-code-chip">WELCOME10</span>
         </div>
@@ -365,19 +368,19 @@ function renderHeader() {
         <nav class="nav">
           <a href="#/" class="${r === "/" ? "active" : ""}">Home</a>
           <a href="#/shop" class="${r === "/shop" ? "active" : ""}">Shop All</a>
-          <a href="#/customize" class="${r.startsWith("/customize") ? "active" : ""}" style="color:var(--accent);font-weight:700;">Personalise ✦</a>
+          <a href="#/customize" class="${r.startsWith("/customize") ? "active" : ""}" style="color:var(--accent);font-weight:700;display:inline-flex;align-items:center;gap:4px;">Personalise ${ic("sparkles", 13)}</a>
           <a href="#/collections" class="${r.startsWith("/collection") ? "active" : ""}">Collections</a>
           <a href="#/gift-finder" class="${r === "/gift-finder" ? "active" : ""}">Gift Finder</a>
           <a href="#/corporate" class="${r === "/corporate" ? "active" : ""}">Corporate</a>
           <a href="#/blog" class="${r.startsWith("/blog") ? "active" : ""}">Journal</a>
         </nav>
         <div class="header-actions">
-          <a href="#/wishlist" class="icon-btn" title="Wishlist">♡ ${state.wishlist.length ? `<span class="badge-count">${state.wishlist.length}</span>` : ""}</a>
+          <a href="#/wishlist" class="icon-btn" title="Wishlist">${ic(state.wishlist.length ? "heartFill" : "heart", 15)} ${state.wishlist.length ? `<span class="badge-count">${state.wishlist.length}</span>` : ""}</a>
           <a href="#/admin" class="pill-btn">Admin CMS</a>
           <button class="icon-btn" onclick="state.cartOpen=true;render();" title="Shopping Bag">
-            🛍 Bag ${c.totalQty ? `<span class="badge-count">${c.totalQty}</span>` : ""}
+            ${ic("bag", 15)} Bag ${c.totalQty ? `<span class="badge-count">${c.totalQty}</span>` : ""}
           </button>
-          <button class="icon-btn mobile-menu-btn" onclick="state.mobileMenuOpen=true;render();" aria-label="Open menu">☰</button>
+          <button class="icon-btn mobile-menu-btn" onclick="state.mobileMenuOpen=true;render();" aria-label="Open menu">${ic("menu", 18)}</button>
         </div>
       </div>
     </header>
@@ -388,10 +391,11 @@ function renderHeader() {
 function renderMobileDrawer() {
   if (!state.mobileMenuOpen) return "";
   const r = state.route;
+  const ic = window.ic || (() => "");
   const links = [
     ["/", "Home"],
     ["/shop", "Shop All Products"],
-    ["/customize", "Personalise Studio ✦ (Crossword / Calendar / LOVE)"],
+    ["/customize", "Personalise Studio (Crossword / Calendar / LOVE)"],
     ["/collections", "Collections (28)"],
     ["/offers", "Offers & 30-Min Deal"],
     ["/gift-finder", "Gift Finder"],
@@ -406,7 +410,7 @@ function renderMobileDrawer() {
       <div class="drawer" style="max-width:320px;">
         <div class="drawer-head">
           <strong>UPHARIQ Menu</strong>
-          <button class="icon-btn" onclick="state.mobileMenuOpen=false;render();">✕</button>
+          <button class="icon-btn" onclick="state.mobileMenuOpen=false;render();" aria-label="Close menu">${ic("close", 16)}</button>
         </div>
         <nav class="mobile-nav-links">
           ${links.map(([href, label]) => `<a href="#${href}" class="${r === href ? "active" : ""}" onclick="state.mobileMenuOpen=false;">${label}</a>`).join("")}
@@ -420,6 +424,7 @@ function renderFooter() {
   if (window.UphariqTheme && typeof window.UphariqTheme.renderFooter === "function") {
     return window.UphariqTheme.renderFooter();
   }
+  const ic = window.ic || (() => "");
   return `
     <footer class="footer no-print">
       <div class="container">
@@ -432,7 +437,7 @@ function renderFooter() {
             <p style="font-size:13px;line-height:1.65;margin-bottom:14px;">
               Uphariq creates personalised photo frames, divine wall art, pooja room decor, and inspirational quote frames crafted in Jodhpur for Indian homes.
             </p>
-            <p style="font-size:12px;">📍 Jodhpur, Rajasthan 342005, India<br/>📞 +91 9166279396<br/>✉ Uphariq@gmail.com</p>
+            <p style="font-size:12px;">${ic("pin", 12)} Jodhpur, Rajasthan 342005, India<br/>${ic("phone", 12)} +91 9166279396<br/>${ic("mail", 12)} Uphariq@gmail.com</p>
           </div>
           <div>
             <h4>Explore</h4>
@@ -503,9 +508,9 @@ function renderHome() {
             <a href="#/collections" class="btn-outline">Explore Collections</a>
           </div>
           <div class="hero-trust">
-            <div>✦ 300 GSM Matte Art</div>
-            <div>🚚 Free Shipping ₹499+</div>
-            <div>🛡 Corner-Safe Packing</div>
+            <div>${(window.ic || (() => ""))("award", 14)} 300 GSM Matte Art</div>
+            <div>${(window.ic || (() => ""))("truck", 14)} Free Shipping ₹499+</div>
+            <div>${(window.ic || (() => ""))("shield", 14)} Corner-Safe Packing</div>
           </div>
         </div>
         <div class="hero-media">
@@ -572,7 +577,7 @@ function renderHome() {
             .map(
               (it) => `
             <div class="card">
-              <h3 style="font-size:16px;margin-bottom:6px;">✓ ${esc(it.title)}</h3>
+              <h3 style="font-size:16px;margin-bottom:6px;display:flex;align-items:center;gap:6px;"><span style="color:var(--green)">${(window.ic || (() => ""))("check", 15)}</span> ${esc(it.title)}</h3>
               <p style="font-size:13.5px;color:#5b534b;">${esc(it.desc)}</p>
             </div>
           `
@@ -635,7 +640,7 @@ function renderHome() {
               (r) => `
             <blockquote class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
               <div>
-                <div style="color:#c48b3b;margin-bottom:8px;">★★★★★</div>
+                <div style="color:#c48b3b;margin-bottom:8px;">${window.starsSvg ? window.starsSvg(r.rating || 5, 13) : ""}</div>
                 <p style="font-size:14px;color:#443e38;">“${esc(r.body)}”</p>
               </div>
               <footer style="border-top:1px solid #f0eae2;padding-top:10px;">
@@ -752,6 +757,7 @@ function renderPdp(slug) {
   const img = state.pdpImg || v.imageUrl || p.media[0]?.url || "./brand/hero-desktop.jpg";
   const unitPrice = Number(v.price) + (state.pdpCustomName.trim() ? 99 : 0);
   const related = DATA.products.filter((x) => x.slug !== p.slug && x.category?.slug === p.category?.slug).slice(0, 4);
+  const ic = window.ic || (() => "");
 
   return `
     <div class="container section" style="padding-top:28px;">
@@ -775,20 +781,6 @@ function renderPdp(slug) {
             ${v.compareAtPrice ? `<span class="price-old" style="font-size:16px;">${fmtInr(v.compareAtPrice)}</span>` : ""}
             <span style="font-size:12px;color:#797068;margin-left:10px;">Incl. GST · Buy 2+ for 15% auto-off</span>
           </div>
-          <div class="offer-timer-strip">
-            <div>
-              <div style="font-size:12.5px;font-weight:700;color:var(--ink);">⏱ Offer Ending In · Extra 10% Off with <span style="color:var(--accent);">WELCOME10</span></div>
-              <div style="font-size:11px;color:#797068;">Resets automatically every 30 minutes · Free shipping above ₹499</div>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <div class="offer-timer-box">
-                <span class="offer-timer-tile"><span class="uphariq-timer-mm">${getOfferTimerParts().mm}</span>m</span>
-                <span style="color:var(--accent);">:</span>
-                <span class="offer-timer-tile"><span class="uphariq-timer-ss">${getOfferTimerParts().ss}</span>s</span>
-              </div>
-              <button class="pill-btn" onclick="navigator.clipboard?.writeText('WELCOME10');toast('Coupon WELCOME10 copied!');">Copy Code</button>
-            </div>
-          </div>
           <div>
             <p style="font-size:12px;font-weight:700;text-transform:uppercase;color:#5b534b;margin-bottom:8px;">Select Size / Finish (${esc(v.title)})</p>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
@@ -802,11 +794,11 @@ function renderPdp(slug) {
                 )
                 .join("")}
             </div>
-            <p style="font-size:12px;color:var(--green);margin-top:8px;">✓ In Stock (${v.stockQuantity} units ready in Jodhpur)</p>
+            <p style="font-size:12px;color:var(--green);margin-top:8px;">${ic("check", 13)} In Stock (${v.stockQuantity} units ready in Jodhpur)</p>
           </div>
 
           <div class="card" style="background:#f7f3ed;padding:16px;display:flex;flex-direction:column;gap:10px;">
-            <strong style="font-size:13px;">🎁 Optional Personalisation &amp; Gift Note</strong>
+            <strong style="font-size:13px;">${ic("gift", 14)} Optional Personalisation &amp; Gift Note</strong>
             <input class="input" placeholder="Complimentary gift message card (Free)" value="${esc(state.pdpGiftMsg)}" oninput="state.pdpGiftMsg=this.value;" />
             <input class="input" placeholder="Custom engraved name / date plaque (+₹99)" value="${esc(state.pdpCustomName)}" oninput="state.pdpCustomName=this.value;render();" />
           </div>
@@ -815,16 +807,16 @@ function renderPdp(slug) {
             <button class="btn-primary" style="flex:1;" onclick="addToCart('${esc(p.slug)}','${esc(v.sku)}',1,state.pdpCustomName,state.pdpGiftMsg)">
               Add to Bag · ${fmtInr(unitPrice)}
             </button>
-            <button class="btn-outline" onclick="toggleWishlist('${esc(p.slug)}')">${state.wishlist.includes(p.slug) ? "♥ Saved" : "♡ Save"}</button>
+            <button class="btn-outline" onclick="toggleWishlist('${esc(p.slug)}')">${state.wishlist.includes(p.slug) ? `${ic("heartFill", 14)} Saved` : `${ic("heart", 14)} Save`}</button>
           </div>
 
           <div class="card" style="padding:14px;">
-            <p style="font-size:12px;font-weight:600;margin-bottom:8px;">🚚 Check Indian PIN Code Delivery &amp; COD</p>
+            <p style="font-size:12px;font-weight:600;margin-bottom:8px;">${ic("truck", 14)} Check Indian PIN Code Delivery &amp; COD</p>
             <div style="display:flex;gap:8px;">
               <input id="pinInput" class="input" maxlength="6" placeholder="Enter 6-digit PIN (e.g. 400050)" />
               <button class="pill-btn" onclick="state.pdpPinResult=checkPin(document.getElementById('pinInput').value);render();">Check</button>
             </div>
-            ${state.pdpPinResult ? (state.pdpPinResult.serviceable ? `<p style="font-size:12px;color:var(--green);margin-top:8px;">✓ Delivers to <strong>${esc(state.pdpPinResult.city)}</strong> in <strong>${state.pdpPinResult.min}–${state.pdpPinResult.max} business days</strong> · UPI &amp; COD Available</p>` : `<p style="font-size:12px;color:#b91c1c;margin-top:8px;">Enter a valid 6-digit Indian PIN code.</p>`) : ""}
+            ${state.pdpPinResult ? (state.pdpPinResult.serviceable ? `<p style="font-size:12px;color:var(--green);margin-top:8px;">${ic("check", 13)} Delivers to <strong>${esc(state.pdpPinResult.city)}</strong> in <strong>${state.pdpPinResult.min}–${state.pdpPinResult.max} business days</strong> · UPI &amp; COD Available</p>` : `<p style="font-size:12px;color:#b91c1c;margin-top:8px;">Enter a valid 6-digit Indian PIN code.</p>`) : ""}
           </div>
         </div>
       </div>
@@ -942,7 +934,7 @@ function renderOrderReceipt(orderNum) {
   return `
     <div class="container section" style="max-width:780px;">
       <div class="card" style="text-align:center;margin-bottom:20px;">
-        <div style="font-size:38px;color:var(--green);">✓</div>
+        <div style="color:var(--green);margin-bottom:6px;">${(window.ic || (() => ""))("check", 34)}</div>
         <p class="eyebrow">Thank You For Shopping With Uphariq</p>
         <h1 class="editorial" style="font-size:36px;">Order #${esc(o.orderNumber)} Confirmed</h1>
         <p style="font-size:13px;color:#5b534b;margin-top:6px;">Status: <strong>${esc(o.status)}</strong> · Payment: <strong>${esc(o.paymentMethod)}</strong></p>
@@ -1170,7 +1162,7 @@ function renderAdmin() {
   const fullTabs = [
     ["overview", "Overview & Analytics"],
     ["products", "Products & Add Product CMS"],
-    ["personalization", "Personalization & Queue ✦"],
+    ["personalization", "Personalization & Queue"],
     ["operations", "POs, Transfers & Draft Orders"],
     ["bulk", "Bulk Editor & Metaobjects"],
     ["collections", `Smart Collections (${DATA.collections.length})`],
@@ -1290,10 +1282,11 @@ function renderAdmin() {
     savedIntg[key] = { connected: true, mode, vals, updatedAt: new Date().toISOString() };
     localStorage.setItem(LS_INTG, JSON.stringify(savedIntg));
     state.activeIntgKey = null;
-    toast(`✓ Connected (${mode})! Settings saved.`);
+    toast(`Connected (${mode})! Settings saved.`);
     render();
   };
 
+  const ic = window.ic || (() => "");
   let body = "";
   if (state.adminTab === "overview") {
     body = `
@@ -1307,7 +1300,7 @@ function renderAdmin() {
         <h3 style="margin-bottom:12px;">Shopify CMS, Bulk Editor &amp; 1-Click Integration Quick Actions</h3>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
           <button class="btn-primary" onclick="state.adminTab='products';state.editingProdSlug=null;render();">+ Add New Product</button>
-          <button class="btn-outline" onclick="state.adminTab='integrations';render();">⚡ Connect Razorpay / Shiprocket / Meta</button>
+          <button class="btn-outline" onclick="state.adminTab='integrations';render();">${ic("zap", 13)} Connect Razorpay / Shiprocket / Meta</button>
           <button class="btn-outline" onclick="state.adminTab='bulk';render();">Bulk Price/Stock Editor &amp; Metaobjects</button>
           <button class="btn-outline" onclick="state.adminTab='collections';state.editingColSlug=null;render();">+ Smart Collection</button>
           <button class="btn-outline" onclick="state.adminTab='blogs';state.editingBlogSlug=null;render();">+ Write Blog</button>
@@ -1358,7 +1351,7 @@ function renderAdmin() {
           </div>
         </div>
         <div class="grid-2" style="gap:10px;">
-          <label style="font-size:11px;font-weight:600;color:#5b534b;">Sizes / Variants (format: Size:Price) <button type="button" style="border:none;background:none;color:var(--accent);text-decoration:underline;font-size:11px;" onclick="document.getElementById('apVariants').value='8x12 Black:599, 8x12 Teak:649, 12x18 Black:849, 12x18 Teak:899';toast('4 Size x Finish matrix generated!');">⚡ Auto-Matrix</button><input id="apVariants" class="input" value="${esc(variantsStr)}" /></label>
+          <label style="font-size:11px;font-weight:600;color:#5b534b;">Sizes / Variants (format: Size:Price) <button type="button" style="border:none;background:none;color:var(--accent);text-decoration:underline;font-size:11px;" onclick="document.getElementById('apVariants').value='8x12 Black:599, 8x12 Teak:649, 12x18 Black:849, 12x18 Teak:899';toast('4 Size x Finish matrix generated!');">${ic("zap", 11)} Auto-Matrix</button><input id="apVariants" class="input" value="${esc(variantsStr)}" /></label>
           <label style="font-size:11px;font-weight:600;color:#5b534b;">Product Tags (comma separated)<input id="apTags" class="input" value="${esc((ep?.tags || ["Uphariq", "Wall Frame"]).join(", "))}" /></label>
         </div>
         <label style="font-size:11px;font-weight:600;color:#5b534b;">Short Summary<input id="apShort" class="input" placeholder="Museum-grade 300 GSM matte wall frame handcrafted in Jodhpur." value="${esc(ep?.shortDescription || "")}" /></label>
@@ -1435,7 +1428,7 @@ function renderAdmin() {
         <textarea id="acDesc" rows="2" class="textarea" placeholder="Collection Description">${esc(ec?.description || "")}</textarea>
         <div style="background:#f7f2eb;border:1px solid #e3d6c6;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <strong style="font-size:12px;">⚡ Shopify Smart Collection Auto-Rules</strong>
+            <strong style="font-size:12px;">${ic("zap", 13)} Shopify Smart Collection Auto-Rules</strong>
             <button type="button" class="pill-btn" style="background:var(--ink);color:#fff;" onclick="applySmartColRule()">Apply Smart Rule</button>
           </div>
           <div class="grid-3" style="gap:8px;align-items:center;">
@@ -1524,7 +1517,7 @@ function renderAdmin() {
     body = `
       <div class="card" style="display:flex;flex-direction:column;gap:14px;">
         <h3>Technical SEO, Sitemaps &amp; AI Discovery</h3>
-        <p style="font-size:13px;color:var(--green);">✓ SEO Health Score: <strong>98/100</strong> · ${DATA.products.length} indexable products · ${DATA.collections.length} collections · ${DATA.blogs.length} published guides</p>
+        <p style="font-size:13px;color:var(--green);">${ic("check", 14)} SEO Health Score: <strong>98/100</strong> · ${DATA.products.length} indexable products · ${DATA.collections.length} collections · ${DATA.blogs.length} published guides</p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <a href="./sitemap.xml" target="_blank" class="pill-btn">sitemap.xml ↗</a>
           <a href="./robots.txt" target="_blank" class="pill-btn">robots.txt ↗</a>
@@ -1542,7 +1535,7 @@ function renderAdmin() {
       <div class="card" style="background:var(--ink);color:var(--bg);margin-bottom:20px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
           <div>
-            <p class="eyebrow" style="color:var(--gold);margin-bottom:4px;">⚡ Guided 1-Click Integration Hub</p>
+            <p class="eyebrow" style="color:var(--gold);margin-bottom:4px;">${ic("zap", 13)} Guided 1-Click Integration Hub</p>
             <h2 style="font-size:20px;">Connect India D2C Stack in Minutes — Zero Developer Needed</h2>
             <p style="font-size:12.5px;color:#cfc5ba;">Click any essential app below for direct API-key links, 1-click Webhook/Feed copy &amp; instant validation.</p>
           </div>
@@ -1557,7 +1550,7 @@ function renderAdmin() {
             const st = savedIntg[k];
             if (!it) return "";
             return `<button onclick="state.activeIntgKey='${esc(k)}';render();" style="text-align:left;padding:12px;border-radius:14px;border:1px solid ${st?.connected ? "#4c9a64" : "#453e38"};background:${st?.connected ? "rgba(44,94,59,.3)" : "#2e2a26"};color:#fff;">
-              <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--gold);margin-bottom:4px;"><span>~${GH_INTG_GUIDES[k].mins} min</span><span>${st?.connected ? "✓ Connected" : "Setup →"}</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--gold);margin-bottom:4px;"><span>~${GH_INTG_GUIDES[k].mins} min</span><span>${st?.connected ? `${ic("check", 11)} Connected` : "Setup →"}</span></div>
               <div style="font-weight:700;font-size:13px;">${esc(it.name)}</div>
               <div style="font-size:11px;color:#cfc5ba;margin-top:2px;">${esc(GH_INTG_GUIDES[k].tag)}</div>
             </button>`;
@@ -1574,7 +1567,7 @@ function renderAdmin() {
             </div>
             <div style="display:flex;gap:8px;">
               <a href="${esc(activeGuide.url)}" target="_blank" class="btn-primary" style="padding:8px 14px;font-size:12px;">${esc(activeGuide.urlLabel)}</a>
-              <button class="pill-btn" onclick="state.activeIntgKey=null;render();">✕ Close</button>
+              <button class="pill-btn" onclick="state.activeIntgKey=null;render();">${ic("close", 12)} Close</button>
             </div>
           </div>
           <ol style="margin-left:18px;font-size:12.5px;color:#443e38;line-height:1.7;background:#f7f2eb;padding:12px 16px 12px 28px;border-radius:12px;">
@@ -1587,7 +1580,7 @@ function renderAdmin() {
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
             ${activeSaved?.connected ? `<button class="pill-btn" style="color:#b91c1c;" onclick="saveGhIntegration('${esc(activeIt.key)}','disconnect')">Disconnect App</button>` : `<span style="font-size:11px;color:#797068;">In full Next.js deployment, secrets encrypt with AES-256-GCM on PostgreSQL server.</span>`}
-            <button class="btn-primary" onclick="saveGhIntegration('${esc(activeIt.key)}','connect')">✓ Save &amp; Connect ${esc(activeIt.name)}</button>
+            <button class="btn-primary" onclick="saveGhIntegration('${esc(activeIt.key)}','connect')">${ic("check", 13)} Save &amp; Connect ${esc(activeIt.name)}</button>
           </div>
         </div>` : ""}
 
@@ -1623,8 +1616,8 @@ function renderAdmin() {
           <h1 style="font-size:22px;">${esc(fullTabs.find((t) => t[0] === state.adminTab)?.[1] || "Admin")}</h1>
           <div style="display:flex;align-items:center;gap:8px;">
             <button class="btn-primary" style="padding:8px 16px;font-size:12.5px;" onclick="state.adminTab='products';state.editingProdSlug=null;state.prodImgUpload='';render();">+ Add Product</button>
-            <button class="pill-btn" onclick="state.adminTab='integrations';render();">⚡ Integrations</button>
-            <a href="#/" class="pill-btn">← Storefront</a>
+            <button class="pill-btn" onclick="state.adminTab='integrations';render();">${ic("zap", 12)} Integrations</button>
+            <a href="#/" class="pill-btn">${ic("arrowLeft", 12)} Storefront</a>
           </div>
         </div>
         ${body}
@@ -1654,15 +1647,15 @@ function renderCartDrawer() {
       <div class="drawer">
         <div class="drawer-head">
           <strong>Your Uphariq Bag (${c.totalQty})</strong>
-          <button class="icon-btn" onclick="state.cartOpen=false;render();">✕</button>
+          <button class="icon-btn" onclick="state.cartOpen=false;render();" aria-label="Close bag">${ic("close", 16)}</button>
         </div>
         <div style="background:var(--linen);padding:10px 20px;font-size:12px;border-bottom:1px solid var(--border);">
-          ${rem === 0 && c.totalQty > 0 ? '<span style="color:var(--green);font-weight:600;">✓ You unlocked FREE pan-India shipping!</span>' : `Add <strong>${fmtInr(rem)}</strong> more for FREE shipping`}
+          ${rem === 0 && c.totalQty > 0 ? `<span style="color:var(--green);font-weight:600;display:inline-flex;align-items:center;gap:5px;">${ic("check", 13)} You unlocked FREE pan-India shipping!</span>` : `Add <strong>${fmtInr(rem)}</strong> more for FREE shipping`}
         </div>
         ${!t.expired ? `
         <div style="padding:10px 16px;background:linear-gradient(135deg,#fff1f2,#ffe4e6);border-bottom:2px solid #e11d48;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <div style="font-size:11.5px;font-weight:700;color:#881337;">
-            <span class="offer-ending-tag">🔥 OFFER ENDING</span>
+          <div style="font-size:11.5px;font-weight:700;color:#881337;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="offer-ending-tag" style="display:inline-flex;align-items:center;gap:4px;">${ic("flame", 12)} OFFER ENDING</span>
             <span>Use <strong>WELCOME10</strong> (10% OFF)</span>
           </div>
           <div class="offer-timer-box" style="font-size:12px;">
@@ -1742,13 +1735,13 @@ window.sendAi = function (text) {
 
 function renderAiWidget() {
   if (!state.aiOpen) {
-    return `<button class="ai-fab no-print" onclick="state.aiOpen=true;render();">✦ Gift Concierge</button>`;
+    return `<button class="ai-fab no-print" onclick="state.aiOpen=true;render();" style="display:inline-flex;align-items:center;gap:6px;">${ic("sparkles", 14)} Gift Concierge</button>`;
   }
   return `
     <div class="ai-box no-print">
       <div style="background:var(--ink);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;">
         <div><strong style="font-size:13px;">Uphariq Gift Concierge</strong><div style="font-size:10px;color:#c7bdb3;">Live 24-product catalog assistant</div></div>
-        <button style="background:none;border:none;color:#fff;font-size:16px;" onclick="state.aiOpen=false;render();">✕</button>
+        <button style="background:none;border:none;color:#fff;display:inline-flex;align-items:center;" onclick="state.aiOpen=false;render();" aria-label="Close Gift Concierge">${ic("close", 15)}</button>
       </div>
       <div style="flex:1;overflow-y:auto;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:10px;">
         ${state.aiMessages.map((m) => `
@@ -1781,7 +1774,7 @@ function renderMain() {
       <div class="container" style="padding-top:32px;">
         <div class="offer-timer-banner">
           <div>
-            <div style="margin-bottom:8px;"><span class="offer-alert-badge">🔥 OFFER ENDING SOON</span></div>
+            <div style="margin-bottom:8px;"><span class="offer-alert-badge" style="display:inline-flex;align-items:center;gap:5px;">${ic("flame", 12)} OFFER ENDING SOON</span></div>
             <h2 class="editorial" style="font-size:32px;line-height:1.15;margin-bottom:6px;">Save 10% + 15% Bundle Off Before Timer Ends</h2>
             <p style="font-size:13.5px;color:#ffe4e6;">Use code <strong style="color:#ffc669;">WELCOME10</strong> at checkout or buy 2+ frames for automatic 15% off.</p>
           </div>
@@ -1865,7 +1858,7 @@ function renderMain() {
     return `<div class="container section"><p class="eyebrow">Dispatched From Jodhpur, Rajasthan</p><h1 class="editorial" style="font-size:40px;margin-bottom:12px;">Pan-India Delivery &amp; City Guide</h1><p style="color:#5b534b;margin-bottom:24px;">All Uphariq orders ship in corner-protected packaging from Jodhpur within 24–48 hours. Free shipping above ₹499.</p><div class="grid-3">${cities.map(([c, t, p]) => `<div class="card"><h3>${c}</h3><p style="font-size:12px;color:var(--accent);font-weight:600;margin:4px 0;">Estimated Transit: ${t}</p><p style="font-size:12px;color:#797068;">Serviceable PINs: ${p} · UPI &amp; COD Supported</p></div>`).join("")}</div></div>`;
   }
   if (r === "/contact") {
-    return `<div class="container section" style="max-width:760px;"><h1 class="editorial" style="font-size:40px;margin-bottom:18px;">Contact Uphariq</h1><div class="card" style="line-height:2;"><p><strong>Uphariq Enterprises</strong></p><p>📍 Jodhpur, Rajasthan 342005, India</p><p>📞 +91 9166279396</p><p>✉ Uphariq@gmail.com</p><p>🕒 Mon–Sat, 10:00 AM – 7:00 PM IST</p></div></div>`;
+    return `<div class="container section" style="max-width:760px;"><h1 class="editorial" style="font-size:40px;margin-bottom:18px;">Contact Uphariq</h1><div class="card" style="line-height:2;"><p><strong>Uphariq Enterprises</strong></p><p style="display:flex;align-items:center;gap:8px;">${ic("pin", 14, "color:#96602c;")} Jodhpur, Rajasthan 342005, India</p><p style="display:flex;align-items:center;gap:8px;">${ic("phone", 14, "color:#96602c;")} +91 9166279396</p><p style="display:flex;align-items:center;gap:8px;">${ic("mail", 14, "color:#96602c;")} Uphariq@gmail.com</p><p style="display:flex;align-items:center;gap:8px;">${ic("clock", 14, "color:#96602c;")} Mon–Sat, 10:00 AM – 7:00 PM IST</p></div></div>`;
   }
   if (r === "/customize") return typeof window.renderGhCustomizeHub === "function" ? window.renderGhCustomizeHub() : renderHome();
   if (r === "/customize/crossword") return typeof window.renderGhCrosswordCustomizer === "function" ? window.renderGhCrosswordCustomizer() : renderHome();

@@ -333,13 +333,14 @@
         notVerified && [`${notVerified} of ${ints.length} apps are not verified — analytics, payments and messaging run in demo mode`, "info"],
         pendingReturns.length && [`${pendingReturns.length} returns need action`, "warn"],
       ].filter(Boolean);
+      const ic0 = window.ic || (() => "");
       const qa = [
-        ["＋ Add product", () => S.go("products", { edit: "new" })],
-        ["▤ Create draft order", () => S.go("drafts", { edit: "new" })],
-        ["✎ Write blog post", () => S.go("blogs", { edit: "new" })],
-        ["▣ Customize theme", () => S.go("theme-editor")],
-        ["⧉ Connect apps", () => S.go("apps")],
-        ["% Create discount", () => S.go("discounts", { edit: "new" })],
+        ["tag", "Add product", () => S.go("products", { edit: "new" })],
+        ["orders", "Create draft order", () => S.go("drafts", { edit: "new" })],
+        ["edit", "Write blog post", () => S.go("blogs", { edit: "new" })],
+        ["layout", "Customize theme", () => S.go("theme-editor")],
+        ["grid", "Connect apps", () => S.go("apps")],
+        ["percent", "Create discount", () => S.go("discounts", { edit: "new" })],
       ];
       const body = `
         <div class="sh-kpi-strip st-ops-kpis" style="margin-bottom:14px">
@@ -353,7 +354,7 @@
         <div class="st-layout">
           <div>
             ${S.card("Things to do", todo.map(([n, label, cta, run]) => `<div class="st-ops-todo"><span><b>${n}</b>${esc(label)}</span>${n ? `<button class="sh-btn" onclick="${S.on(run)}">${esc(cta)}</button>` : `<span class="st-muted">All clear</span>`}</div>`).join(""))}
-            ${S.card("Quick actions", `<div class="st-ops-qa">${qa.map(([l, run]) => `<button onclick="${S.on(run)}">${esc(l)}</button>`).join("")}</div>`)}
+            ${S.card("Quick actions", `<div class="st-ops-qa">${qa.map(([icName, l, run]) => `<button onclick="${S.on(run)}">${ic0(icName, 13)} ${esc(l)}</button>`).join("")}</div>`)}
             ${S.card("Business recommendations", recs.length ? recs.map(([t, cta, run]) => `<div class="st-ops-todo"><span>${esc(t)}</span><button class="sh-btn" onclick="${S.on(run)}">${esc(cta)}</button></div>`).join("") : empty("Nothing to recommend right now", "Your catalog passes the basic checks."))}
             ${S.card("Recent activity", activity.length ? `<ul class="st-ops-tl">${activity.map((a) => `<li>${esc(a.action)}${a.detail ? ` — <span class="st-muted">${esc(String(a.detail).slice(0, 90))}</span>` : ""}<small>${S.date(a.at)}</small></li>`).join("")}</ul>` : empty("No activity yet", "Actions you take in Studio appear here."))}
           </div>
@@ -480,7 +481,7 @@
       .map((i) => {
         const hit = findBySku(i.sku);
         const img = hit ? hit.v.imageUrl || productImg(hit.p) : "";
-        return `<tr><td><div class="st-ops-row" style="align-items:flex-start;flex-wrap:nowrap">${img ? `<img class="sh-thumb" src="${esc(img)}" width="40" height="40" alt="" style="object-fit:cover"/>` : ""}<div><strong>${esc(i.title)}</strong><div class="st-muted">${esc(i.variant)}${i.sku ? " · " + esc(i.sku) : ""}</div>${Object.keys(i.personalization).length ? Object.entries(i.personalization).map(([k, v]) => `<div class="st-ops-pers">✧ ${esc(titleCase(k.replace(/([A-Z])/g, " $1")))}: ${esc(v)}</div>`).join(" ") : ""}</div></div></td><td>${S.inr(i.price)}</td><td>${i.qty}</td><td style="text-align:right">${S.inr(i.total)}</td></tr>`;
+        return `<tr><td><div class="st-ops-row" style="align-items:flex-start;flex-wrap:nowrap">${img ? `<img class="sh-thumb" src="${esc(img)}" width="40" height="40" alt="" style="object-fit:cover"/>` : ""}<div><strong>${esc(i.title)}</strong><div class="st-muted">${esc(i.variant)}${i.sku ? " · " + esc(i.sku) : ""}</div>${Object.keys(i.personalization).length ? Object.entries(i.personalization).map(([k, v]) => `<div class="st-ops-pers">${(window.ic || (() => ""))("sparkles", 12)} ${esc(titleCase(k.replace(/([A-Z])/g, " $1")))}: ${esc(v)}</div>`).join(" ") : ""}</div></div></td><td>${S.inr(i.price)}</td><td>${i.qty}</td><td style="text-align:right">${S.inr(i.total)}</td></tr>`;
       })
       .join("")}</tbody></table>`;
     const main = `
@@ -491,7 +492,7 @@
         <div class="st-ops-row" style="justify-content:flex-end;margin-top:10px">${o.paymentStatus === "pending" && !o.cancelled ? S.btn("Mark as paid", S.on(() => { patchMeta(no, (m) => { m.paymentStatus = "paid"; (m.timeline = m.timeline || []).push({ title: `Payment of ${S.inr(o.total)} marked as received (${o.paymentMethod})`, createdAt: now(), actor: "Owner" }); }); toastLog("Marked as paid", "Order marked paid", no); S.rerender(); }), "primary") : ""}${paid && refundable > 0 ? S.btn("Refund", S.on(refund)) : ""}</div>`, payPill(o.paymentStatus))}
       ${o.refunds.length ? S.card("Refunds", `<table class="sh-table"><tr><th>Date</th><th>Amount</th><th>Reason</th><th>Restocked</th></tr>${o.refunds.map((r) => `<tr><td>${S.date(r.at)}</td><td>${S.inr(r.amount)}</td><td>${esc(r.reason)}</td><td>${r.restock ? (r.restocked || 0) + " items" : "No"}</td></tr>`).join("")}</table>`) : ""}
       ${ret.length ? S.card("Returns", ret.map((r) => `<div class="st-list-row"><button class="st-btn-plain" onclick="${S.on(() => S.go("returns", { edit: r.id }))}">${esc(r.number)}</button>${S.pill(titleCase(r.status))}</div>`).join("")) : ""}
-      ${S.card("Timeline", `<div class="st-ops-row" style="margin-bottom:12px;flex-wrap:nowrap"><input class="sh-input" id="${commentId}" placeholder="Leave a comment…" style="flex:1"/>${S.btn("Post", S.on(() => { const v = (document.getElementById(commentId).value || "").trim(); if (!v) return; addTimeline(no, "💬 " + v); S.rerender(); }), "primary")}</div><ul class="st-ops-tl">${o.timeline.map((t) => `<li>${esc(t.title)}<small>${S.date(t.createdAt)} · ${esc(t.actor || "")}</small></li>`).join("") || "<li>No events yet</li>"}</ul>`)}`;
+      ${S.card("Timeline", `<div class="st-ops-row" style="margin-bottom:12px;flex-wrap:nowrap"><input class="sh-input" id="${commentId}" placeholder="Leave a comment…" style="flex:1"/>${S.btn("Post", S.on(() => { const v = (document.getElementById(commentId).value || "").trim(); if (!v) return; addTimeline(no, "Note: " + v); S.rerender(); }), "primary")}</div><ul class="st-ops-tl">${o.timeline.map((t) => `<li>${esc(window.stripLeadEmoji ? window.stripLeadEmoji(t.title) : t.title)}<small>${S.date(t.createdAt)} · ${esc(t.actor || "")}</small></li>`).join("") || "<li>No events yet</li>"}</ul>`)}`;
     const a = o.address;
     const side = `
       ${S.card("Notes", `<textarea class="sh-input" id="ops-order-notes" rows="3" placeholder="No notes from customer">${esc(o.notes)}</textarea><div style="margin-top:8px;text-align:right">${S.btn("Save note", S.on(() => { patchMeta(no, (m) => { m.notes = document.getElementById("ops-order-notes").value; }); S.toast("Note saved"); }))}</div>`)}
@@ -624,7 +625,7 @@
       ? `<div class="st-ops-line" style="font-weight:600;color:#626E79"><span>Product</span><span>Qty</span><span>Price</span><span style="text-align:right">Total</span><span></span></div>${t.lines
           .map((l, idx) => {
             const it = d.items[idx];
-            return `<div class="st-ops-line"><span><strong>${esc(l.title)}</strong><br><span class="st-ops-mini">${esc(l.variant)}${l.sku ? " · " + esc(l.sku) : ""}${l.taxable === false ? " · not taxable" : ""}</span>${!ro && !l.custom ? `<br><input class="st-ops-small-input" id="ops-dl-pers-${idx}" placeholder="Personalisation (name/date/message)" value="${esc((it.personalization && it.personalization.customName) || "")}" oninput="${S.on((e) => { it.personalization = e.target.value ? { customName: e.target.value } : {}; S.markDirty(); })}"/>` : l.personalization && l.personalization.customName ? `<div class="st-ops-pers">✧ ${esc(l.personalization.customName)}</div>` : ""}</span>
+            return `<div class="st-ops-line"><span><strong>${esc(l.title)}</strong><br><span class="st-ops-mini">${esc(l.variant)}${l.sku ? " · " + esc(l.sku) : ""}${l.taxable === false ? " · not taxable" : ""}</span>${!ro && !l.custom ? `<br><input class="st-ops-small-input" id="ops-dl-pers-${idx}" placeholder="Personalisation (name/date/message)" value="${esc((it.personalization && it.personalization.customName) || "")}" oninput="${S.on((e) => { it.personalization = e.target.value ? { customName: e.target.value } : {}; S.markDirty(); })}"/>` : l.personalization && l.personalization.customName ? `<div class="st-ops-pers">${(window.ic || (() => ""))("sparkles", 12)} ${esc(l.personalization.customName)}</div>` : ""}</span>
               <span>${ro ? l.qty : `<input class="st-ops-small-input" id="ops-dl-q-${idx}" type="number" min="1" value="${esc(it.qty)}" oninput="${S.on((e) => { it.qty = Math.max(1, num(e.target.value) || 1); touch(); })}"/>`}</span>
               <span>${ro || (!l.custom && !d.lockPrices) ? S.inr(l.price) : `<input class="st-ops-small-input" id="ops-dl-p-${idx}" type="number" min="0" step="0.01" value="${esc(it.price)}" oninput="${S.on((e) => { it.price = num(e.target.value); touch(); })}"/>`}</span>
               <span style="text-align:right">${S.inr(l.total)}</span>
@@ -636,7 +637,7 @@
     const opt = { live: true };
     const main = `
       ${ro ? `<div class="st-notice st-notice-live">Completed — converted to order <button class="st-btn-plain" onclick="${S.on(() => S.go("orders", { edit: d.orderNumber }))}"><b>${esc(d.orderNumber)}</b></button> on ${S.date(d.completedAt)}. This draft is now read-only.</div>` : ""}
-      ${S.card("Products", `${linesHtml}${ro ? "" : `<div class="st-ops-row" style="margin-top:10px">${S.btn("＋ Add product", S.on(addCatalog))}${S.btn("＋ Add custom item", S.on(addCustom))}</div>`}`, ro ? "" : F.sw(d.lockPrices, (v) => { d.lockPrices = v; touch(); }, "Lock prices"))}
+      ${S.card("Products", `${linesHtml}${ro ? "" : `<div class="st-ops-row" style="margin-top:10px">${S.btn("+ Add product", S.on(addCatalog))}${S.btn("+ Add custom item", S.on(addCustom))}</div>`}`, ro ? "" : F.sw(d.lockPrices, (v) => { d.lockPrices = v; touch(); }, "Lock prices"))}
       ${ro ? "" : `<p class="st-muted" style="margin:-6px 0 12px">Lock prices keeps the line prices you set; when unlocked, catalog items always use the current catalog price.</p>`}
       ${S.card("Payment", `<div class="st-grid-2">${F.sel(d.discount, "type", "Discount", [["none", "No discount"], ["fixed", "Fixed amount (₹)"], ["percent", "Percentage (%)"]], { prefix: "dd", disabled: ro })}${d.discount.type !== "none" ? F.num(d.discount, "value", d.discount.type === "percent" ? "Discount %" : "Discount ₹", { prefix: "dd", disabled: ro, ...opt }) : "<span></span>"}</div>
         ${d.discount.type !== "none" ? F.text(d.discount, "reason", "Reason (shown to customer)", { prefix: "dd", disabled: ro, placeholder: "e.g. Bulk corporate gifting" }) : ""}
@@ -724,7 +725,7 @@
   const abandonedOpen = (a) => S.modal({
     title: a.source === "browser" ? "Current browser cart" : "Abandoned checkout · " + (a.email || a.name || a.id),
     wide: true,
-    body: `<table class="sh-table"><tr><th>Item</th><th>Qty</th><th>Price</th></tr>${a.items.map((i) => `<tr><td>${esc(i.title)}<div class="st-muted">${esc(i.variant)}${i.customName ? " · ✧ " + esc(i.customName) : ""}</div></td><td>${i.qty}</td><td>${S.inr(i.price)}</td></tr>`).join("")}</table><p style="margin:10px 0"><strong>Value ${S.inr(a.value)}</strong></p>
+    body: `<table class="sh-table"><tr><th>Item</th><th>Qty</th><th>Price</th></tr>${a.items.map((i) => `<tr><td>${esc(i.title)}<div class="st-muted">${esc(i.variant)}${i.customName ? ` · ${(window.ic || (() => ""))("sparkles", 11)} ` + esc(i.customName) : ""}</div></td><td>${i.qty}</td><td>${S.inr(i.price)}</td></tr>`).join("")}</table><p style="margin:10px 0"><strong>Value ${S.inr(a.value)}</strong></p>
       ${S.copyBox(recoveryLink(a), "Recovery link")}
       <label class="st-field" style="margin-top:10px"><span class="sh-label">Message template</span><textarea class="sh-input" rows="4" id="ops-ab-msg">${esc(recoveryMsg(a))}</textarea></label>
       <div class="st-ops-row">${a.phone ? `<a class="sh-btn" target="_blank" rel="noopener" href="https://wa.me/${esc(String(a.phone).replace(/\D/g, ""))}?text=${encodeURIComponent(recoveryMsg(a))}">Open WhatsApp ↗</a>` : `<span class="st-muted">No phone captured — WhatsApp unavailable</span>`}${a.email ? `<a class="sh-btn" href="mailto:${esc(a.email)}?subject=${encodeURIComponent("You left something in your Uphariq cart")}&body=${encodeURIComponent(recoveryMsg(a))}">Email template ↗</a>` : ""}${S.btn("Copy message", S.on(() => S.copy(document.getElementById("ops-ab-msg").value)))}</div>`,
@@ -919,9 +920,10 @@
       const card = (c) => {
         const i = STAGES.indexOf(c.stage);
         const overdue = c.due && c.due < today && c.stage !== "Shipped";
-        return `<div class="st-kcard" data-job="${esc(c.id)}"><strong>${esc(c.title)}</strong>${c.items ? `<div class="st-ops-mini" style="white-space:pre-line;margin-top:4px">${esc(c.items.slice(0, 220))}</div>` : ""}${c.proof ? `<img class="st-ops-proof" src="${esc(c.proof)}" alt="Design proof" width="200" height="80" loading="lazy"/>` : ""}${c.notes ? `<div class="st-ops-mini" style="margin-top:4px">📝 ${esc(c.notes.slice(0, 100))}</div>` : ""}
-          <div class="st-ops-kmeta"><span>${c.staff ? "👤 " + esc(c.staff) : "Unassigned"}</span><span style="${overdue ? "color:#B83838;font-weight:700" : ""}">${c.due ? (overdue ? "Overdue " : "Due ") + esc(shortDate(c.due)) : ""}</span></div>
-          <div class="st-ops-kbtns"><button ${i <= 0 ? "disabled" : ""} title="Move left" onclick="${S.on(() => moveCard(c.id, -1))}">←</button><button ${i >= STAGES.length - 1 ? "disabled" : ""} title="Move right" onclick="${S.on(() => moveCard(c.id, 1))}">→</button><button onclick="${S.on(() => editCard(c))}">Edit</button>${c.orderNumber ? `<button onclick="${S.on(() => S.go("orders", { edit: c.orderNumber }))}">Order</button>` : ""}</div></div>`;
+        const ic0 = window.ic || (() => "");
+        return `<div class="st-kcard" data-job="${esc(c.id)}"><strong>${esc(c.title)}</strong>${c.items ? `<div class="st-ops-mini" style="white-space:pre-line;margin-top:4px">${esc(c.items.slice(0, 220))}</div>` : ""}${c.proof ? `<img class="st-ops-proof" src="${esc(c.proof)}" alt="Design proof" width="200" height="80" loading="lazy"/>` : ""}${c.notes ? `<div class="st-ops-mini" style="margin-top:4px">${ic0("fileText", 12)} ${esc(c.notes.slice(0, 100))}</div>` : ""}
+          <div class="st-ops-kmeta"><span>${c.staff ? `${ic0("users", 12)} ` + esc(c.staff) : "Unassigned"}</span><span style="${overdue ? "color:#B83838;font-weight:700" : ""}">${c.due ? (overdue ? "Overdue " : "Due ") + esc(shortDate(c.due)) : ""}</span></div>
+          <div class="st-ops-kbtns"><button ${i <= 0 ? "disabled" : ""} title="Move left" onclick="${S.on(() => moveCard(c.id, -1))}">${ic0("arrowLeft", 12)}</button><button ${i >= STAGES.length - 1 ? "disabled" : ""} title="Move right" onclick="${S.on(() => moveCard(c.id, 1))}">${ic0("arrowRight", 12)}</button><button onclick="${S.on(() => editCard(c))}">Edit</button>${c.orderNumber ? `<button onclick="${S.on(() => S.go("orders", { edit: c.orderNumber }))}">Order</button>` : ""}</div></div>`;
       };
       const boardHtml = `<div class="st-kanban">${STAGES.map((s) => { const cs = board.filter((c) => c.stage === s); return `<div class="st-kcol"><h3><span>${esc(s)}</span><span class="st-muted">${cs.length}</span></h3>${cs.map(card).join("") || `<div class="st-ops-mini">No jobs</div>`}</div>`; }).join("")}</div>`;
       const listHtml = S.table({
@@ -945,8 +947,8 @@
       return S.page({
         title: "Production queue",
         subtitle: "Personalised orders flow from design proof to dispatch. Orders with personalisation details are added automatically.",
-        actions: `${S.btn(view === "board" ? "List view" : "Board view", S.on(() => S.setParam("view", view === "board" ? "list" : "board")))}${S.btn("＋ Manual job", S.on(() => editCard(null)), "primary")}`,
-        body: `<div class="sh-kpi-strip st-ops-kpis" style="margin-bottom:14px">${kpi("Open jobs", board.filter((c) => c.stage !== "Shipped").length)}${kpi("Awaiting approval", board.filter((c) => c.stage === "Awaiting approval").length)}${kpi("Overdue", board.filter((c) => c.due && c.due < today && c.stage !== "Shipped").length)}${kpi("Shipped", board.filter((c) => c.stage === "Shipped").length)}</div>${view === "board" ? (board.length ? boardHtml : S.card("", empty("No production jobs yet", "Orders with personalised items appear here automatically; use ＋ Manual job for phone/WhatsApp or corporate work.", S.btn("＋ Manual job", S.on(() => editCard(null)), "primary")))) : listHtml}`,
+        actions: `${S.btn(view === "board" ? "List view" : "Board view", S.on(() => S.setParam("view", view === "board" ? "list" : "board")))}${S.btn("+ Manual job", S.on(() => editCard(null)), "primary")}`,
+        body: `<div class="sh-kpi-strip st-ops-kpis" style="margin-bottom:14px">${kpi("Open jobs", board.filter((c) => c.stage !== "Shipped").length)}${kpi("Awaiting approval", board.filter((c) => c.stage === "Awaiting approval").length)}${kpi("Overdue", board.filter((c) => c.due && c.due < today && c.stage !== "Shipped").length)}${kpi("Shipped", board.filter((c) => c.stage === "Shipped").length)}</div>${view === "board" ? (board.length ? boardHtml : S.card("", empty("No production jobs yet", "Orders with personalised items appear here automatically; use + Manual job for phone/WhatsApp or corporate work.", S.btn("+ Manual job", S.on(() => editCard(null)), "primary")))) : listHtml}`,
       });
     },
   });
@@ -1031,8 +1033,8 @@
     };
     const lines = po.items.length ? `<div class="st-ops-line" style="font-weight:600;color:#626E79"><span>Product</span><span>Qty</span><span>Unit cost ₹</span><span style="text-align:right">Total</span><span></span></div>${po.items.map((it, idx) => `<div class="st-ops-line"><span><strong>${esc(it.title)}</strong><br><span class="st-ops-mini">${esc(it.variant)} · ${esc(it.sku)}${!editable ? ` · received ${num(it.received)}/${it.qty}` : ""}</span></span><span>${editable ? `<input class="st-ops-small-input" type="number" min="1" id="ops-pol-q-${idx}" value="${it.qty}" oninput="${S.on((e) => { it.qty = Math.max(1, Math.floor(num(e.target.value)) || 1); touch(); })}"/>` : it.qty}</span><span>${editable ? `<input class="st-ops-small-input" type="number" min="0" step="0.01" id="ops-pol-c-${idx}" value="${it.cost}" oninput="${S.on((e) => { it.cost = num(e.target.value); touch(); })}"/>` : S.inr(it.cost)}</span><span style="text-align:right">${S.inr(num(it.qty) * num(it.cost))}</span><span>${editable ? `<button class="st-icon-btn" title="Remove" onclick="${S.on(() => { po.items.splice(idx, 1); touch(); })}">×</button>` : ""}</span></div>`).join("")}` : empty("No items", "Add product variants you're ordering from the supplier.");
     const main = `
-      ${S.card("Supplier & destination", `<div class="st-grid-2"><div>${F.sel(po, "supplierId", "Supplier", [["", sups.length ? "Select supplier…" : "No suppliers yet"], ...sups.map((s) => [s.id, s.name])], { prefix: "po", disabled: !editable })}${editable ? S.btn("＋ Add supplier", S.on(() => addSupplierModal((s) => { po.supplierId = s.id; touch(); })), "plain") : ""}${sup ? `<div class="st-muted" style="margin-top:6px">${esc([sup.contact, sup.phone, sup.email, sup.gstin && "GSTIN " + sup.gstin].filter(Boolean).join(" · "))}</div>` : ""}</div><div>${F.sel(po, "destination", "Destination", LOCATIONS, { prefix: "po", disabled: !editable })}</div></div>`)}
-      ${S.card("Products", `${lines}${editable ? `<div style="margin-top:10px">${S.btn("＋ Add products", S.on(() => pickVariant(({ p, v, qty }) => { const ex = po.items.find((i) => i.sku === v.sku); if (ex) ex.qty += qty; else po.items.push({ sku: v.sku, title: p.title, variant: v.title, qty, cost: num(v.costPrice) || 0, received: 0 }); touch(); }, { title: "Add products to purchase order", cost: true })))}</div>` : ""}`)}
+      ${S.card("Supplier & destination", `<div class="st-grid-2"><div>${F.sel(po, "supplierId", "Supplier", [["", sups.length ? "Select supplier…" : "No suppliers yet"], ...sups.map((s) => [s.id, s.name])], { prefix: "po", disabled: !editable })}${editable ? S.btn("+ Add supplier", S.on(() => addSupplierModal((s) => { po.supplierId = s.id; touch(); })), "plain") : ""}${sup ? `<div class="st-muted" style="margin-top:6px">${esc([sup.contact, sup.phone, sup.email, sup.gstin && "GSTIN " + sup.gstin].filter(Boolean).join(" · "))}</div>` : ""}</div><div>${F.sel(po, "destination", "Destination", LOCATIONS, { prefix: "po", disabled: !editable })}</div></div>`)}
+      ${S.card("Products", `${lines}${editable ? `<div style="margin-top:10px">${S.btn("+ Add products", S.on(() => pickVariant(({ p, v, qty }) => { const ex = po.items.find((i) => i.sku === v.sku); if (ex) ex.qty += qty; else po.items.push({ sku: v.sku, title: p.title, variant: v.title, qty, cost: num(v.costPrice) || 0, received: 0 }); touch(); }, { title: "Add products to purchase order", cost: true })))}</div>` : ""}`)}
       ${S.card("Cost summary", `<div class="st-grid-2">${F.num(po, "taxPct", "Tax % (GST on purchase)", { prefix: "po", live: true, disabled: !editable })}${F.num(po, "shipping", "Shipping / freight ₹", { prefix: "po", live: true, disabled: !editable })}</div><table class="st-ops-sum"><tr><td>Subtotal (${t.qty} units)</td><td>${S.inr(t.sub)}</td></tr><tr><td>Tax</td><td>${S.inr(t.tax)}</td></tr><tr><td>Shipping</td><td>${S.inr(po.shipping)}</td></tr><tr class="tot"><td>Total</td><td>${S.inr(t.total)}</td></tr></table>`)}
       ${(po.receipts || []).length ? S.card("Receive history", `<table class="sh-table"><tr><th>Date</th><th>Items</th></tr>${po.receipts.map((r) => `<tr><td>${S.date(r.at)}</td><td>${r.lines.map((l) => `${l.qty}× ${esc(l.title.slice(0, 40))} (${esc(l.sku)})`).join("<br>")}</td></tr>`).join("")}</table>`) : ""}`;
     const side = `
@@ -1099,7 +1101,7 @@
       actions: `${editable ? S.btn("Mark in transit", S.on(() => { if (!tr.items.length) return S.toast("Add items first"); setStatus("in transit", "Shipped — in transit"); })) : ""}${tr.status === "in transit" ? S.btn("Receive transfer", S.on(() => setStatus("received", "Received at " + tr.destination)), "primary") : ""}${S.btn("Save", "Studio.saveCurrent()", "primary")}`,
       body: `<div class="st-layout"><div>
         ${S.card("Locations", `<div class="st-grid-2">${F.sel(tr, "origin", "Origin", LOCATIONS, { prefix: "tr", disabled: !editable })}${F.sel(tr, "destination", "Destination", LOCATIONS, { prefix: "tr", disabled: !editable })}</div>`)}
-        ${S.card("Products", `${tr.items.length ? tr.items.map((it, idx) => `<div class="st-list-row"><span><strong>${esc(it.title)}</strong><br><span class="st-ops-mini">${esc(it.variant)} · ${esc(it.sku)}</span></span><span class="st-ops-row">${editable ? `<input class="st-ops-small-input" style="width:80px" type="number" min="1" id="ops-trq-${idx}" value="${it.qty}" oninput="${S.on((e) => { it.qty = Math.max(1, Math.floor(num(e.target.value)) || 1); S.markDirty(); })}"/><button class="st-icon-btn" onclick="${S.on(() => { tr.items.splice(idx, 1); touch(); })}">×</button>` : it.qty + " units"}</span></div>`).join("") : empty("No items", "Add the variants you're moving.")}${editable ? `<div style="margin-top:10px">${S.btn("＋ Add products", S.on(() => pickVariant(({ p, v, qty }) => { const ex = tr.items.find((i) => i.sku === v.sku); if (ex) ex.qty += qty; else tr.items.push({ sku: v.sku, title: p.title, variant: v.title, qty }); touch(); }, { title: "Add products to transfer" })))}</div>` : ""}`)}
+        ${S.card("Products", `${tr.items.length ? tr.items.map((it, idx) => `<div class="st-list-row"><span><strong>${esc(it.title)}</strong><br><span class="st-ops-mini">${esc(it.variant)} · ${esc(it.sku)}</span></span><span class="st-ops-row">${editable ? `<input class="st-ops-small-input" style="width:80px" type="number" min="1" id="ops-trq-${idx}" value="${it.qty}" oninput="${S.on((e) => { it.qty = Math.max(1, Math.floor(num(e.target.value)) || 1); S.markDirty(); })}"/><button class="st-icon-btn" onclick="${S.on(() => { tr.items.splice(idx, 1); touch(); })}">×</button>` : it.qty + " units"}</span></div>`).join("") : empty("No items", "Add the variants you're moving.")}${editable ? `<div style="margin-top:10px">${S.btn("+ Add products", S.on(() => pickVariant(({ p, v, qty }) => { const ex = tr.items.find((i) => i.sku === v.sku); if (ex) ex.qty += qty; else tr.items.push({ sku: v.sku, title: p.title, variant: v.title, qty }); touch(); }, { title: "Add products to transfer" })))}</div>` : ""}`)}
         <div class="st-notice">The static demo tracks a single stock pool per variant, so transfers record movement history only. Per-location stock is kept by the production build.</div>
       </div><div>
         ${S.card("Details", `${F.text(tr, "expected", "Expected arrival", { prefix: "tr", type: "date" })}${F.area(tr, "notes", "Notes", { prefix: "tr" })}`)}
@@ -1213,7 +1215,7 @@
     S.log("Reviews moderated", `${rows.length} × ${JSON.stringify(patch).slice(0, 60)}`);
     S.rerender();
   };
-  const stars = (n) => `<span style="color:#A26416;letter-spacing:1px">${"★".repeat(Math.round(n))}${"☆".repeat(5 - Math.round(n))}</span>`;
+  const stars = (n) => `<span style="color:#A26416">${window.starsSvg ? window.starsSvg(n, 13) : `${Math.round(n)}/5`}</span>`;
   const reviewModal = (r) => S.modal({
     title: `Review · ${r.author}`,
     wide: true,
@@ -1225,11 +1227,12 @@
     render: () => {
       const rows = reviewRows();
       const avg = rows.length ? rows.reduce((s, r) => s + r.rating, 0) / rows.length : 0;
+      const ic0 = window.ic || (() => "");
       return S.page({
         title: "Product reviews",
         subtitle: "Real reviews imported with the catalog. Reviews are never generated — collect more with a post-purchase review request automation.",
         actions: S.btn("Set up review requests", S.on(() => S.go("automations"))),
-        body: `<div class="sh-kpi-strip st-ops-kpis" style="margin-bottom:14px">${kpi("Reviews", rows.length)}${kpi("Average rating", rows.length ? avg.toFixed(2) + " ★" : "—")}${kpi("Products with reviews", new Set(rows.map((r) => r.slug)).size + " / " + products().length)}${kpi("Pending / hidden", rows.filter((r) => r.status !== "published").length)}</div>${S.table({
+        body: `<div class="sh-kpi-strip st-ops-kpis" style="margin-bottom:14px">${kpi("Reviews", rows.length)}${kpi("Average rating", rows.length ? `${avg.toFixed(2)} / 5` : "—")}${kpi("Products with reviews", new Set(rows.map((r) => r.slug)).size + " / " + products().length)}${kpi("Pending / hidden", rows.filter((r) => r.status !== "published").length)}</div>${S.table({
           id: "reviews", noun: "reviews", rows, rowKey: (r) => r.id,
           columns: [
             { key: "title", label: "Review", render: (r) => `<strong>${esc(r.title || r.body.slice(0, 40))}</strong>${r.featured ? " " + S.pill("Featured", "info") : ""}<div class="st-muted">${esc(r.body.slice(0, 90))}…</div>` },
@@ -1239,11 +1242,11 @@
             { key: "status", label: "Status", render: (r) => S.pill(titleCase(r.status)), text: (r) => r.status },
             { key: "verified", label: "Verified", render: (r) => (r.verified ? "Yes" : "No") },
             { key: "source", label: "Source" },
-            { key: "reply", label: "Reply", render: (r) => (r.reply ? "✓ Replied" : "—"), text: (r) => r.reply },
+            { key: "reply", label: "Reply", render: (r) => (r.reply ? `${ic0("check", 12)} Replied` : "—"), text: (r) => r.reply },
           ],
           filters: [
             { key: "status", label: "Status", options: [["published", "Published"], ["pending", "Pending"], ["hidden", "Hidden"]], test: (r, v) => r.status === v },
-            { key: "rating", label: "Rating", options: [["5", "5 ★"], ["4", "4 ★"], ["3", "3 ★"], ["low", "1–2 ★"]], test: (r, v) => (v === "low" ? r.rating <= 2 : r.rating === Number(v)) },
+            { key: "rating", label: "Rating", options: [["5", "5 stars"], ["4", "4 stars"], ["3", "3 stars"], ["low", "1–2 stars"]], test: (r, v) => (v === "low" ? r.rating <= 2 : r.rating === Number(v)) },
           ],
           search: (r) => [r.title, r.body, r.author, r.product].join(" "),
           presetViews: [{ name: "Pending", filters: { status: "pending" } }, { name: "Low ratings", filters: { rating: "low" } }],

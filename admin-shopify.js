@@ -18,6 +18,7 @@
   };
 
   window.shVisualEditorHtml = function (editorId, contentHtml, placeholder, minH) {
+    const ic = window.ic || (() => "");
     return `
       <div class="sh-rte">
         <div class="sh-rte-bar">
@@ -38,14 +39,14 @@
           <span class="sh-rte-sep"></span>
           <button type="button" class="sh-rte-btn" onclick="shRteExec('${editorId}','insertUnorderedList')" title="Bullet List">• List</button>
           <button type="button" class="sh-rte-btn" onclick="shRteExec('${editorId}','insertOrderedList')" title="Numbered List">1. List</button>
-          <button type="button" class="sh-rte-btn" onclick="shRteExec('${editorId}','formatBlock','blockquote')" title="Quote">❝</button>
+          <button type="button" class="sh-rte-btn" onclick="shRteExec('${editorId}','formatBlock','blockquote')" title="Quote">${ic("quote", 13)}</button>
           <button type="button" class="sh-rte-btn" onclick="shRteExec('${editorId}','insertHorizontalRule')" title="Divider">—</button>
           <span class="sh-rte-sep"></span>
-          <button type="button" class="sh-rte-btn" onclick="shRteLink('${editorId}')" title="Insert Link">🔗</button>
-          <button type="button" class="sh-rte-btn" onclick="shRteImg('${editorId}')" title="Insert Image">🖼</button>
+          <button type="button" class="sh-rte-btn" onclick="shRteLink('${editorId}')" title="Insert Link">${ic("link", 14)}</button>
+          <button type="button" class="sh-rte-btn" onclick="shRteImg('${editorId}')" title="Insert Image">${ic("image", 14)}</button>
           <span class="sh-rte-sep"></span>
-          <button type="button" class="sh-rte-btn" onclick="shRteExec('${editorId}','undo')" title="Undo">↩</button>
-          <button type="button" class="sh-rte-btn" onclick="shRteExec('${editorId}','redo')" title="Redo">↪</button>
+          <button type="button" class="sh-rte-btn" onclick="shRteExec('${editorId}','undo')" title="Undo">${ic("undo", 14)}</button>
+          <button type="button" class="sh-rte-btn" onclick="shRteExec('${editorId}','redo')" title="Redo">${ic("redo", 14)}</button>
           <button type="button" class="sh-rte-btn" onclick="shRteExec('${editorId}','removeFormat')" title="Clear Formatting">Tx</button>
         </div>
         <div id="${editorId}" class="sh-rte-body" contenteditable="true" data-placeholder="${window.esc(placeholder || "Start writing here...")}" style="min-height:${minH || 200}px;">${contentHtml || ""}</div>
@@ -259,7 +260,7 @@
                 <div class="sh-card" style="display:flex;flex-direction:column;gap:8px;">
                   <div style="display:flex;justify-content:space-between;align-items:center;">
                     <label class="sh-label" style="margin:0;">Variants (Size:Price, comma separated)</label>
-                    <button type="button" class="sh-btn" style="padding:3px 9px;font-size:11px;" onclick="document.getElementById('shProdVariants').value='8×12 Black:599, 8×12 Teak:649, 12×18 Black:849, 12×18 Teak:899';toast('4 Size × Finish variants generated!');">⚡ Generate Matrix</button>
+                    <button type="button" class="sh-btn" style="padding:3px 9px;font-size:11px;" onclick="document.getElementById('shProdVariants').value='8×12 Black:599, 8×12 Teak:649, 12×18 Black:849, 12×18 Teak:899';toast('4 Size × Finish variants generated!');">${window.ic ? window.ic("zap", 12) : ""} Generate Matrix</button>
                   </div>
                   <input id="shProdVariants" class="sh-input" value="${esc(vStr)}" />
                 </div>
@@ -471,9 +472,9 @@
     else if (tab === "orders") {
       mainHtml = `
         <div class="sh-topbar"><h1 class="sh-page-title">Orders</h1><button class="sh-btn sh-btn-dark" onclick="state.adminTab='drafts';render();">Create order</button></div>
-        <div class="sh-card">${allOrders.length ? `<table class="sh-table"><thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Total</th></tr></thead><tbody>${allOrders.map((o) => `<tr><td><a href="#/order/${esc(o.orderNumber)}" style="font-weight:600;text-decoration:underline;">${esc(o.orderNumber)}</a></td><td>${esc(o.guestEmail)}</td><td><span class="sh-pill sh-pill-active">${esc(o.status)}</span></td><td><strong>₹${Number(o.grandTotal).toLocaleString("en-IN")}</strong></td></tr>`).join("")}</tbody></table>` : `<div class="sh-empty"><div class="sh-empty-icon">📦</div><strong>Your orders will show here</strong><p style="font-size:13px;color:#616161;">This is where you'll fulfill orders, collect payments, and track order progress.</p><button class="sh-btn sh-btn-dark" onclick="state.adminTab='drafts';render();">Create order</button></div>`}</div>`;
+        <div class="sh-card">${allOrders.length ? `<table class="sh-table"><thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Total</th></tr></thead><tbody>${allOrders.map((o) => `<tr><td><a href="#/order/${esc(o.orderNumber)}" style="font-weight:600;text-decoration:underline;">${esc(o.orderNumber)}</a></td><td>${esc(o.guestEmail)}</td><td><span class="sh-pill sh-pill-active">${esc(o.status)}</span></td><td><strong>₹${Number(o.grandTotal).toLocaleString("en-IN")}</strong></td></tr>`).join("")}</tbody></table>` : `<div class="sh-empty"><div class="sh-empty-icon">${window.ic ? window.ic("box", 28) : ""}</div><strong>Your orders will show here</strong><p style="font-size:13px;color:#616161;">This is where you'll fulfill orders, collect payments, and track order progress.</p><button class="sh-btn sh-btn-dark" onclick="state.adminTab='drafts';render();">Create order</button></div>`}</div>`;
     } else if (tab === "drafts") {
-      mainHtml = `<div class="sh-topbar"><h1 class="sh-page-title">Drafts</h1></div><div class="sh-card"><div class="sh-empty"><div class="sh-empty-icon">🧾</div><strong>Manually create orders and invoices</strong><p style="font-size:13px;color:#616161;">Use draft orders to take orders over WhatsApp or phone, email invoices, and collect payments.</p><button class="sh-btn sh-btn-dark" onclick="toast('Draft order creator ready in full PostgreSQL mode!')">Create draft order</button></div></div>`;
+      mainHtml = `<div class="sh-topbar"><h1 class="sh-page-title">Drafts</h1></div><div class="sh-card"><div class="sh-empty"><div class="sh-empty-icon">${window.ic ? window.ic("orders", 28) : ""}</div><strong>Manually create orders and invoices</strong><p style="font-size:13px;color:#616161;">Use draft orders to take orders over WhatsApp or phone, email invoices, and collect payments.</p><button class="sh-btn sh-btn-dark" onclick="toast('Draft order creator ready in full PostgreSQL mode!')">Create draft order</button></div></div>`;
     } else if (tab === "abandoned") {
       const sample = [
         ["#47224775672033", "Oct 29 at 12:10 pm", "Sample Checkout 1", "India", "₹870.91"],
@@ -483,14 +484,14 @@
       mainHtml = `<div class="sh-topbar"><h1 class="sh-page-title">Abandoned checkouts</h1><span class="sh-pill sh-pill-neutral">Incomplete</span></div><div class="sh-card sh-card-flush"><table class="sh-table"><thead><tr><th>Checkout</th><th>Created</th><th>Customer</th><th>Region</th><th>Recovery status</th><th>Total</th></tr></thead><tbody>${sample.map(([c, d, n, r, t]) => `<tr><td><strong>${c}</strong></td><td>${d}</td><td>${n}</td><td>${r}</td><td><span class="sh-pill sh-pill-warn">Not recovered</span></td><td>${t}</td></tr>`).join("")}</tbody></table></div>`;
     } else if (tab === "po") {
       const ops = JSON.parse(localStorage.getItem(LS_OPS) || "null");
-      mainHtml = `<div class="sh-topbar"><h1 class="sh-page-title">Purchase orders</h1><button class="sh-btn sh-btn-dark" onclick="toast('Purchase order workflow ready!')">Create purchase order</button></div><div class="sh-card">${ops?.pos?.length ? `<table class="sh-table"><thead><tr><th>PO #</th><th>Supplier</th><th>Status</th></tr></thead><tbody>${ops.pos.map((p) => `<tr><td>${p.num}</td><td>${p.supplier}</td><td><span class="sh-pill sh-pill-active">${p.status}</span></td></tr>`).join("")}</tbody></table>` : `<div class="sh-empty"><div class="sh-empty-icon">🚚</div><strong>Manage your purchase orders</strong><p style="font-size:13px;color:#616161;">Track and receive inventory ordered from suppliers.</p><button class="sh-btn sh-btn-dark">Create purchase order</button></div>`}</div>`;
+      mainHtml = `<div class="sh-topbar"><h1 class="sh-page-title">Purchase orders</h1><button class="sh-btn sh-btn-dark" onclick="toast('Purchase order workflow ready!')">Create purchase order</button></div><div class="sh-card">${ops?.pos?.length ? `<table class="sh-table"><thead><tr><th>PO #</th><th>Supplier</th><th>Status</th></tr></thead><tbody>${ops.pos.map((p) => `<tr><td>${p.num}</td><td>${p.supplier}</td><td><span class="sh-pill sh-pill-active">${p.status}</span></td></tr>`).join("")}</tbody></table>` : `<div class="sh-empty"><div class="sh-empty-icon">${window.ic ? window.ic("truck", 28) : ""}</div><strong>Manage your purchase orders</strong><p style="font-size:13px;color:#616161;">Track and receive inventory ordered from suppliers.</p><button class="sh-btn sh-btn-dark">Create purchase order</button></div>`}</div>`;
     } else if (tab === "customers") {
       mainHtml = `<div class="sh-topbar"><h1 class="sh-page-title">Customers</h1></div><div class="sh-card sh-card-flush"><table class="sh-table"><thead><tr><th>Customer</th><th>Segment</th><th>Orders</th><th>Amount spent</th></tr></thead><tbody>${(DATA.seedCustomers || []).map((c) => `<tr><td><strong>${esc(c.firstName)} ${esc(c.lastName || "")}</strong><div style="font-size:11px;color:#616161;">${esc(c.email)}</div></td><td><span class="sh-pill sh-pill-active">${esc(c.segment)}</span></td><td>${c.ordersCount}</td><td>₹${Number(c.totalSpent || 0).toLocaleString("en-IN")}</td></tr>`).join("")}</tbody></table></div>`;
     } else if (tab === "personalization") {
-      mainHtml = `<div class="sh-topbar"><h1 class="sh-page-title">Personalisation Studio</h1><a href="#/customize" class="sh-btn sh-btn-dark">Open Live Builders ↗</a></div>${typeof window.renderGhAdminPersonalization === "function" ? window.renderGhAdminPersonalization() : ""}`;
+      mainHtml = `<div class="sh-topbar"><h1 class="sh-page-title">Personalisation Studio</h1><a href="#/customize" class="sh-btn sh-btn-dark">Open Live Builders</a></div>${typeof window.renderGhAdminPersonalization === "function" ? window.renderGhAdminPersonalization() : ""}`;
     } else if (tab === "homepage") {
       mainHtml = `
-        <div class="sh-topbar"><h1 class="sh-page-title">Online Store · Theme Editor</h1><a href="#/" class="sh-btn">View live store ↗</a></div>
+        <div class="sh-topbar"><h1 class="sh-page-title">Online Store · Theme Editor</h1><a href="#/" class="sh-btn">View live store</a></div>
         <div class="sh-editor-grid">
           <div class="sh-card" style="display:flex;flex-direction:column;gap:12px;">
             <div><label class="sh-label">Announcement bar</label><input id="shCmsAnn" class="sh-input" value="${esc(cms.announcement || DATA.sections?.[0]?.title || "")}" /></div>
@@ -519,29 +520,30 @@
     if (window.Studio && window.Studio.sidebar) {
       return `<div class="sh-admin-shell">${window.Studio.sidebar(tab)}<div class="sh-main">${mainHtml}</div></div>`;
     }
+    const ic = window.ic || (() => "");
     return `
       <div class="sh-admin-shell">
         <aside class="sh-sidebar">
           <div>
             <div class="sh-brand">
               <div style="display:flex;align-items:center;gap:8px;"><span class="sh-brand-mark">U</span><strong style="color:#fff;font-size:14px;">Uphariq</strong></div>
-              <a href="#/" style="color:#b5b5b5;font-size:12px;" title="Open Online Store">↗</a>
+              <a href="#/" style="color:#b5b5b5;font-size:12px;" title="Open Online Store">${ic("external", 14)}</a>
             </div>
-            <button class="sh-search-pill" onclick="state.adminTab='products';shProductEditorOpen=false;render();"><span>Search</span><kbd>⌘K</kbd></button>
+            <button class="sh-search-pill" onclick="state.adminTab='products';shProductEditorOpen=false;render();"><span>Search</span><kbd>Ctrl+K</kbd></button>
             <div class="sh-nav-group">
-              ${navBtn("overview", "🏠", "Home")}
-              ${navBtn("orders", "📥", "Orders")}
+              ${navBtn("overview", ic("home", 15), "Home")}
+              ${navBtn("orders", ic("orders", 15), "Orders")}
               ${tab === "orders" || tab === "drafts" || tab === "abandoned" ? `${navBtn("drafts", "", "Drafts", true)}${navBtn("abandoned", "", "Abandoned checkouts", true)}` : ""}
-              ${navBtn("products", "🏷", "Products")}
+              ${navBtn("products", ic("tag", 15), "Products")}
               ${tab === "products" || tab === "collections" || tab === "inventory" || tab === "po" ? `${navBtn("collections", "", "Collections", true)}${navBtn("inventory", "", "Inventory", true)}${navBtn("po", "", "Purchase orders", true)}` : ""}
-              ${navBtn("customers", "👤", "Customers")}
-              ${navBtn("blogs", "📝", "Content (Blogs)")}
-              ${navBtn("personalization", "✦", "Personalisation")}
+              ${navBtn("customers", ic("users", 15), "Customers")}
+              ${navBtn("blogs", ic("fileText", 15), "Content (Blogs)")}
+              ${navBtn("personalization", ic("gift", 15), "Personalisation")}
             </div>
             <div class="sh-nav-label">Sales channels</div>
             <div class="sh-nav-group">
-              ${navBtn("homepage", "🖥", "Online Store")}
-              ${navBtn("integrations", "🧩", "Apps &amp; Channels")}
+              ${navBtn("homepage", ic("layout", 15), "Online Store")}
+              ${navBtn("integrations", ic("grid", 15), "Apps &amp; Channels")}
             </div>
           </div>
           <div class="sh-store-foot">
@@ -552,7 +554,7 @@
         <div class="sh-main">${mainHtml}</div>
       </div>
       <div class="sh-sidekick-bar">
-        <span class="sh-sidekick-dot">✦</span>
+        <span class="sh-sidekick-dot">${ic("sparkles", 13)}</span>
         <span>Work with Uphariq AI</span>
         <button class="sh-btn" style="padding:3px 10px;border-radius:999px;font-size:11.5px;" onclick="state.aiOpen=true;render();">Ask</button>
       </div>`;

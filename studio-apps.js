@@ -100,8 +100,10 @@
     `<label class="st-field"><span class="sh-label">${esc(o.label || "")}</span><select class="sh-select" id="${idOf(dk, path)}" onchange="${S.on((e) => { setPath(d, path, e.target.value); S.markDirty(); if (o.rerender) S.rerender(); })}">${(o.options || []).map((op) => { const v = Array.isArray(op) ? op[0] : op; const l = Array.isArray(op) ? op[1] : op; return `<option value="${esc(v)}" ${String(v) === String(getPath(d, path) ?? "") ? "selected" : ""}>${esc(l)}</option>`; }).join("")}</select>${o.help ? `<small class="st-help">${o.help}</small>` : ""}</label>`;
   const bCheck = (dk, d, path, o = {}) =>
     `<label class="st-check"><input type="checkbox" id="${idOf(dk, path)}" ${getPath(d, path) ? "checked" : ""} onchange="${S.on((e) => { setPath(d, path, e.target.checked); S.markDirty(); if (o.rerender !== false) S.rerender(); })}"/> <span>${esc(o.label || "")}</span></label>${o.help ? `<small class="st-help" style="display:block;margin:-2px 0 6px 24px">${o.help}</small>` : ""}`;
-  const check = (ok, label, help, warn) =>
-    `<div class="st-apps-check"><span class="st-apps-ic ${ok ? "st-apps-ok" : warn ? "st-apps-warn" : "st-apps-no"}">${ok ? "✓" : warn ? "!" : "✕"}</span><div><div style="font-weight:600">${label}</div>${help ? `<div class="st-apps-mini">${help}</div>` : ""}</div></div>`;
+  const check = (ok, label, help, warn) => {
+    const ic0 = window.ic || (() => "");
+    return `<div class="st-apps-check"><span class="st-apps-ic ${ok ? "st-apps-ok" : warn ? "st-apps-warn" : "st-apps-no"}">${ok ? ic0("check", 12) : warn ? "!" : ic0("close", 12)}</span><div><div style="font-weight:600">${label}</div>${help ? `<div class="st-apps-mini">${help}</div>` : ""}</div></div>`;
+  };
   const kv = (rows) => `<dl class="st-kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>`;
 
   /* ───────── APP CATALOG (ported from integration-blueprints.ts + .env.example) ───────── */
@@ -393,7 +395,7 @@
       placement: "Server-side only. For a chat button on the store use the WhatsApp chat widget in App embeds.",
     },
     whatsapp_chat: {
-      name: "WhatsApp chat button", cat: "MESSAGING", logo: "💬", shortTag: "Built-in floating chat widget", builtin: true, goTab: "app-embeds",
+      name: "WhatsApp chat button", cat: "MESSAGING", logo: "WA", icon: "message", shortTag: "Built-in floating chat widget", builtin: true, goTab: "app-embeds",
       hinglish: "Website par WhatsApp chat button — bas number aur message App embeds mein daalo, koi API nahi chahiye.",
       what: "A floating button that opens a WhatsApp chat (wa.me link) with your business number and a prefilled message. No API or approval needed.",
       shared: "Nothing until the customer taps it; then WhatsApp opens on their device.",
@@ -431,7 +433,7 @@
       endpoints: [], placement: "Server-side only.",
     },
     reviews: {
-      name: "Product reviews", cat: "MARKETING", logo: "★", shortTag: "Built-in reviews · photo reviews · moderation", builtin: true, goTab: "reviews",
+      name: "Product reviews", cat: "MARKETING", logo: "RV", icon: "star", shortTag: "Built-in reviews · photo reviews · moderation", builtin: true, goTab: "reviews",
       hinglish: "Reviews built-in hain — koi bahar ka app nahi; sirf asli customer reviews dikhte hain, moderation Products › Reviews mein.",
       what: "Built-in review system (like popular review apps): collect, moderate and show star ratings and photo reviews. Only real reviews are shown and used in structured data.",
       shared: "Nothing external.",
@@ -564,7 +566,8 @@
     const counts = { saved: 0, verified: 0, error: 0 };
     all.forEach((a) => { const s = statusOf(a); if (s === "Credentials saved") counts.saved++; if (s === "Verified") counts.verified++; if (s === "Error") counts.error++; });
     const cats = `<div class="st-apps-cats">${[["", "All"], ...CATS].map(([v, l]) => `<button class="st-apps-cat ${ui.cat === v ? "active" : ""}" onclick="${S.on(() => { ui.cat = v; S.rerender(); })}">${esc(l)} <span class="st-apps-mini">${v ? all.filter((a) => a.cat === v).length : all.length}</span></button>`).join("")}</div>`;
-    const toolbar = `<div class="st-apps-inline" style="margin-bottom:10px"><input class="sh-input" id="st-apps-q" type="search" placeholder="Search apps (e.g. razorpay, pixel, sitemap)…" value="${esc(ui.q)}" oninput="${S.on((e) => { ui.q = e.target.value; S.rerender(); })}"/><div style="flex:0 0 auto;display:flex;gap:6px"><button class="sh-btn ${ui.view === "cards" ? "sh-btn-dark" : ""}" onclick="${S.on(() => { ui.view = "cards"; S.rerender(); })}">▦ Cards</button><button class="sh-btn ${ui.view === "table" ? "sh-btn-dark" : ""}" onclick="${S.on(() => { ui.view = "table"; S.rerender(); })}">☰ Table</button></div></div>`;
+    const ic0 = window.ic || (() => "");
+    const toolbar = `<div class="st-apps-inline" style="margin-bottom:10px"><input class="sh-input" id="st-apps-q" type="search" placeholder="Search apps (e.g. razorpay, pixel, sitemap)…" value="${esc(ui.q)}" oninput="${S.on((e) => { ui.q = e.target.value; S.rerender(); })}"/><div style="flex:0 0 auto;display:flex;gap:6px"><button class="sh-btn ${ui.view === "cards" ? "sh-btn-dark" : ""}" onclick="${S.on(() => { ui.view = "cards"; S.rerender(); })}">${ic0("grid", 13)} Cards</button><button class="sh-btn ${ui.view === "table" ? "sh-btn-dark" : ""}" onclick="${S.on(() => { ui.view = "table"; S.rerender(); })}">${ic0("menu", 13)} Table</button></div></div>`;
     const toggle = (a) => {
       const st = appState(a.key);
       if (a.builtin) return `<button class="sh-btn" onclick="event.stopPropagation();${S.on(() => S.go(a.goTab))}">Configure</button>`;
@@ -573,7 +576,7 @@
     };
     const cards = rows.length
       ? `<div class="st-apps-grid">${rows.map((a) => `<div class="st-apps-card" data-app="${esc(a.key)}" onclick="${S.on(() => S.go("apps", { app: a.key }))}">
-          <div class="st-apps-head"><span class="st-apps-logo">${esc(a.logo || a.name.slice(0, 2))}</span><div style="min-width:0"><h3>${esc(a.name)}</h3><div class="st-apps-mini">${esc(catLabel(a.cat))}${a.indiaEssential ? " · India essential" : ""}${a.setupTimeMin ? ` · ~${a.setupTimeMin} min` : ""}</div></div></div>
+          <div class="st-apps-head"><span class="st-apps-logo">${a.icon ? ic0(a.icon, 16) : esc(a.logo || a.name.slice(0, 2))}</span><div style="min-width:0"><h3>${esc(a.name)}</h3><div class="st-apps-mini">${esc(catLabel(a.cat))}${a.indiaEssential ? " · India essential" : ""}${a.setupTimeMin ? ` · ~${a.setupTimeMin} min` : ""}</div></div></div>
           <p>${esc(a.shortTag || "")}</p>
           <div class="st-apps-card-foot">${statusPill(statusOf(a))}${toggle(a)}</div></div>`).join("")}</div>`
       : `<div class="sh-card sh-empty"><strong>No apps match</strong><span class="st-muted">Clear the search or category filter.</span></div>`;
@@ -714,8 +717,9 @@
         <span class="st-apps-err" id="${errId(f.name)}" role="alert"></span>
         ${f.patternHint ? `<small class="st-help">${esc(f.patternHint)}${f.env ? ` · production env: <code>${esc(f.env)}</code>` : ""}</small>` : f.env ? `<small class="st-help">Production env: <code>${esc(f.env)}</code></small>` : ""}${gen}</label>`;
     };
+    const ic0 = window.ic || (() => "");
     const secretHtml = (f) =>
-      `<div class="st-apps-secret"><label class="st-field"><span class="sh-label">🔒 ${esc(f.label)}${f.required ? " *" : ""}</span>
+      `<div class="st-apps-secret"><label class="st-field"><span class="sh-label">${ic0("lock", 13)} ${esc(f.label)}${f.required ? " *" : ""}</span>
         <input class="sh-input" disabled value="" placeholder="Server secret — not entered in the browser"/>
         <small class="st-help"><b>Server secret — set in production .env as ${esc(f.env || "")} (never stored in the browser)</b>${f.envNew ? " · add this variable to .env.example" : ""}. The production admin can also store it AES-encrypted (CREDENTIALS_ENCRYPTION_KEY).</small></label>
         ${S.copyBox(`${f.env}=`, "Env line template")}</div>`;
@@ -762,7 +766,7 @@
       badges: statusPill(statusOf(a)),
       subtitle: esc(`${catLabel(a.cat)} · ${a.shortTag || ""}`),
       actions: S.prevNext("apps", keys, k, "app"),
-      body: `<div class="st-apps-hing">${esc(a.hinglish || "")}</div><div class="st-layout"><div>${main}</div><div>${side}</div></div>`,
+      body: `<div class="st-apps-hing">${esc(a.hinglish || "")}</div><div class="st-layout"><div class="st-stack">${main}</div><div class="st-stack">${side}</div></div>`,
     });
   }
 
@@ -786,7 +790,7 @@
       name: "WhatsApp chat button", app: "whatsapp_chat", where: "All storefront pages · floating button before </body>", consent: "Not required (opens WhatsApp only on tap)",
       ready: (c) => /^\+?\d{10,15}$/.test(String((c && c.number) || "").replace(/[\s-]/g, "")), need: "Enter a WhatsApp number with country code below",
       settings: [["number", "WhatsApp number (with country code)", "text", "+919166279396"], ["message", "Prefilled message", "text", "Hi Uphariq, I need help with a personalised frame"], ["position", "Position", "select", [["right", "Bottom right"], ["left", "Bottom left"]]]],
-      snippet: (c) => { const n = String(c.number || "").replace(/[^\d]/g, ""); return `<a href="https://wa.me/${n}?text=${encodeURIComponent(c.message || "")}" target="_blank" rel="noopener"\n   class="uphariq-wa-btn" style="position:fixed;bottom:20px;${c.position === "left" ? "left" : "right"}:20px;z-index:50"\n   aria-label="Chat on WhatsApp">💬</a>`; },
+      snippet: (c) => { const n = String(c.number || "").replace(/[^\d]/g, ""); return `<a href="https://wa.me/${n}?text=${encodeURIComponent(c.message || "")}" target="_blank" rel="noopener"\n   class="uphariq-wa-btn" style="position:fixed;bottom:20px;${c.position === "left" ? "left" : "right"}:20px;z-index:50"\n   aria-label="Chat on WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></a>`; },
     },
     ga4: {
       name: "Google Analytics 4", app: "ga4", where: "<head> of every page", consent: "Analytics — loads only after consent",
@@ -886,7 +890,7 @@
         <label class="st-field"><span class="sh-label">Consent category</span><select class="sh-select" id="st-px-consent"><option value="analytics" ${p.consent === "analytics" ? "selected" : ""}>Analytics</option><option value="marketing" ${p.consent === "marketing" ? "selected" : ""}>Marketing</option></select></label>
         <div class="sh-label" style="margin:8px 0 4px">Subscribed events</div>
         <div class="st-grid-2">${EVENTS.map((e) => `<label class="st-check"><input type="checkbox" class="st-px-ev" value="${e}" ${ev.has(e) ? "checked" : ""}/> <span><code>${e}</code></span></label>`).join("")}</div>
-        ${p.type === "custom" ? `<label class="st-field" style="margin-top:10px"><span class="sh-label">Pixel code</span><textarea class="sh-input" id="st-px-code" rows="8" placeholder="analytics.subscribe('checkout_completed', (event) => { /* send to your endpoint */ });" style="font-family:monospace;font-size:12px">${esc(p.code || "")}</textarea><small class="st-help">⚠ In production custom pixels run in a <b>sandboxed iframe</b> (no access to the page DOM, cookies or checkout fields) and only receive the subscribed events after consent. In this static demo the code is stored, never executed.</small></label>` : ""}`,
+        ${p.type === "custom" ? `<label class="st-field" style="margin-top:10px"><span class="sh-label">Pixel code</span><textarea class="sh-input" id="st-px-code" rows="8" placeholder="analytics.subscribe('checkout_completed', (event) => { /* send to your endpoint */ });" style="font-family:monospace;font-size:12px">${esc(p.code || "")}</textarea><small class="st-help">${(window.ic || (() => ""))("alert", 12)} In production custom pixels run in a <b>sandboxed iframe</b> (no access to the page DOM, cookies or checkout fields) and only receive the subscribed events after consent. In this static demo the code is stored, never executed.</small></label>` : ""}`,
       actions: [
         ...(!isNew && p.type === "custom" ? [{ label: "Delete", kind: "danger", run: () => { S.set("pixels", pixels().filter((x) => x.id !== p.id)); S.log("Pixel deleted", p.name); S.rerender(); } }] : []),
         { label: "Cancel" },

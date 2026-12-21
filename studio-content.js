@@ -519,9 +519,10 @@
       if (!safePersist()) return false;
       S.log(isNew ? "Post created" : "Post saved", rec.title);
       const removedAll = removed.concat(ex.removed);
+      const ic0 = window.ic || (() => "");
       FLASH = removedAll.length
-        ? `<div class="st-notice st-notice-warn">⚠ Saved. Unsafe code was removed from the HTML: ${esc(removedAll.join(", "))}. Scripts, iframes and inline event handlers are not allowed.</div>`
-        : `<div class="st-notice st-notice-info">✓ Saved${st === "scheduled" ? ` — scheduled for ${esc(S.date(rec.publishedAt))}` : ""}.</div>`;
+        ? `<div class="st-notice st-notice-warn">${ic0("alert", 14)} Saved. Unsafe code was removed from the HTML: ${esc(removedAll.join(", "))}. Scripts, iframes and inline event handlers are not allowed.</div>`
+        : `<div class="st-notice st-notice-info">${ic0("check", 14)} Saved${st === "scheduled" ? ` — scheduled for ${esc(S.date(rec.publishedAt))}` : ""}.</div>`;
       S.toast(st === "scheduled" ? "Post scheduled" : "Post saved");
       S.clearDirty();
       S.ui.params = { edit: rec.slug }; // new params object → fresh draft from saved data
@@ -557,22 +558,29 @@
       S.rerender();
     });
 
+    const ic = window.ic || (() => "");
     const sugg = ui.sugg;
-    const titleCard = S.card("", `
+    const articleMainCard = S.card(
+      "Post details & content",
+      `
       ${S.input({ id: "stc-post-title", label: "Title", value: d.title, required: true, placeholder: "e.g. Best Hanuman Ji Photo Frame for Your Pooja Room" })}
-      <div class="st-content-row"><button type="button" class="sh-btn" onclick="${act(() => { ui.sugg = titleSuggestions(d); if (!ui.sugg.length) S.toast("Write some content first — suggestions use your content keywords."); })}">✦ AI title assist</button><span class="st-muted st-content-small">Generates 3 suggestions locally from your content keywords.</span></div>
-      ${sugg && sugg.length ? `<div class="st-content-sugg"><div class="st-content-between"><strong class="st-content-small">Suggestions — generated locally from keywords; review before using. Click to apply.</strong><button type="button" class="st-btn-plain" onclick="${act(() => { ui.sugg = null; })}">Dismiss</button></div>${sugg.map((s) => `<button type="button" onclick="${act(() => { d.title = s; ui.sugg = null; }, true)}">${esc(s)}</button>`).join("")}</div>` : ""}
-    `);
-
-    const contentCard = S.card("Content", `
-      ${ui.htmlNotice ? `<div class="st-notice st-notice-warn" style="margin-bottom:8px">⚠ ${esc(ui.htmlNotice)}</div>` : ""}
+      <div class="st-content-row" style="margin-bottom:12px"><button type="button" class="sh-btn" onclick="${act(() => { ui.sugg = titleSuggestions(d); if (!ui.sugg.length) S.toast("Write some content first — suggestions use your content keywords."); })}">${ic("sparkles", 13)} AI title assist</button><span class="st-muted st-content-small">Generates 3 suggestions locally from your content keywords.</span></div>
+      ${sugg && sugg.length ? `<div class="st-content-sugg" style="margin-bottom:12px"><div class="st-content-between"><strong class="st-content-small">Suggestions — generated locally from keywords; review before using. Click to apply.</strong><button type="button" class="st-btn-plain" onclick="${act(() => { ui.sugg = null; })}">Dismiss</button></div>${sugg.map((s) => `<button type="button" onclick="${act(() => { d.title = s; ui.sugg = null; }, true)}">${esc(s)}</button>`).join("")}</div>` : ""}
+      <div class="sh-label" style="margin-bottom:6px">Content</div>
+      ${ui.htmlNotice ? `<div class="st-notice st-notice-warn" style="margin-bottom:8px">${ic("alert", 14)} ${esc(ui.htmlNotice)}</div>` : ""}
       ${ui.htmlMode
         ? `<div class="st-notice st-notice-info" style="margin-bottom:8px">Owner HTML source mode — scripts, iframes and on* handlers are stripped when you switch back or save.</div><textarea id="stc-post-html" class="st-content-mono" spellcheck="false" oninput="Studio.markDirty()" aria-label="HTML source">${esc(d.contentHtml)}</textarea>`
         : S.rte("stc-post-body", d.contentHtml, "Write your article — tips, buying guidance, devotional stories…", 340)}
       <div class="st-content-between" style="margin-top:8px"><span class="st-muted" id="stc-wc">${wc} words · ${Math.max(1, Math.ceil(wc / 200))} min read</span></div>
-    `, `<button type="button" class="sh-btn" id="stc-html-toggle" onclick="${toggleHtml}">${ui.htmlMode ? "◧ Back to visual editor" : "&lt;/&gt; Edit HTML source"}</button>`);
+    `,
+      `<button type="button" class="sh-btn" id="stc-html-toggle" onclick="${toggleHtml}">${ui.htmlMode ? `${ic("eye", 13)} Visual editor` : `${ic("code", 13)} HTML source`}</button>`
+    );
 
-    const excerptCard = S.card("Excerpt", S.rte("stc-post-excerpt", S.sanitize(d.excerptHtml), "Short summary shown on the blog listing and in search results.", 90));
+    const excerptCard = S.card(
+      "Excerpt",
+      `<p class="st-help" style="margin-top:0;margin-bottom:8px">Add a summary of the post to appear on your home page or blog.</p>` +
+        S.rte("stc-post-excerpt", S.sanitize(d.excerptHtml), "Short summary shown on the blog listing and in search results.", 110)
+    );
 
     // Relevant products picker
     const prods = D().products || [];
@@ -583,7 +591,7 @@
       ${d.recommendedSlugs.length ? d.recommendedSlugs.map((sl, i) => {
         const p = prods.find((x) => x.slug === sl);
         return `<div class="st-content-pick">${p && p.media && p.media[0] ? `<img class="st-content-thumb" src="${esc(p.media[0].url)}" alt=""/>` : `<span class="st-content-thumb"></span>`}<span class="t">${esc(p ? p.title : sl + " (missing product)")}</span>
-          <span class="st-content-mi-tools"><button type="button" ${i === 0 ? "disabled" : ""} title="Move up" onclick="${act(() => { const a = d.recommendedSlugs; [a[i - 1], a[i]] = [a[i], a[i - 1]]; }, true)}">↑</button><button type="button" ${i === d.recommendedSlugs.length - 1 ? "disabled" : ""} title="Move down" onclick="${act(() => { const a = d.recommendedSlugs; [a[i + 1], a[i]] = [a[i], a[i + 1]]; }, true)}">↓</button><button type="button" title="Remove" onclick="${act(() => { d.recommendedSlugs.splice(i, 1); }, true)}">✕</button></span></div>`;
+          <span class="st-content-mi-tools"><button type="button" ${i === 0 ? "disabled" : ""} title="Move up" onclick="${act(() => { const a = d.recommendedSlugs; [a[i - 1], a[i]] = [a[i], a[i - 1]]; }, true)}">${ic("arrowUp", 12)}</button><button type="button" ${i === d.recommendedSlugs.length - 1 ? "disabled" : ""} title="Move down" onclick="${act(() => { const a = d.recommendedSlugs; [a[i + 1], a[i]] = [a[i], a[i + 1]]; }, true)}">${ic("arrowDown", 12)}</button><button type="button" title="Remove" onclick="${act(() => { d.recommendedSlugs.splice(i, 1); }, true)}">${ic("close", 12)}</button></span></div>`;
       }).join("") : `<div class="st-muted">No products linked yet.</div>`}
       <input class="sh-input" id="stc-post-pq" style="margin-top:8px" placeholder="Search products to add…" value="${esc(ui.pq || "")}" oninput="${S.on((e) => { capture(); ui.pq = e.target.value; S.rerender(); })}"/>
       ${q ? `<div class="st-content-results">${results.length ? results.map((p) => `<div class="st-content-pick"><span class="t">${esc(p.title)}</span><button type="button" class="sh-btn" onclick="${act(() => { d.recommendedSlugs.push(p.slug); ui.pq = ""; }, true)}">Add</button></div>`).join("") : `<div class="st-muted" style="padding:8px 0">No matching products.</div>`}</div>` : ""}
@@ -619,7 +627,7 @@
     const orgCard = S.card("Organisation", `
       ${S.input({ id: "stc-post-author", label: "Author", value: d.authorName })}
       ${S.select({ id: "stc-post-blog", label: "Blog", value: d.blogHandle, options: conts.map((c) => [c.handle, c.name]) })}
-      <button type="button" class="st-btn-plain" onclick="${S.on(() => { capture(); S.ask("Create new blog", "Blog name", "", (name) => { const c = createContainer(name); d.blogHandle = c.handle; S.markDirty(); S.rerender(); S.toast(`Blog “${name}” created`); }); })}">＋ Create new blog</button>
+      <button type="button" class="st-btn-plain" onclick="${S.on(() => { capture(); S.ask("Create new blog", "Blog name", "", (name) => { const c = createContainer(name); d.blogHandle = c.handle; S.markDirty(); S.rerender(); S.toast(`Blog “${name}” created`); }); })}">+ Create new blog</button>
       ${S.input({ id: "stc-post-tags", label: "Tags", value: d.tagsText, placeholder: "comma separated, e.g. pooja room, vastu" })}
     `);
 
@@ -651,7 +659,7 @@
       back: "blogs",
       badges: S.pill(titleCase(st)),
       actions,
-      body: `${takeFlash()}${S.liveNotice(st)}<div class="st-layout"><div>${titleCard}${contentCard}${excerptCard}${pickCard}${seoCard}</div><div>${visCard}${fimgCard}${orgCard}${tplCard}</div></div>`,
+      body: `${takeFlash()}${S.liveNotice(st)}<div class="st-layout"><div class="st-stack">${articleMainCard}${excerptCard}${pickCard}${seoCard}</div><div class="st-stack">${visCard}${fimgCard}${orgCard}${tplCard}</div></div>`,
     });
   }
 
@@ -804,7 +812,8 @@
         if (!safePersist()) return false;
         if (!isNew && newSlug !== slug) addRedirect(`/pages/${slug}`, `/pages/${newSlug}`, 301, true);
         S.log(isNew ? "Page created" : "Page saved", rec.title);
-        FLASH = removed.length ? `<div class="st-notice st-notice-warn">⚠ Saved. Removed unsafe code: ${esc(removed.join(", "))}.</div>` : `<div class="st-notice st-notice-info">✓ Page saved${!isNew && newSlug !== slug ? " — a 301 redirect from the old URL was added" : ""}.</div>`;
+        const ic0 = window.ic || (() => "");
+        FLASH = removed.length ? `<div class="st-notice st-notice-warn">${ic0("alert", 14)} Saved. Removed unsafe code: ${esc(removed.join(", "))}.</div>` : `<div class="st-notice st-notice-info">${ic0("check", 14)} Page saved${!isNew && newSlug !== slug ? " — a 301 redirect from the old URL was added" : ""}.</div>`;
         S.clearDirty();
         S.ui.params = { edit: newSlug };
         S.rerender();
@@ -819,14 +828,14 @@
       back: "pages",
       badges: S.pill(d.visibility === "hidden" ? "Hidden" : "Visible", d.visibility === "hidden" ? "muted" : "ok"),
       actions: isNew ? "" : S.prevNext("pages", pages.map((p) => p.slug), slug, "edit") + S.btn("View", S.on(() => window.open("#/page/" + encodeURIComponent(slug), "_blank"))) + S.more([{ label: "Delete page", danger: true, run: () => deletePage(slug) }]),
-      body: `${takeFlash()}<div class="st-layout"><div>
-        ${S.card("", `${S.input({ id: "stc-pg-title", label: "Title", value: d.title, required: true })}
-          <div class="sh-label" style="margin-top:10px">Content</div>
+      body: `${takeFlash()}<div class="st-layout"><div class="st-stack">
+        ${S.card("Page details & content", `${S.input({ id: "stc-pg-title", label: "Title", value: d.title, required: true })}
+          <div class="sh-label" style="margin-top:10px;margin-bottom:6px">Content</div>
           ${S.rte("stc-pg-body", d.contentHtml, "Page content (optional)", 260)}
           <p class="st-help">Content can stay empty when the template provides sections.</p>
           ${empty && d.template === "default" ? `<div class="st-notice st-notice-warn">This page is empty and uses the default template — visitors will see a blank page. Add content or choose a section-based template.</div>` : ""}`)}
         ${S.card("Search engine listing", `${S.input({ id: "stc-pg-seot", label: "SEO title", value: d.seoTitle })}${S.textarea({ id: "stc-pg-seod", label: "Meta description", value: d.seoDescription, rows: 2 })}${S.input({ id: "stc-pg-handle", label: "URL handle", value: d.slug, placeholder: "auto from title", help: isNew ? "" : "Changing the handle adds a 301 redirect automatically." })}<div id="stc-pg-serp">${S.seoPreview(d.seoTitle || d.title, d.seoDescription, "pages/" + (d.slug || S.slugify(d.title)))}</div>`)}
-      </div><div>
+      </div><div class="st-stack">
         ${S.card("Visibility", withChange(S.select({ id: "stc-pg-vis", label: "Visibility", value: d.visibility, options: [["visible", "Visible"], ["hidden", "Hidden"]] }), () => { capture(); S.rerender(); }))}
         ${S.card("Template", withChange(S.select({ id: "stc-pg-tpl", label: "Theme template", value: d.template, options: PAGE_TEMPLATES.map((t) => [t, t]) }), () => { capture(); S.rerender(); }))}
       </div></div>`,
@@ -902,7 +911,7 @@
     const uploadedBytes = list.reduce((a, f) => a + (f.url && f.url.startsWith("data:") ? f.url.length : 0), 0);
     return S.page({
       title: "Files",
-      actions: `<label class="sh-btn sh-btn-dark" style="cursor:pointer">⇧ Upload files<input type="file" multiple accept="image/*,application/pdf,video/mp4" style="display:none" id="stc-file-up" onchange="${upload}"/></label>`,
+      actions: `<label class="sh-btn sh-btn-dark" style="cursor:pointer">${(window.ic || (() => ""))("upload", 13)} Upload files<input type="file" multiple accept="image/*,application/pdf,video/mp4" style="display:none" id="stc-file-up" onchange="${upload}"/></label>`,
       body: kpis([["Files", list.length], ["Missing alt text", missingAlt], ["Unused", list.filter((f) => !usage[f.id]).length], ["Browser storage used by uploads", fmtSize(uploadedBytes)]]) +
         `<div class="st-notice st-notice-info" style="margin-bottom:12px">Static demo: uploads are stored as data URLs in this browser (keep each under 1 MB). Production uploads go to the media CDN.</div>` +
         S.table({
@@ -1055,12 +1064,12 @@
       ${refField(it)}
       <select class="sh-select" id="stc-mi-target-${it.id}" aria-label="Target" onchange="Studio.markDirty()"><option value="_self" ${it.target !== "_blank" ? "selected" : ""}>Same tab</option><option value="_blank" ${it.target === "_blank" ? "selected" : ""}>New tab</option></select>
       <span class="st-content-mi-tools">
-        <button type="button" title="Move up" ${i === 0 ? "disabled" : ""} onclick="${act(() => ops.up(it.id), true)}">↑</button>
-        <button type="button" title="Move down" ${i === items.length - 1 ? "disabled" : ""} onclick="${act(() => ops.down(it.id), true)}">↓</button>
-        <button type="button" title="Outdent" ${parent ? "" : "disabled"} onclick="${act(() => ops.outdent(it.id), true)}">←</button>
-        <button type="button" title="Indent (nest under previous)" ${i === 0 ? "disabled" : ""} onclick="${act(() => ops.indent(it.id), true)}">→</button>
-        <button type="button" title="Add child" ${depth >= MAXD ? "disabled" : ""} onclick="${act(() => ops.child(it.id), true)}">＋</button>
-        <button type="button" title="Remove" onclick="${act(() => ops.remove(it.id), true)}">✕</button>
+        <button type="button" title="Move up" ${i === 0 ? "disabled" : ""} onclick="${act(() => ops.up(it.id), true)}">${(window.ic || (() => ""))("arrowUp", 12)}</button>
+        <button type="button" title="Move down" ${i === items.length - 1 ? "disabled" : ""} onclick="${act(() => ops.down(it.id), true)}">${(window.ic || (() => ""))("arrowDown", 12)}</button>
+        <button type="button" title="Outdent" ${parent ? "" : "disabled"} onclick="${act(() => ops.outdent(it.id), true)}">${(window.ic || (() => ""))("arrowLeft", 12)}</button>
+        <button type="button" title="Indent (nest under previous)" ${i === 0 ? "disabled" : ""} onclick="${act(() => ops.indent(it.id), true)}">${(window.ic || (() => ""))("arrowRight", 12)}</button>
+        <button type="button" title="Add child" ${depth >= MAXD ? "disabled" : ""} onclick="${act(() => ops.child(it.id), true)}">+</button>
+        <button type="button" title="Remove" onclick="${act(() => ops.remove(it.id), true)}">${(window.ic || (() => ""))("close", 12)}</button>
       </span></div>`;
     let rows = "";
     walk(menu.items, (it, items, i, depth, parent) => (rows += row(it, items, i, depth, parent)));
@@ -1376,7 +1385,7 @@
         }) +
         `<div class="st-grid-2">
           ${S.card("robots.txt", `<textarea id="stc-robots" class="st-content-mono" style="min-height:220px" spellcheck="false" oninput="${S.on((e) => { robotsDraft = e.target.value; })}">${esc(robots)}</textarea>
-            <div class="st-content-row" style="margin-top:8px">${S.btn("Save robots.txt", S.on(() => { const v = S.val("stc-robots"); if (!/sitemap:/i.test(v) && !window.confirm("robots.txt has no Sitemap: line. Save anyway?")) return; S.set("robotsTxt", v); robotsDraft = null; S.log("robots.txt saved", ""); S.toast("robots.txt saved"); S.rerender(); }), "primary")}${S.btn("Reset to defaults", S.on(() => { robotsDraft = ROBOTS_DEFAULT; S.rerender(); }))}${/Disallow:\s*\/\s*$/m.test(robots) ? `<span class="st-danger-text">⚠ “Disallow: /” blocks the whole store from search engines.</span>` : ""}</div>`)}
+            <div class="st-content-row" style="margin-top:8px">${S.btn("Save robots.txt", S.on(() => { const v = S.val("stc-robots"); if (!/sitemap:/i.test(v) && !window.confirm("robots.txt has no Sitemap: line. Save anyway?")) return; S.set("robotsTxt", v); robotsDraft = null; S.log("robots.txt saved", ""); S.toast("robots.txt saved"); S.rerender(); }), "primary")}${S.btn("Reset to defaults", S.on(() => { robotsDraft = ROBOTS_DEFAULT; S.rerender(); }))}${/Disallow:\s*\/\s*$/m.test(robots) ? `<span class="st-danger-text">${(window.ic || (() => ""))("alert", 13)} “Disallow: /” blocks the whole store from search engines.</span>` : ""}</div>`)}
           ${S.card("sitemap.xml preview", `<pre class="st-code st-content-urls">${esc(xml.split("\n").slice(0, 60).join("\n"))}${included.length > 57 ? "\n  …" : ""}</pre>`)}
         </div>` +
         S.card("llms.txt preview", `<p class="st-help" style="margin-top:0">A plain-text guide for AI assistants. Verified facts from the AI knowledge base are appended automatically.</p><pre class="st-code st-content-urls">${esc(buildLlms())}</pre>`),
@@ -1501,7 +1510,8 @@
     const j = buildSd(type, key);
     const checks = validateSd(type, j);
     const errs = checks.filter((c) => c[0] === false).length;
-    const icon = (s) => (s === true ? `<span class="st-content-ok">✓</span>` : s === false ? `<span class="st-content-bad">✗</span>` : s === "warn" ? `<span class="st-content-warnc">!</span>` : `<span class="st-muted">ⓘ</span>`);
+    const ic0 = window.ic || (() => "");
+    const icon = (s) => (s === true ? `<span class="st-content-ok">${ic0("check", 13)}</span>` : s === false ? `<span class="st-content-bad">${ic0("close", 13)}</span>` : s === "warn" ? `<span class="st-content-warnc">${ic0("alert", 13)}</span>` : `<span class="st-muted">${ic0("info", 13)}</span>`);
     // coverage across products
     const prodErr = prods.filter((p) => validateSd("Product", buildSd("Product", p.slug)).some((c) => c[0] === false)).length;
     const json = j ? JSON.stringify(j, null, 2) : "";
@@ -1626,19 +1636,20 @@
       S.t.clearSel("content-kb"); S.rerender();
     };
     const nConf = Object.keys(conf).length;
+    const ic0 = window.ic || (() => "");
     return S.page({
       title: "AI knowledge base",
       subtitle: "Verified facts used by the Uphariq AI assistant, AI search and llms.txt. Only entries marked Verified are exported.",
       actions: S.btn("Export llms.txt", S.on(() => { const t = kbExport(); S.modal({ title: "Verified facts (llms.txt format)", wide: true, body: `<pre class="st-code" style="max-height:400px">${esc(t)}</pre>`, actions: [{ label: "Close" }, { label: "Copy", run: () => { S.copy(t); return false; } }, { label: "Download", kind: "primary", run: () => download("uphariq-facts.llms.txt", t) }] }); })) + S.btn("Add entry", S.on(() => kbModal(null)), "primary"),
       body: kpis([["Entries", list.length], ["Verified", list.filter((e) => e.status === "verified").length], ["Needs review", list.filter((e) => e.status === "needs review").length], ["Conflicts", nConf]]) +
-        (nConf ? `<div class="st-notice st-notice-warn" style="margin-bottom:12px">⚠ ${nConf} entr${nConf === 1 ? "y has" : "ies have"} conflicting answers or numbers. Resolve before verifying so AI assistants don't give customers different answers.</div>` : "") +
+        (nConf ? `<div class="st-notice st-notice-warn" style="margin-bottom:12px">${ic0("alert", 14)} ${nConf} entr${nConf === 1 ? "y has" : "ies have"} conflicting answers or numbers. Resolve before verifying so AI assistants don't give customers different answers.</div>` : "") +
         S.table({
           id: "content-kb",
           noun: "entries",
           rows: list,
           rowKey: (r) => r.id,
           columns: [
-            { key: "question", label: "Question", render: (r) => `<strong>${esc(r.question)}</strong><div class="st-muted st-content-small">${esc(r.answer.slice(0, 120))}${r.answer.length > 120 ? "…" : ""}</div>${conf[r.id] ? `<div class="st-danger-text st-content-small">⚠ ${esc(conf[r.id].join("; "))}</div>` : ""}`, text: (r) => r.question },
+            { key: "question", label: "Question", render: (r) => `<strong>${esc(r.question)}</strong><div class="st-muted st-content-small">${esc(r.answer.slice(0, 120))}${r.answer.length > 120 ? "…" : ""}</div>${conf[r.id] ? `<div class="st-danger-text st-content-small">${ic0("alert", 12)} ${esc(conf[r.id].join("; "))}</div>` : ""}`, text: (r) => r.question },
             { key: "topic", label: "Topic", text: (r) => r.topic },
             { key: "status", label: "Status", render: (r) => S.pill(titleCase(r.status), r.status === "verified" ? "ok" : r.status === "needs review" ? "warn" : r.status === "archived" ? "muted" : "neutral"), text: (r) => r.status },
             { key: "source", label: "Source", text: (r) => r.source || "—" },
