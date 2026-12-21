@@ -156,6 +156,10 @@
     const state = window.state;
     const esc = window.esc;
     const tab = state.adminTab || "overview";
+    if (window.Studio && typeof window.Studio.shell === "function") {
+      const studioHtml = window.Studio.shell(tab);
+      if (studioHtml) return studioHtml;
+    }
     const allOrders = [...(state.orders || []), ...(DATA.seedOrders || [])];
     const savedIntg = JSON.parse(localStorage.getItem(LS_INTG) || "{}");
     const cms = JSON.parse(localStorage.getItem(LS_CMS) || "{}");
@@ -512,6 +516,9 @@
       mainHtml = `<div class="sh-topbar"><h1 class="sh-page-title">${esc(tab)}</h1></div><div class="sh-card"><p style="font-size:13px;color:#616161;">This module is connected to the live full-stack PostgreSQL backend in the Uphariq Commerce OS repository.</p></div>`;
     }
 
+    if (window.Studio && window.Studio.sidebar) {
+      return `<div class="sh-admin-shell">${window.Studio.sidebar(tab)}<div class="sh-main">${mainHtml}</div></div>`;
+    }
     return `
       <div class="sh-admin-shell">
         <aside class="sh-sidebar">

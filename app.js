@@ -215,6 +215,21 @@ const OFFER_TIMER_KEY = "uphariq_offer_timer_end_v1";
 
 function getOfferTimerParts() {
   const now = Date.now();
+  try {
+    const cfg = JSON.parse(localStorage.getItem("uphariq_studio_offer_v1") || "null");
+    if (cfg && (cfg.mode === "off" || cfg.mode === "preview")) {
+      return { mm: "00", ss: "00", formatted: "Ended", expired: true };
+    }
+    if (cfg && cfg.mode === "live-promotion" && cfg.endsAt) {
+      const endLive = new Date(cfg.endsAt + (cfg.endsAt.length === 16 ? ":00+05:30" : "")).getTime();
+      if (!endLive || endLive <= now) return { mm: "00", ss: "00", formatted: "00:00", expired: true };
+      const secs = Math.max(0, Math.floor((endLive - now) / 1000));
+      const hh = Math.floor(secs / 3600);
+      const mm = String(Math.floor((secs % 3600) / 60)).padStart(2, "0");
+      const ss = String(secs % 60).padStart(2, "0");
+      return { mm: hh > 0 ? `${hh}h ${mm}` : mm, ss, formatted: hh > 0 ? `${hh}h ${mm}m ${ss}s` : `${mm}:${ss}`, expired: false };
+    }
+  } catch {}
   let end = 0;
   try {
     end = Number(localStorage.getItem(OFFER_TIMER_KEY) || "0");
@@ -228,7 +243,7 @@ function getOfferTimerParts() {
   const secsTotal = Math.min(1800, Math.max(1, Math.ceil((end - now) / 1000)));
   const mm = String(Math.floor(secsTotal / 60)).padStart(2, "0");
   const ss = String(secsTotal % 60).padStart(2, "0");
-  return { mm, ss, formatted: `${mm}:${ss}` };
+  return { mm, ss, formatted: `${mm}:${ss}`, expired: false };
 }
 
 function tickOfferTimers() {
