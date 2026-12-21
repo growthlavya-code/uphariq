@@ -268,10 +268,10 @@ function renderHeader() {
         <nav class="nav">
           <a href="#/" class="${r === "/" ? "active" : ""}">Home</a>
           <a href="#/shop" class="${r === "/shop" ? "active" : ""}">Shop All</a>
+          <a href="#/customize" class="${r.startsWith("/customize") ? "active" : ""}" style="color:var(--accent);font-weight:700;">Personalise ✦</a>
           <a href="#/collections" class="${r.startsWith("/collection") ? "active" : ""}">Collections</a>
           <a href="#/gift-finder" class="${r === "/gift-finder" ? "active" : ""}">Gift Finder</a>
           <a href="#/corporate" class="${r === "/corporate" ? "active" : ""}">Corporate</a>
-          <a href="#/guides" class="${r === "/guides" ? "active" : ""}">Guides</a>
           <a href="#/blog" class="${r.startsWith("/blog") ? "active" : ""}">Journal</a>
         </nav>
         <div class="header-actions">
@@ -293,6 +293,7 @@ function renderMobileDrawer() {
   const links = [
     ["/", "Home"],
     ["/shop", "Shop All Products"],
+    ["/customize", "Personalise Studio ✦ (Crossword / Calendar / LOVE)"],
     ["/collections", "Collections (28)"],
     ["/offers", "Offers & 30-Min Deal"],
     ["/gift-finder", "Gift Finder"],
@@ -300,7 +301,7 @@ function renderMobileDrawer() {
     ["/guides", "Buying Guides"],
     ["/blog", "Uphariq Journal (Blog)"],
     ["/track-order", "Track Order"],
-    ["/admin", "Shopify Admin & Product CMS"],
+    ["/admin", "Uphariq Commerce OS Admin"],
   ];
   return `
     <div class="overlay no-print" onclick="if(event.target===this){state.mobileMenuOpen=false;render();}">
@@ -1061,6 +1062,8 @@ function renderAdmin() {
   const fullTabs = [
     ["overview", "Overview & Analytics"],
     ["products", "Products & Add Product CMS"],
+    ["personalization", "Personalization & Queue ✦"],
+    ["operations", "POs, Transfers & Draft Orders"],
     ["bulk", "Bulk Editor & Metaobjects"],
     ["collections", `Smart Collections (${DATA.collections.length})`],
     ["blogs", `Blog CMS (${DATA.blogs.length})`],
@@ -1269,6 +1272,10 @@ function renderAdmin() {
         ${DATA.products.map((p) => `<tr><td style="display:flex;align-items:center;gap:10px;"><img src="${esc(p.media[0]?.url || "./brand/hero-desktop.jpg")}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;" /><a href="#/product/${esc(p.slug)}" style="font-weight:600;">${esc(p.title.slice(0, 56))}</a></td><td>${fmtInr(p.variants[0]?.price || p.regularPrice)}</td><td>${p.variants.length}</td><td style="white-space:nowrap;"><button class="pill-btn" onclick="state.editingProdSlug='${esc(p.slug)}';state.prodImgUpload='';render();window.scrollTo(0,0);">Edit</button> <button class="pill-btn" onclick="duplicateGhProduct('${esc(p.slug)}')">Copy</button> <button class="pill-btn" style="color:#b91c1c;" onclick="deleteGhProduct('${esc(p.slug)}')">Del</button></td></tr>`).join("")}
         </tbody></table>
       </div>`;
+  } else if (state.adminTab === "personalization") {
+    body = typeof window.renderGhAdminPersonalization === "function" ? window.renderGhAdminPersonalization() : "";
+  } else if (state.adminTab === "operations") {
+    body = typeof window.renderGhAdminOperations === "function" ? window.renderGhAdminOperations() : "";
   } else if (state.adminTab === "bulk") {
     body = `
       <div class="card" style="margin-bottom:20px;overflow-x:auto;">
@@ -1727,14 +1734,29 @@ function renderMain() {
   if (r === "/contact") {
     return `<div class="container section" style="max-width:760px;"><h1 class="editorial" style="font-size:40px;margin-bottom:18px;">Contact Uphariq</h1><div class="card" style="line-height:2;"><p><strong>Uphariq Enterprises</strong></p><p>📍 Jodhpur, Rajasthan 342005, India</p><p>📞 +91 9166279396</p><p>✉ Uphariq@gmail.com</p><p>🕒 Mon–Sat, 10:00 AM – 7:00 PM IST</p></div></div>`;
   }
+  if (r === "/customize") return typeof window.renderGhCustomizeHub === "function" ? window.renderGhCustomizeHub() : renderHome();
+  if (r === "/customize/crossword") return typeof window.renderGhCrosswordCustomizer === "function" ? window.renderGhCrosswordCustomizer() : renderHome();
+  if (r === "/customize/birthday-calendar") return typeof window.renderGhCalendarCustomizer === "function" ? window.renderGhCalendarCustomizer() : renderHome();
+  if (r === "/customize/love-collage") return typeof window.renderGhLoveCustomizer === "function" ? window.renderGhLoveCustomizer() : renderHome();
+  if (r.startsWith("/blogs/news/")) {
+    const slug = r.replace("/blogs/news/", "");
+    const b = DATA.blogs.find((x) => x.slug === slug);
+    if (b) return `<article class="container section" style="max-width:860px;"><p class="eyebrow">${esc(b.category)} · ${b.readingTimeMin} min read</p><h1 class="editorial" style="font-size:40px;line-height:1.15;margin-bottom:20px;">${esc(b.title)}</h1>${b.featuredImage ? `<img src="${esc(b.featuredImage)}" style="border-radius:20px;margin-bottom:24px;width:100%;" />` : ""}<div class="card prose">${b.contentHtml}</div></article>`;
+  }
   return renderHome();
 }
 
 function render() {
   if (!DATA) return;
+  window.DATA = DATA;
   const app = document.getElementById("app");
   app.innerHTML = `${renderHeader()}<main>${renderMain()}</main>${state.route === "/admin" ? "" : renderFooter()}${renderMobileDrawer()}${renderCartDrawer()}${renderAiWidget()}`;
 }
+
+window.esc = esc;
+window.toast = toast;
+window.addToCart = addToCart;
+window.render = render;
 
 window.addEventListener("hashchange", () => {
   state.route = getRoute();
@@ -1749,6 +1771,7 @@ fetch("./data/catalog.json")
   .then((r) => r.json())
   .then((json) => {
     DATA = json;
+    window.DATA = DATA;
     try {
       const saved = JSON.parse(localStorage.getItem("uphariq_gh_admin_edits_v1") || "{}");
       if (Array.isArray(saved.products) && saved.products.length) DATA.products = saved.products;
