@@ -31,6 +31,9 @@ import {
   AlertTriangle,
   RefreshCw,
   Boxes,
+  Sparkles,
+  Truck,
+  Globe2,
 } from "lucide-react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from "recharts";
 import { formatInr } from "@/lib/commerce";
@@ -39,14 +42,18 @@ import { ProductEditorPanel } from "./ProductEditorPanel";
 import { CollectionsCmsPanel } from "./CollectionsCmsPanel";
 import { CustomerCrmPanel } from "./CustomerCrmPanel";
 import { CmsPagesMediaSettings } from "./CmsPagesMediaSettings";
-import { ShopifyVisualCustomizer } from "./ShopifyVisualCustomizer";
+import { ThemeLibraryPanel } from "./ThemeLibraryPanel";
 import { MetaobjectsCmsPanel } from "./MetaobjectsCmsPanel";
 import { IntegrationHubPanel } from "./IntegrationHubPanel";
+import { PersonalizationOsPanel } from "./PersonalizationOsPanel";
+import { OperationsOsPanel } from "./OperationsOsPanel";
 
 type TabId =
   | "overview"
   | "orders"
+  | "operations"
   | "products"
+  | "personalization"
   | "collections"
   | "inventory"
   | "crm"
@@ -56,6 +63,7 @@ type TabId =
   | "blogs"
   | "pages"
   | "media"
+  | "markets"
   | "seo"
   | "integrations"
   | "automation"
@@ -206,16 +214,19 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
   const navItems: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: "overview", label: "Home & Analytics", icon: LayoutDashboard },
     { id: "orders", label: "Orders, Shipping & GST", icon: ShoppingCart },
+    { id: "operations", label: "Drafts, POs & Transfers", icon: Truck },
     { id: "products", label: "Products & Variants", icon: Package },
+    { id: "personalization", label: "Personalization & Queue", icon: Sparkles },
     { id: "collections", label: "Collections & Categories", icon: FolderKanban },
     { id: "inventory", label: "Inventory & Warehouses", icon: Warehouse },
     { id: "crm", label: "Customers & 360° CRM", icon: Users },
     { id: "discounts", label: "Discounts & Gift Cards", icon: Tag },
-    { id: "homepage", label: "Theme & Visual Customizer", icon: LayoutTemplate },
+    { id: "homepage", label: "Theme Library & Editor", icon: LayoutTemplate },
     { id: "metaobjects", label: "Metaobjects & Bulk CMS", icon: Boxes },
     { id: "blogs", label: "Blog CMS (Tiptap)", icon: FileText },
     { id: "pages", label: "Website Pages & Menus", icon: FileEdit },
     { id: "media", label: "Media Library", icon: ImageIcon },
+    { id: "markets", label: "Markets, Channels & Migration", icon: Globe2 },
     { id: "seo", label: "SEO, Sitemaps & Feeds", icon: SearchCheck },
     { id: "integrations", label: "App & Integration Hub", icon: Plug },
     { id: "automation", label: "Marketing Automation", icon: Zap },
@@ -839,15 +850,30 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
             </div>
           )}
 
-          {/* 7. SHOPIFY ONLINE STORE 2.0 VISUAL THEME CUSTOMIZER */}
+          {/* 7. THEME LIBRARY, DESIGN TOKENS & VISUAL EDITOR */}
           {tab === "homepage" && homepageData && (
-            <ShopifyVisualCustomizer
+            <ThemeLibraryPanel
               sections={homepageData.sections || []}
               cardClass={cardClass}
               mutedClass={mutedClass}
               notify={notify}
-              onReload={() => loadTab("homepage")}
+              onReloadSections={() => loadTab("homepage")}
             />
+          )}
+
+          {/* 7A. PERSONALIZATION STUDIO, CROSSWORD TUNER & PRODUCTION QUEUE */}
+          {tab === "personalization" && (
+            <PersonalizationOsPanel cardClass={cardClass} mutedClass={mutedClass} notify={notify} />
+          )}
+
+          {/* 7B. OPERATIONS OS: DRAFT ORDERS, SUPPLIERS, POs & TRANSFERS */}
+          {tab === "operations" && (
+            <OperationsOsPanel key="ops-po" initialSubTab="po" cardClass={cardClass} mutedClass={mutedClass} notify={notify} />
+          )}
+
+          {/* 7C. MARKETS, SALES CHANNELS & SHOPIFY MIGRATION */}
+          {tab === "markets" && (
+            <OperationsOsPanel key="ops-markets" initialSubTab="markets" cardClass={cardClass} mutedClass={mutedClass} notify={notify} />
           )}
 
           {/* 7B. SHOPIFY METAOBJECTS & BULK SPREADSHEET CMS */}

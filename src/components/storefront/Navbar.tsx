@@ -177,6 +177,9 @@ export function Navbar({
                 Categories &amp; Gifts <ChevronDown className="w-3.5 h-3.5" />
               </Link>
             </div>
+            <Link href="/customize" className="text-sm text-[#8c6239] hover:text-[#23211f] font-semibold">
+              Personalise ✦
+            </Link>
             <Link href="/best-sellers" className="text-sm text-[#443e38] hover:text-[#23211f] font-medium">
               Best Sellers
             </Link>
@@ -185,9 +188,6 @@ export function Navbar({
             </Link>
             <Link href="/corporate-gifting" className="text-sm text-[#443e38] hover:text-[#23211f] font-medium">
               Corporate
-            </Link>
-            <Link href="/guides" className="text-sm text-[#443e38] hover:text-[#23211f] font-medium">
-              Buying Guides
             </Link>
             <Link href="/blog" className="text-sm text-[#443e38] hover:text-[#23211f] font-medium">
               Journal

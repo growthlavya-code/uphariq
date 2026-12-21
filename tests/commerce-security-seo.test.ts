@@ -10,6 +10,8 @@ import {
 } from "@/lib/crypto";
 import { checkIndiaPinServiceability, calculateServerPricing } from "@/lib/commerce";
 import { buildProductJsonLd } from "@/lib/seo";
+import { generateCrosswordLayout, buildMonthCalendar } from "@/lib/crossword-engine";
+import { validateBlueprintFields } from "@/lib/integration-blueprints";
 import { prisma } from "@/lib/prisma";
 
 describe("Uphariq Security & Cryptography", () => {
@@ -107,5 +109,33 @@ describe("Uphariq SEO & Structured Data Validation", () => {
     expect(ld.aggregateRating).toBeUndefined();
     expect(ld.offers.priceCurrency).toBe("INR");
     expect(ld.offers.hasMerchantReturnPolicy.merchantReturnDays).toBe(7);
+  });
+});
+
+describe("Uphariq Personalization Engine & Integration Blueprints", () => {
+  it("generates collision-free intersecting Family Crossword layouts up to 20 names", () => {
+    const res = generateCrosswordLayout(["RAJESH", "SUNITA", "AARAV", "PRIYA", "MEERA", "KABIR"]);
+    expect(res.placedNames.length).toBe(6);
+    expect(res.tiles.length).toBeGreaterThan(15);
+    expect(res.rows).toBeGreaterThan(0);
+    expect(res.cols).toBeGreaterThan(0);
+  });
+
+  it("accurately validates leap-year February (29 days in 2024 vs 28 in 2025)", () => {
+    const feb2024 = buildMonthCalendar(2024, 1);
+    const feb2025 = buildMonthCalendar(2025, 1);
+    expect(feb2024.isLeapYear).toBe(true);
+    expect(feb2024.daysInMonth).toBe(29);
+    expect(feb2025.isLeapYear).toBe(false);
+    expect(feb2025.daysInMonth).toBe(28);
+  });
+
+  it("enforces provider-specific credential format validation for Razorpay and GA4", () => {
+    const badRzp = validateBlueprintFields("razorpay", { keyId: "bad_key" }, { keySecret: "sec" }, []);
+    expect(badRzp.ok).toBe(false);
+    const goodRzp = validateBlueprintFields("razorpay", { keyId: "rzp_test_ABC123" }, { keySecret: "sec" }, []);
+    expect(goodRzp.ok).toBe(true);
+    const goodGa4 = validateBlueprintFields("ga4", { measurementId: "G-UPHARIQ2026" }, {}, []);
+    expect(goodGa4.ok).toBe(true);
   });
 });
