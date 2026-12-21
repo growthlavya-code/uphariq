@@ -7,7 +7,7 @@
   const S = window.Studio;
   if (!S) return;
   const esc = S.esc;
-  const THEMES_KEY = "themes_v4";
+  const THEMES_KEY = "themes_v5";
 
   if (!document.getElementById("st-css-theme")) {
     const st = document.createElement("style");
@@ -46,24 +46,30 @@
   /* ───────── Section & Block Library (1:1 www.uphariq.com) ───────── */
   const SECTION_LIBRARY = {
     "announcement-bar": {
-      label: "Offer ending timer & alert bar",
+      label: "Sticky Offer Ending Bar (Header / Footer)",
       defaults: {
+        dockPosition: "header",
         badgeText: "🔥 OFFER ENDING",
-        text: "Extra 10% OFF with code WELCOME10 + Free Shipping ₹499+",
+        text: "⚡ HURRY! Extra 10% OFF:",
+        code: "WELCOME10",
+        subText: "Buy 2+ frames for 15% auto-discount",
         showTimer: true,
         showAlertBtn: true,
-        ctaText: "Claim Deal →",
+        ctaText: "",
         ctaHref: "#/offers",
         bg: "#991b1b",
         color: "#ffffff",
       },
       schema: [
+        { key: "dockPosition", label: "Sticky position", type: "select", options: [["header", "Sticky in Top Header (Recommended)"], ["footer", "Sticky in Bottom Footer"]] },
         { key: "badgeText", label: "Alert badge text", type: "text" },
-        { key: "text", label: "Offer message", type: "text" },
-        { key: "showTimer", label: "Show live countdown timer", type: "checkbox" },
-        { key: "showAlertBtn", label: "Show 🔔 Remind Me expiry alert button", type: "checkbox" },
-        { key: "ctaText", label: "CTA link label", type: "text" },
-        { key: "ctaHref", label: "CTA link target", type: "text" },
+        { key: "text", label: "Offer headline", type: "text" },
+        { key: "code", label: "Coupon code chip", type: "text" },
+        { key: "subText", label: "Supporting offer text", type: "text" },
+        { key: "showTimer", label: "Show live countdown timer tiles", type: "checkbox" },
+        { key: "showAlertBtn", label: "Show 🔔 Expiry Alert toggle", type: "checkbox" },
+        { key: "ctaText", label: "Optional link label", type: "text" },
+        { key: "ctaHref", label: "Optional link target", type: "text" },
         { key: "bg", label: "Background color", type: "color" },
         { key: "color", label: "Text color", type: "color" },
       ],
@@ -422,7 +428,6 @@
   const defaultProductBlocks = () => [
     mkBlk("title"),
     mkBlk("price"),
-    mkBlk("offer-timer"),
     mkBlk("variant-picker"),
     mkBlk("personalisation"),
     mkBlk("buy-buttons"),
@@ -691,17 +696,37 @@
     if (sec.type === "announcement-bar") {
       if (timer.expired && s.showTimer) return "";
       const urgent = (timer.secsTotal || 999) <= 300;
+      const isFooterDock = !hooks && s.dockPosition === "footer";
       const hasCustomBg = s.bg && s.bg !== "#12161a" && s.bg !== "#991b1b";
       const customStyle = !urgent && hasCustomBg ? `background:${esc(s.bg)};color:${esc(s.color || "#ffffff")};` : "";
+      const code = s.code || "WELCOME10";
       const html = `
-        <div class="announce no-print ${urgent ? "is-urgent" : ""}" ${customStyle ? `style="${customStyle}"` : ""}>
-          <span class="offer-alert-badge">${esc(s.badgeText || "🔥 OFFER ENDING")}</span>
-          <span style="font-weight:600;">${esc(s.text)}</span>
-          ${s.showTimer !== false ? `<span class="offer-timer-pill">⏱ OFFER ENDING IN: <strong class="uphariq-timer-mmss">${esc(timer.formatted)}</strong></span>` : ""}
-          ${s.ctaText ? `<a href="${esc(s.ctaHref || "#/offers")}">${esc(s.ctaText)}</a>` : ""}
-          ${s.showAlertBtn !== false ? `<button type="button" onclick="window.toggleOfferExpiryAlert && window.toggleOfferExpiryAlert()" style="background:${alertArmed ? "#2e7d32" : "rgba(255,255,255,0.14)"};color:#fff;border:1.5px solid ${alertArmed ? "#a7f3d0" : "#ffc669"};border-radius:var(--btn-radius,6px);padding:4px 10px;font-size:11.5px;font-weight:700;">${alertArmed ? "🔔 Alert Active" : "🔔 Alert Me"}</button>` : ""}
+        <div class="announce no-print ${urgent ? "is-urgent" : ""} ${isFooterDock ? "is-sticky-footer" : ""}" ${customStyle ? `style="${customStyle}"` : ""} role="region" aria-label="Limited time offer">
+          <div class="announce-inner">
+            <div class="announce-left">
+              <span class="offer-alert-badge">${esc(s.badgeText || "🔥 OFFER ENDING")}</span>
+              <span style="font-weight:700;">${esc(s.text || "⚡ HURRY! Extra 10% OFF:")}</span>
+              ${code ? `<span class="offer-code-chip">${esc(code)}</span>` : ""}
+              ${s.subText ? `<span style="font-size:11.5px;color:#ffe4e6;">· ${esc(s.subText)}</span>` : ""}
+              ${s.ctaText ? `<a href="${esc(s.ctaHref || "#/offers")}">${esc(s.ctaText)}</a>` : ""}
+            </div>
+            <div class="announce-right">
+              ${
+                s.showTimer !== false
+                  ? `<span class="offer-hdr-timer" title="Offer Ending Countdown">
+                      ${timer.hh ? `<span class="offer-hdr-tile"><span class="uphariq-timer-hh">${esc(timer.hh)}</span>h</span><span style="color:#ffc669;font-weight:800;">:</span>` : ""}
+                      <span class="offer-hdr-tile"><span class="uphariq-timer-mm">${esc(timer.mm)}</span>m</span>
+                      <span style="color:#ffc669;font-weight:800;">:</span>
+                      <span class="offer-hdr-tile"><span class="uphariq-timer-ss">${esc(timer.ss)}</span>s</span>
+                    </span>`
+                  : ""
+              }
+              ${code ? `<button type="button" class="btn-primary" style="padding:4px 12px;font-size:11.5px;" onclick="navigator.clipboard?.writeText('${esc(code)}');toast('Coupon ${esc(code)} copied!');">Copy Code</button>` : ""}
+              ${s.showAlertBtn !== false ? `<button type="button" onclick="window.toggleOfferExpiryAlert && window.toggleOfferExpiryAlert()" style="background:${alertArmed ? "#2e7d32" : "rgba(255,255,255,0.14)"};color:#fff;border:1.5px solid ${alertArmed ? "#a7f3d0" : "#ffc669"};border-radius:var(--btn-radius,6px);padding:4px 10px;font-size:11.5px;font-weight:700;">${alertArmed ? "🔔 Expiry Alert On" : "🔔 Alert Me"}</button>` : ""}
+            </div>
+          </div>
         </div>
-        ${st.offerAlertBanner ? `<div class="offer-alert-floating no-print" role="alert"><span>⚠️ <strong>OFFER ENDING ALERT:</strong> Less than 5 minutes left on your current offer window! Apply code <strong>WELCOME10</strong> at checkout before expiry.</span><button class="btn-primary" style="padding:5px 12px;font-size:12px;" onclick="navigator.clipboard?.writeText('WELCOME10');toast('Code WELCOME10 copied!');">Copy WELCOME10</button><button class="pill-btn" onclick="state.offerAlertBanner=false;render();">Dismiss</button></div>` : ""}`;
+        ${st.offerAlertBanner ? `<div class="offer-alert-floating no-print" role="alert"><span>⚠️ <strong>OFFER ENDING ALERT:</strong> Apply code <strong>${esc(code)}</strong> at checkout before the timer expires!</span><button class="btn-primary" style="padding:5px 12px;font-size:12px;" onclick="navigator.clipboard?.writeText('${esc(code)}');toast('Code ${esc(code)} copied!');">Copy ${esc(code)}</button><button class="pill-btn" onclick="state.offerAlertBanner=false;render();">Dismiss</button></div>` : ""}`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
@@ -1454,7 +1479,8 @@
     renderHeader: () => {
       applyLiveThemeVars();
       const cfg = getLiveConfig();
-      return (cfg.groups.header || []).map((sec) => renderStoreSection(sec, "header", {})).join("");
+      const inner = (cfg.groups.header || []).map((sec) => renderStoreSection(sec, "header", {})).join("");
+      return `<div class="site-sticky-header no-print">${inner}</div>`;
     },
     renderFooter: () => {
       const cfg = getLiveConfig();

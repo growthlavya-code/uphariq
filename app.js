@@ -275,16 +275,17 @@ function getOfferTimerParts() {
   try {
     const cfg = JSON.parse(localStorage.getItem("uphariq_studio_offer_v1") || "null");
     if (cfg && (cfg.mode === "off" || cfg.mode === "preview")) {
-      return { mm: "00", ss: "00", formatted: "Ended", secsTotal: 0, expired: true };
+      return { hh: "", mm: "00", ss: "00", formatted: "Ended", secsTotal: 0, expired: true };
     }
     if (cfg && cfg.mode === "live-promotion" && cfg.endsAt) {
       const endLive = new Date(cfg.endsAt + (cfg.endsAt.length === 16 ? ":00+05:30" : "")).getTime();
-      if (!endLive || endLive <= now) return { mm: "00", ss: "00", formatted: "00:00", secsTotal: 0, expired: true };
+      if (!endLive || endLive <= now) return { hh: "", mm: "00", ss: "00", formatted: "00:00", secsTotal: 0, expired: true };
       const secs = Math.max(0, Math.floor((endLive - now) / 1000));
-      const hh = Math.floor(secs / 3600);
+      const hhNum = Math.floor(secs / 3600);
+      const hh = hhNum > 0 ? String(hhNum).padStart(2, "0") : "";
       const mm = String(Math.floor((secs % 3600) / 60)).padStart(2, "0");
       const ss = String(secs % 60).padStart(2, "0");
-      return { mm: hh > 0 ? `${hh}h ${mm}` : mm, ss, formatted: hh > 0 ? `${hh}h ${mm}m ${ss}s` : `${mm}:${ss}`, secsTotal: secs, expired: false };
+      return { hh, mm, ss, formatted: hh ? `${hh}h ${mm}m ${ss}s` : `${mm}:${ss}`, secsTotal: secs, expired: false };
     }
   } catch {}
   let end = 0;
@@ -304,12 +305,13 @@ function getOfferTimerParts() {
   const secsTotal = Math.min(1800, Math.max(1, Math.ceil((end - now) / 1000)));
   const mm = String(Math.floor(secsTotal / 60)).padStart(2, "0");
   const ss = String(secsTotal % 60).padStart(2, "0");
-  return { mm, ss, formatted: `${mm}:${ss}`, secsTotal, expired: false };
+  return { hh: "", mm, ss, formatted: `${mm}:${ss}`, secsTotal, expired: false };
 }
 
 function tickOfferTimers() {
-  const { mm, ss, formatted, secsTotal, expired } = getOfferTimerParts();
+  const { hh, mm, ss, formatted, secsTotal, expired } = getOfferTimerParts();
   document.querySelectorAll(".uphariq-timer-mmss").forEach((el) => { el.textContent = formatted; });
+  document.querySelectorAll(".uphariq-timer-hh").forEach((el) => { el.textContent = hh; });
   document.querySelectorAll(".uphariq-timer-mm").forEach((el) => { el.textContent = mm; });
   document.querySelectorAll(".uphariq-timer-ss").forEach((el) => { el.textContent = ss; });
   if (!expired && secsTotal === 300 && state.route !== "/admin") {
@@ -333,16 +335,25 @@ function renderHeader() {
   const c = calcCart();
   const t = getOfferTimerParts();
   const cmsOverride = JSON.parse(localStorage.getItem(LS_CMS) || "{}");
-  const ann = cmsOverride.announcement || DATA.sections.find((s) => s.key === "announcement-bar")?.title || "Free Shipping Across India Above ₹499 · Code WELCOME10 for 10% Off";
+  const ann = cmsOverride.announcement || DATA.sections.find((s) => s.key === "announcement-bar")?.title || "Extra 10% OFF with code WELCOME10 + Free Shipping ₹499+";
   const r = state.route;
 
   return `
-    <div class="announce no-print">
-      ✦ ${esc(ann)}
-      <span class="offer-timer-pill">⏱ Offer Ending In: <strong class="uphariq-timer-mmss">${t.formatted}</strong></span>
-      <a href="#/offers">Claim Offer</a>
+    <div class="site-sticky-header no-print">
+    <div class="announce">
+      <div class="announce-inner">
+        <div class="announce-left">
+          <span class="offer-alert-badge">🔥 OFFER ENDING</span>
+          <span>${esc(ann)}</span>
+          <span class="offer-code-chip">WELCOME10</span>
+        </div>
+        <div class="announce-right">
+          <span class="offer-timer-pill"><strong class="uphariq-timer-mmss">${t.formatted}</strong></span>
+          <a href="#/offers">Claim Deal →</a>
+        </div>
+      </div>
     </div>
-    <header class="header no-print">
+    <header class="header">
       <div class="container header-inner">
         <a href="#/" class="brand">
           <span class="brand-mark">U</span>
@@ -370,6 +381,7 @@ function renderHeader() {
         </div>
       </div>
     </header>
+    </div>
   `;
 }
 
