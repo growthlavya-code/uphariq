@@ -170,6 +170,39 @@ function getRoute() {
   return h.startsWith("/") ? h : "/" + h;
 }
 
+function getProductReviews(p) {
+  if (!p) return [];
+  let customMap = {};
+  try {
+    customMap = JSON.parse(localStorage.getItem("uphariq_product_reviews_v1") || "{}");
+  } catch {}
+  const custom = Array.isArray(customMap[p.slug]) ? customMap[p.slug] : [];
+  return [...custom, ...(Array.isArray(p.reviews) ? p.reviews : [])];
+}
+
+function submitProductReview(e, slug) {
+  e.preventDefault();
+  const rating = Math.max(1, Math.min(5, Number(document.getElementById("revRating")?.value || 5)));
+  const authorName = (document.getElementById("revName")?.value || "").trim();
+  const authorCity = (document.getElementById("revCity")?.value || "India").trim();
+  const title = (document.getElementById("revTitle")?.value || "").trim();
+  const body = (document.getElementById("revBody")?.value || "").trim();
+  if (!authorName || !body) return;
+  let customMap = {};
+  try {
+    customMap = JSON.parse(localStorage.getItem("uphariq_product_reviews_v1") || "{}");
+  } catch {}
+  const rev = { id: "rev_" + Date.now(), rating, authorName, authorCity, title, body, verifiedPurchase: true, createdAt: new Date().toISOString() };
+  customMap[slug] = [rev, ...(customMap[slug] || [])];
+  localStorage.setItem("uphariq_product_reviews_v1", JSON.stringify(customMap));
+  const prod = DATA?.products?.find((x) => x.slug === slug);
+  if (prod) prod.reviews = [rev, ...(prod.reviews || [])];
+  state.showWriteReview = false;
+  state.pdpReviewTab = "product";
+  toast("Thank you! Your review has been added.");
+  render();
+}
+
 function productCardHtml(p) {
   const minPrice = p.variants.length ? Math.min(...p.variants.map((v) => v.price)) : p.regularPrice;
   const hasSave = p.regularPrice > minPrice;
@@ -177,33 +210,44 @@ function productCardHtml(p) {
   const wl = state.wishlist.includes(p.slug);
   const firstSku = p.variants[0]?.sku || p.sku;
   const img = p.media[0]?.url || "./brand/hero-desktop.jpg";
+  const revs = getProductReviews(p);
+  const avg = revs.length ? (revs.reduce((a, r) => a + Number(r.rating || 5), 0) / revs.length).toFixed(1) : null;
 
   return `
-    <article class="prod-card">
+    <article class="prod-card" itemscope itemtype="https://schema.org/Product">
       <div class="prod-img-wrap">
         <a href="#/product/${esc(p.slug)}">
-          <img src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" />
+          <img itemprop="image" src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" decoding="async" />
         </a>
         <div class="prod-badges">
+          ${hasSave && pct >= 5 ? `<span class="badge-sale">SALE · ${pct}% OFF</span>` : ""}
           ${p.isBestSeller ? '<span class="badge-dark">Best Seller</span>' : ""}
-          ${hasSave && pct >= 10 ? `<span class="badge-save">Save ${pct}%</span>` : ""}
         </div>
         <div class="prod-actions">
-          <button class="mini-round ${wl ? "active" : ""}" onclick="toggleWishlist('${esc(p.slug)}')" title="Wishlist">${wl ? "♥" : "♡"}</button>
+          <button class="mini-round ${wl ? "active" : ""}" onclick="toggleWishlist('${esc(p.slug)}')" title="Wishlist" aria-label="Save to wishlist">${wl ? "♥" : "♡"}</button>
         </div>
-        <button class="quick-add" onclick="addToCart('${esc(p.slug)}','${esc(firstSku)}',1)">+ Quick Add · ${fmtInr(minPrice)}</button>
       </div>
       <div class="prod-body">
         <div>
           <p class="prod-cat">${esc(p.category?.name || "Wall Art")}</p>
-          <a href="#/product/${esc(p.slug)}" class="prod-title">${esc(p.title)}</a>
+          <a href="#/product/${esc(p.slug)}" class="prod-title" itemprop="name">${esc(p.title)}</a>
+          <div class="prod-rating-row">
+            ${
+              avg
+                ? `<span class="stars-gold" aria-label="${avg} out of 5 stars">${"★".repeat(Math.round(Number(avg)))}</span><span><strong>${avg}</strong> (${revs.length})</span>`
+                : `<span class="stars-empty">☆☆☆☆☆</span><a href="#/product/${esc(p.slug)}" style="color:#777;text-decoration:underline;">Review product</a>`
+            }
+          </div>
         </div>
-        <div class="prod-price-row">
-          <div>
+        <div>
+          <div class="prod-price-row">
             <span class="price-now">${p.variants.length > 1 ? "From " : ""}${fmtInr(minPrice)}</span>
             ${hasSave ? `<span class="price-old">${fmtInr(p.regularPrice)}</span>` : ""}
           </div>
-          ${p.variants.length > 1 ? `<span style="font-size:11px;color:#797068;">${p.variants.length} options</span>` : ""}
+          <div class="prod-cta-row">
+            <a href="#/product/${esc(p.slug)}" class="btn-view-prod">View Product</a>
+            <button type="button" class="btn-quick-bag" onclick="addToCart('${esc(p.slug)}','${esc(firstSku)}',1)" title="Quick Add to Cart">+🛒</button>
+          </div>
         </div>
       </div>
     </article>
@@ -213,29 +257,46 @@ function productCardHtml(p) {
 const OFFER_CYCLE_MS = 30 * 60 * 1000;
 const OFFER_TIMER_KEY = "uphariq_offer_timer_end_v1";
 
+function toggleOfferExpiryAlert() {
+  const armed = localStorage.getItem("uphariq_offer_alert_armed_v1") === "1";
+  localStorage.setItem("uphariq_offer_alert_armed_v1", armed ? "0" : "1");
+  if (!armed) {
+    state.offerAlertBanner = true;
+    toast("🔔 Offer Expiry Alert enabled! You will be alerted before the timer expires.");
+  } else {
+    state.offerAlertBanner = false;
+    toast("Offer expiry alert muted.");
+  }
+  render();
+}
+
 function getOfferTimerParts() {
   const now = Date.now();
   try {
     const cfg = JSON.parse(localStorage.getItem("uphariq_studio_offer_v1") || "null");
     if (cfg && (cfg.mode === "off" || cfg.mode === "preview")) {
-      return { mm: "00", ss: "00", formatted: "Ended", expired: true };
+      return { mm: "00", ss: "00", formatted: "Ended", secsTotal: 0, expired: true };
     }
     if (cfg && cfg.mode === "live-promotion" && cfg.endsAt) {
       const endLive = new Date(cfg.endsAt + (cfg.endsAt.length === 16 ? ":00+05:30" : "")).getTime();
-      if (!endLive || endLive <= now) return { mm: "00", ss: "00", formatted: "00:00", expired: true };
+      if (!endLive || endLive <= now) return { mm: "00", ss: "00", formatted: "00:00", secsTotal: 0, expired: true };
       const secs = Math.max(0, Math.floor((endLive - now) / 1000));
       const hh = Math.floor(secs / 3600);
       const mm = String(Math.floor((secs % 3600) / 60)).padStart(2, "0");
       const ss = String(secs % 60).padStart(2, "0");
-      return { mm: hh > 0 ? `${hh}h ${mm}` : mm, ss, formatted: hh > 0 ? `${hh}h ${mm}m ${ss}s` : `${mm}:${ss}`, expired: false };
+      return { mm: hh > 0 ? `${hh}h ${mm}` : mm, ss, formatted: hh > 0 ? `${hh}h ${mm}m ${ss}s` : `${mm}:${ss}`, secsTotal: secs, expired: false };
     }
   } catch {}
   let end = 0;
   try {
     end = Number(localStorage.getItem(OFFER_TIMER_KEY) || "0");
     if (!end || end <= now || end - now > OFFER_CYCLE_MS) {
+      const hadPrev = end > 0;
       end = now + OFFER_CYCLE_MS;
       localStorage.setItem(OFFER_TIMER_KEY, String(end));
+      if (hadPrev && state.route !== "/admin") {
+        toast("⚡ Offer window refreshed for 30 minutes — Apply WELCOME10 before expiry!");
+      }
     }
   } catch {
     end = now + OFFER_CYCLE_MS;
@@ -243,14 +304,21 @@ function getOfferTimerParts() {
   const secsTotal = Math.min(1800, Math.max(1, Math.ceil((end - now) / 1000)));
   const mm = String(Math.floor(secsTotal / 60)).padStart(2, "0");
   const ss = String(secsTotal % 60).padStart(2, "0");
-  return { mm, ss, formatted: `${mm}:${ss}`, expired: false };
+  return { mm, ss, formatted: `${mm}:${ss}`, secsTotal, expired: false };
 }
 
 function tickOfferTimers() {
-  const { mm, ss, formatted } = getOfferTimerParts();
+  const { mm, ss, formatted, secsTotal, expired } = getOfferTimerParts();
   document.querySelectorAll(".uphariq-timer-mmss").forEach((el) => { el.textContent = formatted; });
   document.querySelectorAll(".uphariq-timer-mm").forEach((el) => { el.textContent = mm; });
   document.querySelectorAll(".uphariq-timer-ss").forEach((el) => { el.textContent = ss; });
+  if (!expired && secsTotal === 300 && state.route !== "/admin") {
+    state.offerAlertBanner = true;
+    toast("⚠️ HURRY! Only 5 minutes left on your offer — Use code WELCOME10!");
+    render();
+  } else if (!expired && secsTotal === 60 && state.route !== "/admin") {
+    toast("🚨 FINAL MINUTE! 60 seconds left on WELCOME10 flash offer!");
+  }
 }
 
 if (!window.__uphariqOfferTimerStarted) {
@@ -1797,13 +1865,21 @@ function render() {
   const app = document.getElementById("app");
   const isAdmin = state.route === "/admin";
   document.body.classList.toggle("admin-mode", isAdmin);
-  app.innerHTML = `${isAdmin ? "" : renderHeader()}<main>${renderMain()}</main>${isAdmin ? "" : renderFooter()}${renderMobileDrawer()}${renderCartDrawer()}${isAdmin ? "" : renderAiWidget()}`;
+  const consentBar = !isAdmin && window.UphariqOptimization?.renderConsentBanner ? window.UphariqOptimization.renderConsentBanner() : "";
+  const searchModal = !isAdmin && window.UphariqOptimization?.renderSmartSearchModal ? window.UphariqOptimization.renderSmartSearchModal() : "";
+  app.innerHTML = `<a href="#main-content" class="skip-link">Skip to main content</a>${isAdmin ? "" : renderHeader()}<main id="main-content">${renderMain()}</main>${isAdmin ? "" : renderFooter()}${renderMobileDrawer()}${renderCartDrawer()}${isAdmin ? "" : renderAiWidget()}${consentBar}${searchModal}`;
+  if (window.UphariqOptimization && typeof window.UphariqOptimization.onRouteRender === "function") {
+    window.UphariqOptimization.onRouteRender(state.route);
+  }
 }
 
 window.esc = esc;
 window.toast = toast;
 window.addToCart = addToCart;
 window.productCardHtml = productCardHtml;
+window.getProductReviews = getProductReviews;
+window.submitProductReview = submitProductReview;
+window.toggleOfferExpiryAlert = toggleOfferExpiryAlert;
 window.fmtInr = fmtInr;
 window.calcCart = calcCart;
 window.getOfferTimerParts = getOfferTimerParts;
@@ -1816,6 +1892,7 @@ window.addEventListener("hashchange", () => {
   state.pdpVariantIdx = 0;
   state.pdpImg = null;
   state.pdpPinResult = null;
+  state.showWriteReview = false;
   window.scrollTo(0, 0);
   render();
 });

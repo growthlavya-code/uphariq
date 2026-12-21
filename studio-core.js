@@ -137,7 +137,7 @@
     { id: "analytics", icon: "▥", label: "Analytics", children: [["analytics", "Overview"], ["reports", "Reports"]] },
     { section: "Online store" },
     { id: "themes", icon: "▣", label: "Online Store", children: [["themes", "Themes"], ["theme-editor", "Theme editor"], ["templates", "Templates"], ["offer-display", "Offer display"], ["checkout", "Checkout"], ["releases", "Releases"]] },
-    { id: "seo", icon: "⌕", label: "SEO & AI Search", children: [["seo", "SEO overview"], ["redirects", "Redirects"], ["sitemap", "Sitemap & robots"], ["structured-data", "Structured data"], ["knowledge-base", "AI knowledge base"], ["data-health", "Data health"]] },
+    { id: "seo", icon: "⌕", label: "SEO & AI Search", children: [["optimization", "15-Pillar SEO/AEO/GEO"], ["seo", "SEO overview"], ["redirects", "Redirects"], ["sitemap", "Sitemap & robots"], ["structured-data", "Structured data"], ["knowledge-base", "AI knowledge base"], ["data-health", "Data health"]] },
     { section: "Sales channels" },
     { id: "channel-google", icon: "G", label: "Google & YouTube" },
     { id: "channel-meta", icon: "f", label: "Facebook & Instagram" },

@@ -1,3 +1,31 @@
 User-agent: *
 Allow: /
-Sitemap: https://growthlavya-code.github.io/uphariq/sitemap.xml
+Disallow: /admin
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /order-confirmation
+Disallow: /api/admin/
+
+# AI Search & Answer Engine Crawlers (AEO / GEO / LLMO Discovery)
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://www.uphariq.com/sitemap.xml
