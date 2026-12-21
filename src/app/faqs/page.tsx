@@ -29,7 +29,7 @@ export default async function FaqsPage() {
         </header>
         <div className="space-y-3">
           {faqs.map((f) => (
-            <details key={f.id} open className="bg-white rounded-2xl border border-[#e5ddd3] p-5">
+            <details key={f.id} className="bg-white rounded-2xl border border-[#e5ddd3] p-5">
               <summary className="font-heading font-semibold text-base text-[#23211f] cursor-pointer">
                 {f.question}
               </summary>

@@ -161,7 +161,7 @@ export default async function CategoryLandingPage({ params }: { params: Promise<
               </h3>
               <div className="space-y-2.5">
                 {catFaqs.map((f, idx) => (
-                  <details key={idx} open={idx === 0} className="bg-[#faf8f5] rounded-2xl border border-[#e5ddd3] p-4">
+                  <details key={idx} className="bg-[#faf8f5] rounded-2xl border border-[#e5ddd3] p-4">
                     <summary className="text-sm font-semibold text-[#23211f] cursor-pointer">{f.question}</summary>
                     <p className="text-xs text-[#544c44] mt-2 leading-relaxed">{f.answer}</p>
                   </details>

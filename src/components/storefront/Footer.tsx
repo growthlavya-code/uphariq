@@ -54,7 +54,7 @@ export function Footer() {
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 rounded-lg bg-[#d4b08c] text-[#23211f] text-xs font-semibold hover:bg-[#e1c3a5]"
+              className="px-4 py-2 rounded-md bg-[#96602c] border-[1.5px] border-[#96602c] text-white text-xs font-semibold hover:bg-[#7b4d21] hover:border-[#7b4d21] transition-colors"
             >
               Join
             </button>

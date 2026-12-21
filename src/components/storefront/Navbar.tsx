@@ -118,17 +118,17 @@ export function Navbar({
       className="sticky top-0 z-50 no-print"
       onMouseLeave={() => setMegaOpen(false)}
     >
-      {/* Announcement Bar */}
-      <div className="bg-[#23211f] text-[#f3efe9] text-xs tracking-wide py-2 px-4 text-center">
-        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 flex-wrap">
-          <Sparkles className="w-3.5 h-3.5 text-[#d4b08c]" />
-          <span>
+      {/* Highlighted Offer Ending Announcement Bar */}
+      <div className="bg-gradient-to-r from-[#7f1d1d] via-[#b91c1c] to-[#7f1d1d] text-white border-b-2 border-[#ffc669] shadow-[0_3px_12px_rgba(185,28,28,0.28)] text-xs tracking-wide py-2.5 px-4 text-center">
+        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2.5 flex-wrap">
+          <Sparkles className="w-3.5 h-3.5 text-[#ffc669]" />
+          <span className="font-semibold">
             {announcement ||
-              "Free Shipping Across India on Orders Above ₹499 · Use Code WELCOME10 for 10% Off"}
+              "Extra 10% OFF with code WELCOME10 + Free Shipping ₹499+"}
           </span>
           <OfferCountdownTimer variant="bar" label="Offer Ending In" />
-          <Link href="/offers" className="underline underline-offset-4 text-[#e7dfd5] hover:text-white ml-1">
-            Claim Offer
+          <Link href="/offers" className="underline underline-offset-4 text-[#ffe082] font-bold hover:text-white ml-1">
+            Claim Deal →
           </Link>
         </div>
       </div>

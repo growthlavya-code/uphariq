@@ -78,7 +78,7 @@ export default async function CorporateGiftingPage() {
               <li>Approve sample proof; production &amp; safe dispatch begin from our Jodhpur studio.</li>
             </ol>
             {faqs.map((f, i) => (
-              <details key={i} open className="bg-white rounded-2xl border border-[#e5ddd3] p-4">
+              <details key={i} className="bg-white rounded-2xl border border-[#e5ddd3] p-4">
                 <summary className="text-sm font-semibold text-[#23211f] cursor-pointer">{f.question}</summary>
                 <p className="text-xs text-[#544c44] mt-2">{f.answer}</p>
               </details>

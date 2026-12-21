@@ -204,7 +204,7 @@ export default async function CollectionDetailPage({ params }: { params: Promise
             <div className="lg:col-span-5 space-y-3">
               <h3 className="font-heading text-base font-semibold text-[#23211f]">Questions &amp; Answers</h3>
               {colFaqs.map((f, i) => (
-                <details key={i} open={i === 0} className="bg-[#faf8f5] border border-[#e5ddd3] rounded-2xl p-4">
+                <details key={i} className="bg-[#faf8f5] border border-[#e5ddd3] rounded-2xl p-4">
                   <summary className="text-sm font-semibold text-[#23211f] cursor-pointer">{f.question}</summary>
                   <p className="text-xs text-[#544c44] mt-2 leading-relaxed">{f.answer}</p>
                 </details>

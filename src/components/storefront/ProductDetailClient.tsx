@@ -104,8 +104,8 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
   const [reviewForm, setReviewForm] = useState({ authorName: "", authorCity: "", rating: 5, title: "", body: "" });
   const [submittingReview, setSubmittingReview] = useState(false);
 
-  // FAQ accordion
-  const [openFaq, setOpenFaq] = useState<string | null>(product.faqs[0]?.id || null);
+  // FAQ accordion (closed by default)
+  const [openFaq, setOpenFaq] = useState<string | null>(null);
 
   useEffect(() => {
     recordViewed(product.slug);
@@ -362,7 +362,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
 
           {/* Quantity & Actions */}
           <div className="flex flex-col sm:flex-row gap-3">
-            <div className="inline-flex items-center justify-between border border-[#dcd2c6] bg-white rounded-xl px-3 py-2 sm:w-32">
+            <div className="inline-flex items-center justify-between border border-[#dcd2c6] bg-white rounded-md px-3 py-2 sm:w-32">
               <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="px-2 text-lg">
                 −
               </button>
@@ -375,7 +375,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
               type="button"
               disabled={!inStock}
               onClick={handleAdd}
-              className="flex-1 py-3.5 px-5 rounded-xl bg-[#23211f] text-white text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#3b3530] disabled:opacity-50 transition-colors"
+              className="flex-1 py-3.5 px-5 rounded-md bg-white border-[1.5px] border-[#96602c] text-[#96602c] text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#96602c] hover:text-white disabled:opacity-50 transition-colors"
             >
               <ShoppingBag className="w-4 h-4" />
               {inStock ? `Add to Bag · ${formatInr(unitPrice * quantity)}` : "Out of Stock"}
@@ -394,7 +394,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
                 });
                 if (ok) router.push("/checkout");
               }}
-              className="px-5 py-3.5 rounded-xl bg-[#8c6239] text-white text-sm font-semibold hover:bg-[#734e2c] disabled:opacity-50 transition-colors"
+              className="px-6 py-3.5 rounded-md bg-[#96602c] border-[1.5px] border-[#96602c] text-white text-sm font-semibold hover:bg-[#7b4d21] hover:border-[#7b4d21] disabled:opacity-50 transition-colors"
             >
               Buy Now
             </button>
@@ -402,10 +402,10 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
               type="button"
               aria-label="Save to wishlist"
               onClick={() => toggleWishlist(product.id)}
-              className={`px-4 py-3.5 rounded-xl border flex items-center justify-center transition-colors ${
+              className={`px-4 py-3.5 rounded-md border-[1.5px] flex items-center justify-center transition-colors ${
                 isWishlisted
-                  ? "bg-[#23211f] text-white border-[#23211f]"
-                  : "bg-white text-[#23211f] border-[#dcd2c6] hover:border-[#23211f]"
+                  ? "bg-[#96602c] text-white border-[#96602c]"
+                  : "bg-white text-[#96602c] border-[#96602c] hover:bg-[#96602c] hover:text-white"
               }`}
             >
               <Heart className="w-4 h-4" fill={isWishlisted ? "currentColor" : "none"} />
@@ -413,9 +413,9 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
           </div>
 
           {/* Delivery PIN Code Checker */}
-          <div className="bg-white border border-[#e5ddd3] rounded-2xl p-4 space-y-2.5">
+          <div className="bg-white border border-[#e5ddd3] rounded-xl p-4 space-y-2.5">
             <p className="text-xs font-semibold text-[#23211f] flex items-center gap-1.5">
-              <Truck className="w-4 h-4 text-[#8c6239]" />
+              <Truck className="w-4 h-4 text-[#96602c]" />
               Check Delivery & COD Eligibility
             </p>
             <form onSubmit={checkPin} className="flex gap-2">
@@ -424,11 +424,11 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
                 onChange={(e) => setPincode(e.target.value)}
                 maxLength={6}
                 placeholder="Enter 6-digit Indian PIN code (e.g. 400050)"
-                className="flex-1 text-xs px-3 py-2 border border-[#dcd2c6] rounded-lg"
+                className="flex-1 text-xs px-3 py-2 border border-[#dcd2c6] rounded-md"
               />
               <button
                 type="submit"
-                className="px-4 py-2 text-xs font-semibold bg-[#f3efe9] text-[#23211f] rounded-lg hover:bg-[#e5ddd3]"
+                className="px-4 py-2 text-xs font-semibold bg-white border-[1.5px] border-[#96602c] text-[#96602c] rounded-md hover:bg-[#96602c] hover:text-white transition-colors"
               >
                 Check
               </button>
@@ -452,29 +452,36 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
           {/* Trust Bar */}
           <div className="grid grid-cols-3 gap-3 text-center text-[11px] text-[#5b534b]">
             <div className="bg-white border border-[#ece5dc] rounded-xl p-3">
-              <Truck className="w-4 h-4 mx-auto mb-1 text-[#8c6239]" />
+              <Truck className="w-4 h-4 mx-auto mb-1 text-[#96602c]" />
               Free Ship ₹499+
             </div>
             <div className="bg-white border border-[#ece5dc] rounded-xl p-3">
-              <ShieldCheck className="w-4 h-4 mx-auto mb-1 text-[#8c6239]" />
+              <ShieldCheck className="w-4 h-4 mx-auto mb-1 text-[#96602c]" />
               Safe Corner Packing
             </div>
             <div className="bg-white border border-[#ece5dc] rounded-xl p-3">
-              <RotateCcw className="w-4 h-4 mx-auto mb-1 text-[#8c6239]" />
+              <RotateCcw className="w-4 h-4 mx-auto mb-1 text-[#96602c]" />
               {product.returnWindowDays}-Day Replacement
             </div>
           </div>
+
+          {/* Description Dropdown (Closed by Default) */}
+          <details className="group bg-white border border-[#e5ddd3] rounded-xl px-5 py-4">
+            <summary className="list-none flex items-center justify-between cursor-pointer font-heading text-sm font-semibold text-[#23211f]">
+              <span>Description</span>
+              <ChevronDown className="w-4 h-4 text-[#96602c] transition-transform group-open:rotate-180" />
+            </summary>
+            <div
+              className="uphariq-prose text-sm pt-3 mt-3 border-t border-[#f0eae2]"
+              dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
+            />
+          </details>
         </div>
       </div>
 
       {/* Details, Specifications & Care */}
       <div className="mt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 border-t border-[#e5ddd3] pt-10">
         <div className="lg:col-span-7 space-y-6">
-          <h2 className="font-heading text-xl font-semibold text-[#23211f]">About This Piece</h2>
-          <div
-            className="uphariq-prose text-sm"
-            dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
-          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div className="bg-white rounded-2xl border border-[#e5ddd3] p-4 space-y-1.5">
               <h3 className="font-heading font-semibold text-sm text-[#23211f]">What&apos;s in the Box</h3>
@@ -494,12 +501,12 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
                   { label: "Anniversary", href: "/collections/anniversary-gifts" },
                   { label: "For Parents", href: "/collections/gifts-for-parents" },
                 ].map((o) => (
-                  <Link key={o.href} href={o.href} className="px-2.5 py-1 rounded-full bg-[#f3efe9] text-[#443e38] hover:bg-[#e5ddd3]">
+                  <Link key={o.href} href={o.href} className="px-2.5 py-1 rounded-md bg-[#f3efe9] text-[#443e38] hover:bg-[#e5ddd3]">
                     {o.label}
                   </Link>
                 ))}
               </div>
-              <Link href="/guides" className="inline-block text-[#8c6239] font-semibold underline pt-1">
+              <Link href="/guides" className="inline-block text-[#96602c] font-semibold underline pt-1">
                 Read Frame Sizing &amp; Vastu Buying Guides →
               </Link>
             </div>
@@ -508,7 +515,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
           {relatedProducts[0]?.variants[0] && selectedVariant && (
             <div className="bg-[#f7f3ed] rounded-2xl border border-[#e5ddd3] p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8c6239]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#96602c]">
                   Frequently Bought Together · Auto 15% Off (2+ Frames)
                 </p>
                 <p className="text-sm font-semibold text-[#23211f]">
@@ -524,7 +531,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
                   await addToCart({ variantId: selectedVariant.id, quantity: 1 });
                   await addToCart({ variantId: relatedProducts[0].variants[0].id, quantity: 1 });
                 }}
-                className="shrink-0 px-4 py-2.5 rounded-xl bg-[#23211f] text-white text-xs font-semibold hover:bg-[#3b3530]"
+                className="shrink-0 px-4 py-2.5 rounded-md bg-[#96602c] border-[1.5px] border-[#96602c] text-white text-xs font-semibold hover:bg-[#7b4d21] hover:border-[#7b4d21] transition-colors"
               >
                 Add Pair to Bag
               </button>
@@ -636,13 +643,13 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
                 value={reviewForm.authorName}
                 onChange={(e) => setReviewForm({ ...reviewForm, authorName: e.target.value })}
                 placeholder="Your Name"
-                className="text-xs px-3 py-2 border border-[#dcd2c6] rounded-lg"
+                className="text-xs px-3 py-2 border border-[#dcd2c6] rounded-md"
               />
               <input
                 value={reviewForm.authorCity}
                 onChange={(e) => setReviewForm({ ...reviewForm, authorCity: e.target.value })}
                 placeholder="City (e.g. Jaipur)"
-                className="text-xs px-3 py-2 border border-[#dcd2c6] rounded-lg"
+                className="text-xs px-3 py-2 border border-[#dcd2c6] rounded-md"
               />
             </div>
             <div className="flex items-center gap-2 text-xs">
@@ -662,7 +669,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
               value={reviewForm.title}
               onChange={(e) => setReviewForm({ ...reviewForm, title: e.target.value })}
               placeholder="Headline (optional)"
-              className="w-full text-xs px-3 py-2 border border-[#dcd2c6] rounded-lg"
+              className="w-full text-xs px-3 py-2 border border-[#dcd2c6] rounded-md"
             />
             <textarea
               required
@@ -671,12 +678,12 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
               value={reviewForm.body}
               onChange={(e) => setReviewForm({ ...reviewForm, body: e.target.value })}
               placeholder="Share print quality, frame finish, and delivery experience..."
-              className="w-full text-xs px-3 py-2 border border-[#dcd2c6] rounded-lg"
+              className="w-full text-xs px-3 py-2 border border-[#dcd2c6] rounded-md"
             />
             <button
               type="submit"
               disabled={submittingReview}
-              className="w-full py-2.5 rounded-xl bg-[#23211f] text-white text-xs font-semibold hover:bg-[#3b3530]"
+              className="w-full py-2.5 rounded-md bg-[#96602c] border-[1.5px] border-[#96602c] text-white text-xs font-semibold hover:bg-[#7b4d21] hover:border-[#7b4d21] transition-colors"
             >
               {submittingReview ? "Submitting..." : "Publish Honest Review"}
             </button>
@@ -720,7 +727,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailP
               type="button"
               disabled={!inStock}
               onClick={handleAdd}
-              className="shrink-0 px-6 py-2.5 rounded-full bg-[#23211f] text-white text-xs font-semibold hover:bg-[#3b3530]"
+              className="shrink-0 px-6 py-2.5 rounded-md bg-[#96602c] border-[1.5px] border-[#96602c] text-white text-xs font-semibold hover:bg-[#7b4d21] hover:border-[#7b4d21] transition-colors"
             >
               Add to Bag
             </button>

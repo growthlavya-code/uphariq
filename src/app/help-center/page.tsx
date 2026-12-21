@@ -74,7 +74,7 @@ export default function HelpCenterPage() {
               <h2 className="font-heading text-base font-semibold text-[#23211f]">{group.topic}</h2>
               <div className="divide-y divide-[#f0eae2]">
                 {group.items.map((item) => (
-                  <details key={item.question} open className="py-2.5">
+                  <details key={item.question} className="py-2.5">
                     <summary className="text-xs font-semibold text-[#23211f] cursor-pointer">{item.question}</summary>
                     <p className="text-xs text-[#544c44] mt-1.5 leading-relaxed">{item.answer}</p>
                   </details>
@@ -85,9 +85,9 @@ export default function HelpCenterPage() {
         </div>
 
         <div className="flex flex-wrap gap-3 justify-center pt-2 text-xs font-semibold">
-          <Link href="/track-order" className="px-5 py-2.5 rounded-full bg-[#23211f] text-white">Track Your Order</Link>
-          <Link href="/contact-us" className="px-5 py-2.5 rounded-full border border-[#23211f] text-[#23211f]">Contact Support Desk</Link>
-          <Link href="/account" className="px-5 py-2.5 rounded-full border border-[#dcd2c6] text-[#443e38]">Submit Return Request</Link>
+          <Link href="/track-order" className="px-5 py-2.5 rounded-md bg-[#96602c] border-[1.5px] border-[#96602c] text-white hover:bg-[#7b4d21]">Track Your Order</Link>
+          <Link href="/contact-us" className="px-5 py-2.5 rounded-md bg-white border-[1.5px] border-[#96602c] text-[#96602c] hover:bg-[#96602c] hover:text-white">Contact Support Desk</Link>
+          <Link href="/account" className="px-5 py-2.5 rounded-md bg-white border-[1.5px] border-[#96602c] text-[#96602c] hover:bg-[#96602c] hover:text-white">Submit Return Request</Link>
         </div>
       </div>
     </StorefrontShell>

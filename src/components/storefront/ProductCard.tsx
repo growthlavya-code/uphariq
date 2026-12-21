@@ -107,7 +107,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           <button
             type="button"
             onClick={() => addToCart({ variantId: firstVariant.id, quantity: 1 })}
-            className="absolute bottom-3 inset-x-3 py-2.5 rounded-xl bg-[#23211f]/95 text-white text-xs font-medium tracking-wide flex items-center justify-center gap-1.5 opacity-95 lg:opacity-0 lg:translate-y-2 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 transition-all duration-200 hover:bg-[#3b3530]"
+            className="absolute bottom-3 inset-x-3 py-2.5 rounded-md bg-[#96602c] border-[1.5px] border-[#96602c] text-white text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 opacity-95 lg:opacity-0 lg:translate-y-2 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 transition-all duration-200 hover:bg-[#7b4d21] hover:border-[#7b4d21]"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             Quick Add · {formatInr(firstVariant.price)}

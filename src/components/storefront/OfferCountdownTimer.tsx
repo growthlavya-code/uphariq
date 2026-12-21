@@ -69,12 +69,14 @@ export function OfferCountdownTimer({
   if (variant === "bar") {
     return (
       <span
-        className="inline-flex items-center gap-1.5 rounded-full bg-[#36312d] border border-[#524942] px-2.5 py-0.5 text-[11px] font-semibold text-[#f3efe9] tabular-nums"
+        className="inline-flex items-center gap-1.5 rounded-md bg-[#111827] border-[1.5px] border-[#ffc669] px-3 py-0.5 text-[11.5px] font-bold text-white shadow-[0_0_12px_rgba(255,198,105,0.4)] tabular-nums"
         aria-live="off"
       >
-        <Clock className="w-3 h-3 text-[#d4b08c]" />
-        <span className="text-[#d4b08c]">{label}:</span>
-        <span className="font-mono tracking-wider text-white min-w-[40px] text-center" suppressHydrationWarning>
+        <span className="inline-flex items-center gap-1 rounded bg-[#ffc669] text-[#111111] px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider animate-pulse">
+          🔥 OFFER ENDING
+        </span>
+        <Clock className="w-3 h-3 text-[#ffc669]" />
+        <span className="font-mono tracking-wider text-[#ffc669] min-w-[42px] text-center font-extrabold" suppressHydrationWarning>
           {mins}:{secs}
         </span>
       </span>
@@ -83,31 +85,38 @@ export function OfferCountdownTimer({
 
   if (variant === "pdp") {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#f7f2eb] border border-[#e3d6c6] px-4 py-3">
-        <div className="flex items-center gap-2.5">
-          <span className="w-8 h-8 rounded-full bg-[#23211f] text-[#d4b08c] flex items-center justify-center shrink-0">
-            <Clock className="w-4 h-4" />
-          </span>
-          <div>
-            <p className="text-xs font-semibold text-[#23211f]">
-              {label} · Extra 10% Off with <span className="text-[#8c6239]">{couponCode}</span>
-            </p>
-            <p className="text-[11px] text-[#797068]">Auto-resets every 30 minutes · Plus 15% off on 2+ frames</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-gradient-to-br from-[#fff1f2] to-[#ffe4e6] border-2 border-[#e11d48] shadow-[0_6px_18px_rgba(225,29,72,0.14)] px-4 py-3.5">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-[#881337]">
+            <span className="inline-flex items-center gap-1 rounded bg-[#e11d48] text-white px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider animate-pulse">
+              🔥 OFFER ENDING
+            </span>
+            <span>
+              {label} · Extra 10% OFF:{" "}
+              <strong className="bg-white text-[#be123c] border border-dashed border-[#e11d48] px-1.5 py-0.5 rounded">
+                {couponCode}
+              </strong>
+            </span>
           </div>
+          <p className="text-[11.5px] text-[#4c0519]">Auto-resets every 30 minutes · Plus 15% auto-off on 2+ frames</p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 font-mono text-sm font-bold text-[#23211f] tabular-nums" suppressHydrationWarning>
-            <span className="bg-white border border-[#e5ddd3] rounded-lg px-2 py-1 min-w-[34px] text-center">{mins}m</span>
-            <span className="text-[#8c6239]">:</span>
-            <span className="bg-white border border-[#e5ddd3] rounded-lg px-2 py-1 min-w-[34px] text-center">{secs}s</span>
+          <div className="flex items-center gap-1 font-mono text-sm font-extrabold text-white tabular-nums" suppressHydrationWarning>
+            <span className="bg-[#be123c] border border-[#9f1239] rounded-md px-2.5 py-1 min-w-[40px] text-center shadow-sm">
+              {mins}m
+            </span>
+            <span className="text-[#be123c] text-base">:</span>
+            <span className="bg-[#be123c] border border-[#9f1239] rounded-md px-2.5 py-1 min-w-[40px] text-center shadow-sm">
+              {secs}s
+            </span>
           </div>
           <button
             type="button"
             onClick={copyCode}
-            className="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-[#23211f] text-white hover:bg-[#3b3530] inline-flex items-center gap-1"
+            className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#96602c] border-[1.5px] border-[#96602c] text-white hover:bg-[#7b4d21] hover:border-[#7b4d21] inline-flex items-center gap-1 transition-colors"
           >
             {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-            {copied ? "Copied" : couponCode}
+            {copied ? "Copied" : "Copy Code"}
           </button>
         </div>
       </div>
@@ -115,34 +124,34 @@ export function OfferCountdownTimer({
   }
 
   return (
-    <div className="rounded-3xl bg-[#23211f] text-[#faf8f5] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 mb-6 border border-[#3a342f]">
+    <div className="rounded-xl bg-gradient-to-br from-[#7f1d1d] via-[#991b1b] to-[#1c2228] text-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 mb-6 border-2 border-[#ffc669] shadow-[0_10px_28px_rgba(153,27,27,0.25)]">
       <div className="space-y-1.5">
-        <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-[#d4b08c] font-semibold">
-          <Clock className="w-3.5 h-3.5" /> Live Offer Window (30-Min Auto Reset)
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-[#ffc669] text-[#111111] px-2.5 py-1 text-[11px] uppercase tracking-wider font-extrabold animate-pulse">
+          🔥 OFFER ENDING SOON
         </span>
-        <h2 className="font-heading text-xl sm:text-2xl font-semibold">
+        <h2 className="font-heading text-xl sm:text-2xl font-bold text-white">
           {label} — Unlock 10% Off + Free Pan-India Shipping
         </h2>
-        <p className="text-xs sm:text-sm text-[#cfc5ba]">
-          Apply code <strong className="text-white">{couponCode}</strong> at checkout or buy 2+ frames for automatic 15% bundle savings.
+        <p className="text-xs sm:text-sm text-[#ffe4e6]">
+          Apply code <strong className="text-[#ffc669]">{couponCode}</strong> at checkout or buy 2+ frames for automatic 15% bundle savings.
         </p>
       </div>
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="flex items-center gap-3 shrink-0 flex-wrap">
         <div className="flex items-center gap-2 font-mono tabular-nums" suppressHydrationWarning>
-          <div className="bg-[#342f2b] border border-[#4c443e] rounded-2xl px-3.5 py-2.5 text-center min-w-[64px]">
-            <div className="text-2xl font-bold text-white leading-none">{mins}</div>
-            <div className="text-[10px] uppercase tracking-widest text-[#d4b08c] mt-1">Min</div>
+          <div className="bg-[#111827] border-[1.5px] border-[#ffc669] rounded-lg px-3.5 py-2.5 text-center min-w-[64px] shadow-[0_0_14px_rgba(255,198,105,0.3)]">
+            <div className="text-2xl font-bold text-[#ffc669] leading-none">{mins}</div>
+            <div className="text-[10px] uppercase tracking-widest text-white mt-1">Min</div>
           </div>
-          <span className="text-xl font-bold text-[#d4b08c]">:</span>
-          <div className="bg-[#342f2b] border border-[#4c443e] rounded-2xl px-3.5 py-2.5 text-center min-w-[64px]">
-            <div className="text-2xl font-bold text-white leading-none">{secs}</div>
-            <div className="text-[10px] uppercase tracking-widest text-[#d4b08c] mt-1">Sec</div>
+          <span className="text-xl font-bold text-[#ffc669]">:</span>
+          <div className="bg-[#111827] border-[1.5px] border-[#ffc669] rounded-lg px-3.5 py-2.5 text-center min-w-[64px] shadow-[0_0_14px_rgba(255,198,105,0.3)]">
+            <div className="text-2xl font-bold text-[#ffc669] leading-none">{secs}</div>
+            <div className="text-[10px] uppercase tracking-widest text-white mt-1">Sec</div>
           </div>
         </div>
         <button
           type="button"
           onClick={copyCode}
-          className="px-4 py-3 rounded-2xl bg-[#d4b08c] text-[#23211f] text-xs font-bold hover:bg-[#e2c4a5] inline-flex items-center gap-1.5"
+          className="px-5 py-3 rounded-md bg-[#96602c] border-[1.5px] border-[#96602c] text-white text-xs font-semibold hover:bg-[#7b4d21] hover:border-[#7b4d21] inline-flex items-center gap-1.5 transition-colors"
         >
           {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
           {copied ? "Copied!" : `Copy ${couponCode}`}

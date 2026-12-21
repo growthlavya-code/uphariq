@@ -61,14 +61,14 @@ export function MotionHero({
           <div className="hero-stagger flex flex-wrap gap-3 pt-2">
             <Link
               href={ctaHref}
-              className="inline-flex items-center gap-2 bg-[#23211f] text-[#faf8f5] px-7 py-3.5 rounded-full text-sm font-medium hover:bg-[#3d3731] transition-all shadow-sm"
+              className="inline-flex items-center gap-2 bg-[#96602c] border-[1.5px] border-[#96602c] text-white px-7 py-3.5 rounded-md text-sm font-semibold hover:bg-[#7b4d21] hover:border-[#7b4d21] transition-all shadow-sm"
             >
               {ctaText}
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href={secondaryCtaHref}
-              className="inline-flex items-center gap-2 bg-white text-[#23211f] border border-[#d6cbc0] px-6 py-3.5 rounded-full text-sm font-medium hover:border-[#23211f] transition-colors"
+              className="inline-flex items-center gap-2 bg-white text-[#96602c] border-[1.5px] border-[#96602c] px-6 py-3.5 rounded-md text-sm font-semibold hover:bg-[#96602c] hover:text-white transition-colors"
             >
               {secondaryCtaText}
             </Link>
