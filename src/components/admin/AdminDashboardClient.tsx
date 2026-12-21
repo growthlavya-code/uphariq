@@ -241,25 +241,36 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
     { id: "settings", label: "Store & GST Settings", icon: Settings },
   ];
 
-  const shellClass = darkMode ? "bg-[#141312] text-[#f3efe9]" : "bg-[#f6f3ee] text-[#23211f]";
-  const cardClass = darkMode ? "bg-[#1e1c1a] border-[#332f2b]" : "bg-white border-[#e5ddd3]";
-  const mutedClass = darkMode ? "text-[#a99f95]" : "text-[#797068]";
+  const shellClass = darkMode ? "bg-[#0f0f0f] text-[#f3f3f3]" : "bg-[#f1f1f1] text-[#303030]";
+  const cardClass = darkMode ? "bg-[#1c1c1c] border-[#303030]" : "bg-white border-[#e3e3e3] shadow-[0_1px_0_rgba(0,0,0,0.04)]";
+  const mutedClass = darkMode ? "text-[#a3a3a3]" : "text-[#616161]";
 
   return (
     <div className={`min-h-screen flex ${shellClass}`}>
-      {/* Sidebar */}
-      <aside className={`w-64 shrink-0 border-r ${darkMode ? "bg-[#191715] border-[#332f2b]" : "bg-white border-[#e5ddd3]"} hidden lg:flex flex-col justify-between`}>
+      {/* Shopify-Style Sleek Dark Sidebar (#1a1a1a) */}
+      <aside className="w-[244px] shrink-0 bg-[#1a1a1a] text-[#e3e3e3] hidden lg:flex flex-col justify-between select-none">
         <div>
-          <div className="p-5 border-b border-inherit flex items-center justify-between">
-            <div>
-              <p className="font-heading text-base font-bold tracking-[0.14em] uppercase">UPHARIQ</p>
-              <p className={`text-[11px] ${mutedClass}`}>Commerce Operating System</p>
+          <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="w-7 h-7 rounded-lg bg-[#95bf47] text-[#1a1a1a] font-bold text-xs flex items-center justify-center">U</span>
+              <span className="font-heading text-sm font-semibold text-white tracking-tight">Uphariq</span>
             </div>
-            <Link href="/" target="_blank" title="Open Storefront" className="p-1.5 rounded-lg hover:bg-black/5">
-              <ExternalLink className="w-4 h-4" />
+            <Link href="/" target="_blank" title="Open Online Store" className="p-1.5 rounded-lg text-[#b5b5b5] hover:bg-[#2a2a2a] hover:text-white">
+              <ExternalLink className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <nav className="p-3 space-y-1">
+          {/* Sidebar Search (⌘K) */}
+          <div className="px-3 pb-2">
+            <button
+              type="button"
+              onClick={() => setCmdOpen(true)}
+              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#303030] border border-[#404040] text-[#b5b5b5] text-xs hover:bg-[#383838] transition-colors"
+            >
+              <span>Search</span>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#1a1a1a] text-[#b5b5b5]">⌘K</span>
+            </button>
+          </div>
+          <nav className="px-2 py-1 space-y-0.5 overflow-y-auto max-h-[calc(100vh-195px)]">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
@@ -271,28 +282,29 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
                     setTab(item.id);
                     setShowBlogEditor(false);
                   }}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium transition-colors text-left ${
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] font-medium transition-colors text-left ${
                     active
-                      ? darkMode
-                        ? "bg-[#f3efe9] text-[#141312]"
-                        : "bg-[#23211f] text-white"
-                      : darkMode
-                        ? "text-[#cfc7be] hover:bg-white/5"
-                        : "text-[#443e38] hover:bg-[#f3efe9]"
+                      ? "bg-[#303030] text-white"
+                      : "text-[#c9c9c9] hover:bg-[#262626] hover:text-white"
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
+                  <Icon className="w-4 h-4 shrink-0 opacity-90" />
+                  <span className="truncate">{item.label}</span>
                 </button>
               );
             })}
           </nav>
         </div>
 
-        <div className="p-4 border-t border-inherit space-y-2 text-xs">
-          <p className="font-semibold truncate">{user.name}</p>
-          <p className={`truncate ${mutedClass}`}>{user.roleName || "Staff"} · {user.email}</p>
-          <div className="flex items-center gap-2 pt-1">
+        <div className="p-3 border-t border-[#2e2e2e] space-y-2 text-xs">
+          <div className="flex items-center gap-2 px-1">
+            <span className="w-7 h-7 rounded-lg bg-[#d946ef] text-white font-bold text-[10px] flex items-center justify-center shrink-0">UPH</span>
+            <div className="min-w-0">
+              <p className="font-semibold text-white truncate">{user.name}</p>
+              <p className="text-[10px] text-[#a3a3a3] truncate">{user.roleName || "Owner"}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 pt-1">
             <button
               type="button"
               onClick={() => setDarkMode((d) => !d)}

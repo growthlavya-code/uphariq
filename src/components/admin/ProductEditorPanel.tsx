@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Save, Plus, Trash2, Copy, ArrowLeft, Image as ImageIcon, HelpCircle } from "lucide-react";
+import { RichVisualEditor } from "./RichVisualEditor";
 
 interface VariantDraft {
   id?: string;
@@ -246,8 +247,13 @@ export function ProductEditorPanel({
               <input value={form.shortDescription} onChange={(e) => setForm({ ...form, shortDescription: e.target.value })} className="w-full px-3 py-2 border border-inherit rounded-lg bg-transparent" />
             </div>
             <div>
-              <label className={`block mb-1 ${mutedClass}`}>Full Description (HTML supported)</label>
-              <textarea rows={6} value={form.descriptionHtml} onChange={(e) => setForm({ ...form, descriptionHtml: e.target.value })} className="w-full px-3 py-2 border border-inherit rounded-lg bg-transparent font-mono text-[11px]" />
+              <label className={`block mb-1.5 font-medium ${mutedClass}`}>Description</label>
+              <RichVisualEditor
+                value={form.descriptionHtml}
+                onChange={(html) => setForm({ ...form, descriptionHtml: html })}
+                placeholder="Write product story, material details, ideal rooms, and gifting benefits..."
+                minHeight={220}
+              />
             </div>
           </div>
 
