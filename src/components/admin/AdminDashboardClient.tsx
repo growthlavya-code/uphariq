@@ -34,6 +34,7 @@ import {
   Sparkles,
   Truck,
   Globe2,
+  Mail,
 } from "lucide-react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from "recharts";
 import { formatInr } from "@/lib/commerce";
@@ -47,6 +48,8 @@ import { MetaobjectsCmsPanel } from "./MetaobjectsCmsPanel";
 import { IntegrationHubPanel } from "./IntegrationHubPanel";
 import { PersonalizationOsPanel } from "./PersonalizationOsPanel";
 import { OperationsOsPanel } from "./OperationsOsPanel";
+import { TemplateBuilderPanel } from "./TemplateBuilderPanel";
+import { NotificationTemplatesPanel } from "./NotificationTemplatesPanel";
 
 type TabId =
   | "overview"
@@ -59,6 +62,7 @@ type TabId =
   | "crm"
   | "discounts"
   | "homepage"
+  | "templates"
   | "metaobjects"
   | "blogs"
   | "pages"
@@ -67,6 +71,7 @@ type TabId =
   | "seo"
   | "integrations"
   | "automation"
+  | "notifications"
   | "security"
   | "settings";
 
@@ -222,6 +227,7 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
     { id: "crm", label: "Customers & 360° CRM", icon: Users },
     { id: "discounts", label: "Discounts & Gift Cards", icon: Tag },
     { id: "homepage", label: "Theme Library & Editor", icon: LayoutTemplate },
+    { id: "templates", label: "Template Builders (All 4)", icon: Boxes },
     { id: "metaobjects", label: "Metaobjects & Bulk CMS", icon: Boxes },
     { id: "blogs", label: "Blog CMS (Tiptap)", icon: FileText },
     { id: "pages", label: "Website Pages & Menus", icon: FileEdit },
@@ -230,6 +236,7 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
     { id: "seo", label: "SEO, Sitemaps & Feeds", icon: SearchCheck },
     { id: "integrations", label: "App & Integration Hub", icon: Plug },
     { id: "automation", label: "Marketing Automation", icon: Zap },
+    { id: "notifications", label: "Email & WA Templates", icon: Mail },
     { id: "security", label: "Staff, Roles, MFA & Audit", icon: ShieldCheck },
     { id: "settings", label: "Store & GST Settings", icon: Settings },
   ];
@@ -874,6 +881,16 @@ export function AdminDashboardClient({ user }: { user: AdminUser }) {
           {/* 7C. MARKETS, SALES CHANNELS & SHOPIFY MIGRATION */}
           {tab === "markets" && (
             <OperationsOsPanel key="ops-markets" initialSubTab="markets" cardClass={cardClass} mutedClass={mutedClass} notify={notify} />
+          )}
+
+          {/* 7D. CENTRAL TEMPLATE REGISTRY & VISUAL BUILDERS */}
+          {tab === "templates" && (
+            <TemplateBuilderPanel cardClass={cardClass} mutedClass={mutedClass} notify={notify} />
+          )}
+
+          {/* 7E. EMAIL, WHATSAPP & SMS NOTIFICATION TEMPLATE EDITOR */}
+          {tab === "notifications" && (
+            <NotificationTemplatesPanel cardClass={cardClass} mutedClass={mutedClass} notify={notify} />
           )}
 
           {/* 7B. SHOPIFY METAOBJECTS & BULK SPREADSHEET CMS */}

@@ -394,6 +394,35 @@ export function ProductEditorPanel({
               <option value="SCHEDULED" className="text-black">Scheduled</option>
               <option value="ARCHIVED" className="text-black">Archived</option>
             </select>
+            <div className="pt-2 border-t border-inherit space-y-1.5">
+              <label className={`block text-[11px] font-semibold ${mutedClass}`}>Storefront Product Template</label>
+              <select
+                defaultValue="tpl_prod_standard"
+                onChange={async (e) => {
+                  await fetch("/api/admin/templates", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      action: "assign",
+                      resourceKey: `product:${productId}`,
+                      templateId: e.target.value,
+                    }),
+                  });
+                }}
+                className="w-full px-3 py-2 border border-inherit rounded-lg bg-transparent"
+              >
+                <option value="tpl_prod_standard" className="text-black">Standard Product</option>
+                <option value="tpl_prod_religious" className="text-black">Religious &amp; Devotional Wall Art</option>
+                <option value="tpl_prod_gaming" className="text-black">Gaming Poster &amp; Wall Art</option>
+                <option value="tpl_prod_crossword" className="text-black">Family Crossword Frame</option>
+                <option value="tpl_prod_calendar" className="text-black">Birthday Calendar Frame</option>
+                <option value="tpl_prod_love" className="text-black">LOVE Photo Collage</option>
+                <option value="tpl_prod_corporate" className="text-black">Corporate Bulk Order</option>
+              </select>
+              <a href="/admin/online-store/templates/products" className="inline-block text-[11px] underline text-[#8c6239]">
+                Edit Template in Visual Builder →
+              </a>
+            </div>
             <label className="flex items-center gap-2"><input type="checkbox" checked={form.isBestSeller} onChange={(e) => setForm({ ...form, isBestSeller: e.target.checked })} /> Best Seller Badge</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} /> Featured on Homepage</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={form.isNewArrival} onChange={(e) => setForm({ ...form, isNewArrival: e.target.checked })} /> New Arrival</label>
