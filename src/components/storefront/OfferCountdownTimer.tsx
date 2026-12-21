@@ -68,17 +68,32 @@ export function OfferCountdownTimer({
 
   if (variant === "bar") {
     return (
-      <span
-        className="inline-flex items-center gap-1.5 rounded-md bg-[#111827] border-[1.5px] border-[#ffc669] px-3 py-0.5 text-[11.5px] font-bold text-white shadow-[0_0_12px_rgba(255,198,105,0.4)] tabular-nums"
-        aria-live="off"
-      >
-        <span className="inline-flex items-center gap-1 rounded bg-[#ffc669] text-[#111111] px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider animate-pulse">
+      <span className="inline-flex items-center flex-wrap justify-center gap-2 tabular-nums" aria-live="off">
+        <span className="inline-flex items-center gap-1 rounded-md bg-[#ffc669] text-[#111111] px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider animate-pulse">
           🔥 OFFER ENDING
         </span>
-        <Clock className="w-3 h-3 text-[#ffc669]" />
-        <span className="font-mono tracking-wider text-[#ffc669] min-w-[42px] text-center font-extrabold" suppressHydrationWarning>
-          {mins}:{secs}
+        <span className="font-bold text-white">⚡ Extra 10% OFF:</span>
+        <span className="inline-flex items-center rounded bg-[#fff1f2] text-[#9f1239] border-[1.5px] border-dashed border-[#fb7185] px-2 py-0.5 text-[11px] font-extrabold tracking-wider">
+          {couponCode}
         </span>
+        <span className="hidden md:inline text-[#ffe4e6] text-[11.5px]">· Buy 2+ frames = 15% auto-discount</span>
+        <span className="inline-flex items-center gap-1 font-mono font-extrabold text-xs" suppressHydrationWarning>
+          <span className="bg-[#111827] text-[#ffc669] border-[1.5px] border-[#ffc669] rounded px-1.5 py-0.5 min-w-[34px] text-center">
+            {mins}m
+          </span>
+          <span className="text-[#ffc669]">:</span>
+          <span className="bg-[#111827] text-[#ffc669] border-[1.5px] border-[#ffc669] rounded px-1.5 py-0.5 min-w-[34px] text-center">
+            {secs}s
+          </span>
+        </span>
+        <button
+          type="button"
+          onClick={copyCode}
+          className="px-2.5 py-1 rounded-md bg-[#96602c] border-[1.5px] border-[#96602c] text-white text-[11.5px] font-semibold hover:bg-[#7b4d21] hover:border-[#7b4d21] inline-flex items-center gap-1 transition-colors"
+        >
+          {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+          {copied ? "Copied" : "Copy Code"}
+        </button>
       </span>
     );
   }

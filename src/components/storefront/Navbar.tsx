@@ -11,7 +11,6 @@ import {
   Menu,
   X,
   ShieldCheck,
-  Sparkles,
   ChevronDown,
   TrendingUp,
 } from "lucide-react";
@@ -118,17 +117,12 @@ export function Navbar({
       className="sticky top-0 z-50 no-print"
       onMouseLeave={() => setMegaOpen(false)}
     >
-      {/* Highlighted Offer Ending Announcement Bar */}
-      <div className="bg-gradient-to-r from-[#7f1d1d] via-[#b91c1c] to-[#7f1d1d] text-white border-b-2 border-[#ffc669] shadow-[0_3px_12px_rgba(185,28,28,0.28)] text-xs tracking-wide py-2.5 px-4 text-center">
-        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2.5 flex-wrap">
-          <Sparkles className="w-3.5 h-3.5 text-[#ffc669]" />
-          <span className="font-semibold">
-            {announcement ||
-              "Extra 10% OFF with code WELCOME10 + Free Shipping ₹499+"}
-          </span>
-          <OfferCountdownTimer variant="bar" label="Offer Ending In" />
-          <Link href="/offers" className="underline underline-offset-4 text-[#ffe082] font-bold hover:text-white ml-1">
-            Claim Deal →
+      {/* Sticky Offer Ending Header Bar */}
+      <div className="bg-gradient-to-r from-[#7f1d1d] via-[#991b1b] to-[#7f1d1d] text-white border-b-[1.5px] border-[#ffc669] text-xs tracking-wide py-2 px-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 flex-wrap">
+          <OfferCountdownTimer variant="bar" label={announcement || "Offer Ending"} couponCode="WELCOME10" />
+          <Link href="/offers" className="underline underline-offset-4 text-[#ffe082] font-bold hover:text-white text-[11.5px]">
+            All Offers →
           </Link>
         </div>
       </div>
