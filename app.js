@@ -861,6 +861,7 @@ function renderOrderReceipt(orderNum) {
 }
 
 function renderAdmin() {
+  if (typeof window.renderShopifyAdmin === "function") return window.renderShopifyAdmin();
   const allOrders = [...state.orders, ...DATA.seedOrders];
   const rev = allOrders.reduce((s, o) => s + Number(o.grandTotal), 0);
   const cmsOverride = JSON.parse(localStorage.getItem(LS_CMS) || "{}");
@@ -1749,14 +1750,17 @@ function renderMain() {
 function render() {
   if (!DATA) return;
   window.DATA = DATA;
+  window.state = state;
   const app = document.getElementById("app");
-  app.innerHTML = `${renderHeader()}<main>${renderMain()}</main>${state.route === "/admin" ? "" : renderFooter()}${renderMobileDrawer()}${renderCartDrawer()}${renderAiWidget()}`;
+  const isAdmin = state.route === "/admin";
+  app.innerHTML = `${isAdmin ? "" : renderHeader()}<main>${renderMain()}</main>${isAdmin ? "" : renderFooter()}${renderMobileDrawer()}${renderCartDrawer()}${isAdmin ? "" : renderAiWidget()}`;
 }
 
 window.esc = esc;
 window.toast = toast;
 window.addToCart = addToCart;
 window.render = render;
+window.state = state;
 
 window.addEventListener("hashchange", () => {
   state.route = getRoute();

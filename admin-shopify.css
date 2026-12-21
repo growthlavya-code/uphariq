@@ -1,0 +1,227 @@
+/* Shopify-Style Uphariq Commerce OS Admin Theme (Matches Reference Screenshots) */
+.sh-admin-shell {
+  display: grid;
+  grid-template-columns: 244px 1fr;
+  min-height: 100vh;
+  background: #f1f1f1;
+  color: #303030;
+  font-family: 'Inter', 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+.sh-sidebar {
+  background: #1a1a1a;
+  color: #e3e3e3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 10px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.sh-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 10px;
+}
+.sh-brand-mark {
+  width: 26px; height: 26px; border-radius: 7px;
+  background: #95bf47; color: #1a1a1a;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 13px;
+}
+.sh-search-pill {
+  width: 100%;
+  display: flex; align-items: center; justify-content: space-between;
+  background: #303030; border: 1px solid #404040; color: #b5b5b5;
+  border-radius: 8px; padding: 6px 10px; font-size: 12.5px; margin-bottom: 10px;
+}
+.sh-search-pill kbd {
+  background: #1a1a1a; color: #b5b5b5; border-radius: 4px;
+  padding: 1px 5px; font-size: 10px; font-family: monospace;
+}
+.sh-nav-group { margin-bottom: 10px; }
+.sh-nav-label {
+  font-size: 11px; font-weight: 600; color: #8c8c8c;
+  padding: 8px 10px 4px; letter-spacing: 0.02em;
+}
+.sh-nav-item {
+  width: 100%; text-align: left; border: none; background: transparent;
+  color: #cccccc; font-size: 13px; font-weight: 500;
+  padding: 7px 10px; border-radius: 8px;
+  display: flex; align-items: center; gap: 9px;
+  transition: background .12s, color .12s;
+}
+.sh-nav-item:hover { background: #262626; color: #fff; }
+.sh-nav-item.active { background: #303030; color: #fff; font-weight: 600; }
+.sh-nav-sub {
+  padding-left: 30px; font-size: 12.5px; color: #a8a8a8;
+  padding-top: 5px; padding-bottom: 5px;
+}
+.sh-nav-sub.active { color: #fff; background: #2b2b2b; }
+.sh-store-foot {
+  border-top: 1px solid #2e2e2e; padding: 10px 6px 2px;
+  display: flex; align-items: center; gap: 9px;
+}
+.sh-avatar {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: #d946ef; color: #fff; font-size: 10px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.sh-main {
+  padding: 20px 26px 90px;
+  min-width: 0;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+}
+.sh-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
+}
+.sh-page-title {
+  font-size: 20px; font-weight: 700; color: #1a1a1a;
+  display: flex; align-items: center; gap: 8px;
+}
+.sh-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #fff; color: #303030;
+  border: 1px solid #c9cccf; border-radius: 8px;
+  padding: 6px 12px; font-size: 12.5px; font-weight: 600;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.05);
+}
+.sh-btn:hover { background: #f7f7f7; }
+.sh-btn-dark {
+  background: #1a1a1a; color: #fff; border-color: #1a1a1a;
+}
+.sh-btn-dark:hover { background: #303030; }
+.sh-card {
+  background: #ffffff;
+  border: 1px solid #e3e3e3;
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+}
+.sh-card-flush { padding: 0; overflow: hidden; }
+.sh-kpi-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  background: #fff; border: 1px solid #e3e3e3; border-radius: 12px;
+  margin-bottom: 16px; overflow: hidden;
+}
+.sh-kpi-cell { padding: 14px 18px; border-right: 1px solid #ebebeb; }
+.sh-kpi-cell:last-child { border-right: none; }
+.sh-kpi-label { font-size: 12px; color: #616161; margin-bottom: 4px; }
+.sh-kpi-val { font-size: 18px; font-weight: 700; color: #1a1a1a; }
+.sh-filter-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-bottom: 1px solid #ebebeb;
+  background: #fff; flex-wrap: wrap;
+}
+.sh-filter-input {
+  flex: 1; min-width: 180px; border: 1px solid #d4d4d4;
+  border-radius: 8px; padding: 6px 10px; font-size: 12.5px; background: #fafafa;
+}
+.sh-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sh-table th {
+  text-align: left; font-size: 11.5px; font-weight: 600; color: #616161;
+  padding: 10px 14px; background: #f7f7f7; border-bottom: 1px solid #ebebeb;
+}
+.sh-table td {
+  padding: 10px 14px; border-bottom: 1px solid #f0f0f0;
+  vertical-align: middle; color: #303030;
+}
+.sh-table tr:hover td { background: #fafafa; }
+.sh-thumb {
+  width: 40px; height: 40px; border-radius: 8px;
+  object-fit: cover; border: 1px solid #e3e3e3; flex-shrink: 0;
+}
+.sh-pill {
+  display: inline-flex; align-items: center;
+  padding: 2px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; line-height: 1.5;
+}
+.sh-pill-active { background: #affebf; color: #014b40; }
+.sh-pill-draft { background: #d5ebff; color: #003a5a; }
+.sh-pill-warn { background: #ffd6a4; color: #5e4200; }
+.sh-pill-neutral { background: #ebebeb; color: #4a4a4a; }
+.sh-empty {
+  text-align: center; padding: 56px 24px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.sh-empty-icon {
+  width: 58px; height: 58px; border-radius: 16px;
+  background: #e6f4f1; color: #007a5c;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; margin-bottom: 6px;
+}
+.sh-editor-grid {
+  display: grid; grid-template-columns: 1.65fr 1fr; gap: 16px; align-items: start;
+}
+.sh-input, .sh-select {
+  width: 100%; border: 1px solid #c9cccf; border-radius: 8px;
+  padding: 8px 11px; font-size: 13px; color: #1a1a1a; background: #fff;
+}
+.sh-input:focus, .sh-select:focus { outline: none; border-color: #1a1a1a; }
+.sh-label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: #303030; margin-bottom: 5px;
+}
+
+/* Visual WYSIWYG Rich Text Editor (ZERO raw HTML code shown) */
+.sh-rte {
+  border: 1px solid #c9cccf; border-radius: 10px;
+  overflow: hidden; background: #fff;
+}
+.sh-rte:focus-within { border-color: #1a1a1a; }
+.sh-rte-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 3px;
+  padding: 6px 8px; background: #f7f7f7; border-bottom: 1px solid #e3e3e3;
+}
+.sh-rte-btn {
+  border: none; background: transparent; color: #303030;
+  padding: 4px 8px; border-radius: 5px; font-size: 12px; font-weight: 600;
+}
+.sh-rte-btn:hover { background: #e6e6e6; }
+.sh-rte-select {
+  border: 1px solid transparent; background: transparent;
+  font-size: 12px; font-weight: 600; color: #303030; padding: 3px 6px; border-radius: 5px;
+}
+.sh-rte-sep { width: 1px; height: 16px; background: #d4d4d4; margin: 0 3px; }
+.sh-rte-body {
+  min-height: 200px; padding: 12px 14px; font-size: 13.5px; line-height: 1.65;
+  color: #303030; outline: none;
+}
+.sh-rte-body:empty:before {
+  content: attr(data-placeholder); color: #8c8c8c;
+}
+.sh-rte-body h2 { font-size: 18px; margin: 10px 0 6px; }
+.sh-rte-body h3 { font-size: 15px; margin: 8px 0 4px; }
+.sh-rte-body ul, .sh-rte-body ol { margin-left: 20px; margin-bottom: 8px; }
+.sh-rte-body blockquote {
+  border-left: 3px solid #c9cccf; padding-left: 12px; color: #616161; margin: 8px 0;
+}
+
+/* Floating Sidekick-Style AI Pill */
+.sh-sidekick-bar {
+  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+  z-index: 60;
+  display: flex; align-items: center; gap: 10px;
+  background: #fff; border: 1px solid #d4d4d4; border-radius: 999px;
+  padding: 7px 14px; box-shadow: 0 8px 28px rgba(0,0,0,0.12);
+  font-size: 13px; color: #616161;
+}
+.sh-sidekick-dot {
+  width: 24px; height: 24px; border-radius: 999px;
+  background: linear-gradient(135deg, #6d28d9, #a855f7);
+  color: #fff; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .sh-admin-shell { grid-template-columns: 1fr; }
+  .sh-sidebar { position: static; height: auto; }
+  .sh-editor-grid, .sh-kpi-strip { grid-template-columns: 1fr; }
+  .sh-kpi-cell { border-right: none; border-bottom: 1px solid #ebebeb; }
+  .sh-sidekick-bar { display: none; }
+}
