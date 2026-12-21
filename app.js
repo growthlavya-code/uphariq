@@ -1061,14 +1061,127 @@ function renderAdmin() {
   const fullTabs = [
     ["overview", "Overview & Analytics"],
     ["products", "Products & Add Product CMS"],
-    ["collections", `Collections CMS (${DATA.collections.length})`],
+    ["bulk", "Bulk Editor & Metaobjects"],
+    ["collections", `Smart Collections (${DATA.collections.length})`],
     ["blogs", `Blog CMS (${DATA.blogs.length})`],
     ["orders", "Orders & GST Invoices"],
     ["crm", "Customers & 360° CRM"],
-    ["homepage", "Homepage Visual CMS"],
+    ["homepage", "Theme & Visual Customizer"],
     ["seo", "SEO, Sitemaps & Feeds"],
-    ["integrations", "Integration Manager (18)"],
+    ["integrations", "App & Integration Hub (18)"],
   ];
+
+  const LS_INTG = "uphariq_gh_integrations_v1";
+  const savedIntg = JSON.parse(localStorage.getItem(LS_INTG) || "{}");
+  const LS_META = "uphariq_gh_metaobjects_v1";
+  const defaultMeta = [
+    { id: "mo_care", type: "Care Guide", title: "300 GSM Matte Laminated Frame Care", detail: "Wipe with dry microfiber cloth. Moisture-sealed engineered wood + shatterproof acrylic." },
+    { id: "mo_size8", type: "Size Chart", title: "8×12 Inch Classic Frame", detail: "20.3 × 30.5 cm · 420 g · Ideal for Home Mandir, Study Desk & Gift Boxes." },
+    { id: "mo_size12", type: "Size Chart", title: "12×18 Inch Gallery Frame", detail: "30.5 × 45.7 cm · 780 g · Ideal for Living Room & Office Vastu Walls." },
+    { id: "mo_trust", type: "Trust Pillar", title: "Crafted & Dispatched from Jodhpur (24–48h)", detail: "Corner-protected packaging with pan-India delivery & 7-day damage replacement." },
+  ];
+  const metaList = JSON.parse(localStorage.getItem(LS_META) || "null") || defaultMeta;
+
+  const GH_INTG_GUIDES = {
+    razorpay: { essential: true, mins: 2, tag: "UPI · Cards · NetBanking", url: "https://dashboard.razorpay.com/app/website-app-settings/api-keys", urlLabel: "Open Razorpay API Keys ↗", copyLabel: "Webhook URL", copyVal: "https://your-domain.com/api/webhooks/payments?provider=razorpay", fields: [{ k: "keyId", l: "Key ID (rzp_test_ / rzp_live_)", p: "rzp_live_xxxxxxxxxxxx", req: true }, { k: "keySecret", l: "Key Secret", p: "Enter Key Secret", sec: true, req: true }], steps: ["Open Razorpay Dashboard → Settings → API Keys → Generate Key.", "Paste Key ID & Secret below and choose Test or Production.", "Add the Webhook URL in Razorpay Webhooks for instant order confirmation."] },
+    shiprocket: { essential: true, mins: 3, tag: "Pan-India Courier + AWB + COD", url: "https://app.shiprocket.in/company-settings/api-user", urlLabel: "Create Shiprocket API User ↗", fields: [{ k: "apiEmail", l: "API User Email", p: "api@uphariq.com", req: true }, { k: "pickup", l: "Pickup Location", p: "Jodhpur Warehouse" }, { k: "apiPass", l: "API Password", p: "Enter API Password", sec: true, req: true }], steps: ["In Shiprocket → Settings → API → Create an API User.", "Enter your API User email, password, and Jodhpur pickup location.", "Click Save & Connect to activate AWB & shipping label generation."] },
+    ga4: { essential: true, mins: 1, tag: "Google Analytics 4 E-Commerce", url: "https://analytics.google.com/", urlLabel: "Open GA4 Data Streams ↗", fields: [{ k: "measurementId", l: "GA4 Measurement ID", p: "G-XXXXXXXXXX", req: true }], steps: ["Open GA4 → Admin → Data Streams → Web Stream.", "Paste your G-XXXXXXXXXX Measurement ID below.", "All GA4 e-commerce events fire automatically."] },
+    meta_ads: { essential: true, mins: 3, tag: "Meta Pixel + Server CAPI + Catalog", url: "https://business.facebook.com/events_manager2", urlLabel: "Open Meta Events Manager ↗", copyLabel: "Meta Product Catalog Feed", copyVal: "https://your-domain.com/api/feeds/meta-catalog", fields: [{ k: "pixelId", l: "Meta Pixel ID (15–16 digits)", p: "123456789012345", req: true }, { k: "capiToken", l: "Conversions API Token", p: "EAAB...", sec: true, req: true }], steps: ["Open Meta Events Manager → Settings → copy Pixel ID.", "Generate a Conversions API Access Token and paste below.", "Paste the Catalog Feed URL into Meta Commerce Manager."] },
+    google_merchant_center: { essential: true, mins: 2, tag: "Free Google Shopping + PMax Feed", url: "https://merchants.google.com/mc/products/sources", urlLabel: "Open Google Merchant Center ↗", copyLabel: "Google Shopping XML Feed", copyVal: "https://your-domain.com/api/feeds/google-merchant", fields: [{ k: "merchantId", l: "Google Merchant ID", p: "5342198765", req: true }], steps: ["Copy the Google Shopping XML Feed URL below.", "Add it as a Scheduled Fetch data source inside Google Merchant Center.", "Enter your numeric Merchant ID below to enable sync tracking."] },
+    whatsapp: { essential: true, mins: 3, tag: "Order Alerts · COD Confirm · Recovery", url: "https://developers.facebook.com/apps/", urlLabel: "Open WhatsApp Cloud API ↗", fields: [{ k: "phoneId", l: "Phone Number ID", p: "109283746512345", req: true }, { k: "token", l: "Permanent Access Token", p: "EAAG...", sec: true, req: true }], steps: ["Open Meta Developers → WhatsApp → API Setup.", "Copy Phone Number ID and Permanent System Token.", "Enables opt-in order, tracking, and cart recovery WhatsApp alerts."] },
+  };
+
+  window.applySmartColRule = function () {
+    const maxP = Number(document.getElementById("srMaxPrice")?.value || 0);
+    const kw = (document.getElementById("srTag")?.value || "").trim().toLowerCase();
+    const onlyBest = Boolean(document.getElementById("srBest")?.checked);
+    let count = 0;
+    document.querySelectorAll(".acProdChk").forEach((el) => {
+      const prod = DATA.products.find((p) => p.slug === el.value);
+      if (!prod) return;
+      const minP = Math.min(...prod.variants.map((v) => v.price));
+      let match = true;
+      if (maxP > 0 && minP > maxP) match = false;
+      if (onlyBest && !prod.isBestSeller) match = false;
+      if (kw && !`${prod.title} ${(prod.tags || []).join(" ")} ${prod.category?.name || ""}`.toLowerCase().includes(kw)) match = false;
+      el.checked = match;
+      if (match) count += 1;
+    });
+    toast(`Smart Collection Rule matched ${count} products!`);
+  };
+
+  window.saveGhBulkSpreadsheet = function () {
+    let updated = 0;
+    DATA.products.forEach((p, idx) => {
+      const tEl = document.getElementById(`bkT_${idx}`);
+      const pEl = document.getElementById(`bkP_${idx}`);
+      const mEl = document.getElementById(`bkM_${idx}`);
+      const sEl = document.getElementById(`bkS_${idx}`);
+      const bEl = document.getElementById(`bkB_${idx}`);
+      if (!tEl) return;
+      p.title = tEl.value.trim() || p.title;
+      const np = Number(pEl.value || p.salePrice || p.regularPrice);
+      const nm = Number(mEl.value || p.regularPrice);
+      const ns = Math.max(0, Number(sEl.value || 0));
+      p.salePrice = np;
+      p.regularPrice = Math.max(nm, np);
+      p.isBestSeller = bEl.checked;
+      if (p.variants[0]) { p.variants[0].price = np; p.variants[0].stockQuantity = ns; }
+      updated += 1;
+    });
+    edits.products = DATA.products;
+    persistEdits(edits);
+    toast(`Bulk saved ${updated} products live!`);
+    render();
+  };
+
+  window.saveGhMetaobject = function (e) {
+    e.preventDefault();
+    const next = [...metaList];
+    next.unshift({
+      id: "mo_" + Date.now(),
+      type: document.getElementById("moType").value,
+      title: document.getElementById("moTitle").value.trim(),
+      detail: document.getElementById("moDetail").value.trim(),
+    });
+    localStorage.setItem(LS_META, JSON.stringify(next));
+    toast("Shopify Metaobject block saved!");
+    render();
+  };
+
+  window.deleteGhMetaobject = function (id) {
+    const next = metaList.filter((m) => m.id !== id);
+    localStorage.setItem(LS_META, JSON.stringify(next));
+    toast("Metaobject removed");
+    render();
+  };
+
+  window.saveGhIntegration = function (key, action) {
+    const guide = GH_INTG_GUIDES[key] || { fields: [{ k: "publicId", l: "Account / App ID", req: true }, { k: "secret", l: "API Secret", sec: true }] };
+    if (action === "disconnect") {
+      delete savedIntg[key];
+      localStorage.setItem(LS_INTG, JSON.stringify(savedIntg));
+      state.activeIntgKey = null;
+      toast("Integration disconnected");
+      render();
+      return;
+    }
+    const vals = {};
+    for (const f of guide.fields) {
+      const v = (document.getElementById(`igf_${f.k}`)?.value || "").trim();
+      if (f.req && !v && !savedIntg[key]?.vals?.[f.k]) {
+        toast(`Please fill required field: ${f.l}`);
+        return;
+      }
+      vals[f.k] = v || savedIntg[key]?.vals?.[f.k] || "";
+    }
+    const mode = document.getElementById("igMode")?.value || "TEST";
+    savedIntg[key] = { connected: true, mode, vals, updatedAt: new Date().toISOString() };
+    localStorage.setItem(LS_INTG, JSON.stringify(savedIntg));
+    state.activeIntgKey = null;
+    toast(`✓ Connected (${mode})! Settings saved.`);
+    render();
+  };
 
   let body = "";
   if (state.adminTab === "overview") {
@@ -1077,16 +1190,17 @@ function renderAdmin() {
         <div class="card"><div style="font-size:12px;color:#797068;">Total Revenue</div><div style="font-size:26px;font-weight:700;">${fmtInr(rev)}</div></div>
         <div class="card"><div style="font-size:12px;color:#797068;">Total Orders</div><div style="font-size:26px;font-weight:700;">${allOrders.length}</div></div>
         <div class="card"><div style="font-size:12px;color:#797068;">Active Products</div><div style="font-size:26px;font-weight:700;">${DATA.products.length}</div></div>
-        <div class="card"><div style="font-size:12px;color:#797068;">Published Blogs</div><div style="font-size:26px;font-weight:700;">${DATA.blogs.length}</div></div>
+        <div class="card"><div style="font-size:12px;color:#797068;">Apps Connected</div><div style="font-size:26px;font-weight:700;">${Object.values(savedIntg).filter((x) => x.connected).length} / ${DATA.integrations.length}</div></div>
       </div>
       <div class="card" style="margin-bottom:20px;">
-        <h3 style="margin-bottom:12px;">Shopify CMS &amp; CRM Quick Actions</h3>
+        <h3 style="margin-bottom:12px;">Shopify CMS, Bulk Editor &amp; 1-Click Integration Quick Actions</h3>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
           <button class="btn-primary" onclick="state.adminTab='products';state.editingProdSlug=null;render();">+ Add New Product</button>
-          <button class="btn-outline" onclick="state.adminTab='collections';state.editingColSlug=null;render();">+ Create Collection</button>
-          <button class="btn-outline" onclick="state.adminTab='blogs';state.editingBlogSlug=null;render();">+ Write Blog Article</button>
-          <button class="btn-outline" onclick="state.adminTab='crm';state.editingCustomerEmail=null;render();">+ Add CRM Customer</button>
-          <button class="btn-outline" onclick="state.adminTab='homepage';render();">Edit Homepage Banners</button>
+          <button class="btn-outline" onclick="state.adminTab='integrations';render();">⚡ Connect Razorpay / Shiprocket / Meta</button>
+          <button class="btn-outline" onclick="state.adminTab='bulk';render();">Bulk Price/Stock Editor &amp; Metaobjects</button>
+          <button class="btn-outline" onclick="state.adminTab='collections';state.editingColSlug=null;render();">+ Smart Collection</button>
+          <button class="btn-outline" onclick="state.adminTab='blogs';state.editingBlogSlug=null;render();">+ Write Blog</button>
+          <button class="btn-outline" onclick="state.adminTab='homepage';render();">Visual Theme Customizer</button>
         </div>
       </div>
       <div class="card">
@@ -1133,7 +1247,7 @@ function renderAdmin() {
           </div>
         </div>
         <div class="grid-2" style="gap:10px;">
-          <label style="font-size:11px;font-weight:600;color:#5b534b;">Sizes / Variants (format: Size:Price, comma separated)<input id="apVariants" class="input" value="${esc(variantsStr)}" /></label>
+          <label style="font-size:11px;font-weight:600;color:#5b534b;">Sizes / Variants (format: Size:Price) <button type="button" style="border:none;background:none;color:var(--accent);text-decoration:underline;font-size:11px;" onclick="document.getElementById('apVariants').value='8x12 Black:599, 8x12 Teak:649, 12x18 Black:849, 12x18 Teak:899';toast('4 Size x Finish matrix generated!');">⚡ Auto-Matrix</button><input id="apVariants" class="input" value="${esc(variantsStr)}" /></label>
           <label style="font-size:11px;font-weight:600;color:#5b534b;">Product Tags (comma separated)<input id="apTags" class="input" value="${esc((ep?.tags || ["Uphariq", "Wall Frame"]).join(", "))}" /></label>
         </div>
         <label style="font-size:11px;font-weight:600;color:#5b534b;">Short Summary<input id="apShort" class="input" placeholder="Museum-grade 300 GSM matte wall frame handcrafted in Jodhpur." value="${esc(ep?.shortDescription || "")}" /></label>
@@ -1155,17 +1269,66 @@ function renderAdmin() {
         ${DATA.products.map((p) => `<tr><td style="display:flex;align-items:center;gap:10px;"><img src="${esc(p.media[0]?.url || "./brand/hero-desktop.jpg")}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;" /><a href="#/product/${esc(p.slug)}" style="font-weight:600;">${esc(p.title.slice(0, 56))}</a></td><td>${fmtInr(p.variants[0]?.price || p.regularPrice)}</td><td>${p.variants.length}</td><td style="white-space:nowrap;"><button class="pill-btn" onclick="state.editingProdSlug='${esc(p.slug)}';state.prodImgUpload='';render();window.scrollTo(0,0);">Edit</button> <button class="pill-btn" onclick="duplicateGhProduct('${esc(p.slug)}')">Copy</button> <button class="pill-btn" style="color:#b91c1c;" onclick="deleteGhProduct('${esc(p.slug)}')">Del</button></td></tr>`).join("")}
         </tbody></table>
       </div>`;
+  } else if (state.adminTab === "bulk") {
+    body = `
+      <div class="card" style="margin-bottom:20px;overflow-x:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <p class="eyebrow" style="margin-bottom:2px;">Shopify Bulk Spreadsheet Editor</p>
+            <h3>Edit Prices, MRPs, Stock &amp; Best Seller Badges in Bulk</h3>
+          </div>
+          <button class="btn-primary" onclick="saveGhBulkSpreadsheet()">Save All Bulk Changes Live</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Product Title</th><th>Sale ₹</th><th>MRP ₹</th><th>Stock</th><th>Best Seller</th></tr></thead>
+          <tbody>
+            ${DATA.products.slice(0, 15).map((p, idx) => `<tr>
+              <td><input id="bkT_${idx}" class="input" value="${esc(p.title)}" style="min-width:220px;" /></td>
+              <td><input id="bkP_${idx}" type="number" class="input" value="${p.variants[0]?.price || p.regularPrice}" style="width:90px;" /></td>
+              <td><input id="bkM_${idx}" type="number" class="input" value="${p.regularPrice}" style="width:90px;" /></td>
+              <td><input id="bkS_${idx}" type="number" class="input" value="${p.variants[0]?.stockQuantity ?? 25}" style="width:76px;" /></td>
+              <td style="text-align:center;"><input id="bkB_${idx}" type="checkbox" ${p.isBestSeller ? "checked" : ""} /></td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <p class="eyebrow" style="margin-bottom:2px;">Shopify Metaobjects CMS</p>
+          <h3>Reusable Structured Content Blocks (Care Guides, Size Charts, Trust Pillars)</h3>
+        </div>
+        <form onsubmit="saveGhMetaobject(event)" style="display:grid;grid-template-columns:160px 1fr 1.5fr auto;gap:8px;align-items:center;">
+          <select id="moType" class="select"><option>Care Guide</option><option>Size Chart</option><option>Trust Pillar</option><option>Promo Strip</option><option>Artisan Story</option></select>
+          <input required id="moTitle" class="input" placeholder="Block Title *" />
+          <input required id="moDetail" class="input" placeholder="Reusable structured content *" />
+          <button type="submit" class="btn-primary" style="padding:10px 16px;">+ Add Block</button>
+        </form>
+        <table class="data-table"><thead><tr><th>Type</th><th>Title</th><th>Content</th><th>Del</th></tr></thead><tbody>
+          ${metaList.map((m) => `<tr><td><span class="badge-save">${esc(m.type)}</span></td><td><strong>${esc(m.title)}</strong></td><td style="font-size:12px;color:#5b534b;">${esc(m.detail)}</td><td><button class="pill-btn" style="color:#b91c1c;" onclick="deleteGhMetaobject('${esc(m.id)}')">Del</button></td></tr>`).join("")}
+        </tbody></table>
+      </div>`;
   } else if (state.adminTab === "collections") {
     const ec = state.editingColSlug ? DATA.collections.find((c) => c.slug === state.editingColSlug) : null;
     body = `
       <form onsubmit="saveGhCollection(event)" class="card" style="margin-bottom:18px;display:flex;flex-direction:column;gap:10px;">
-        <h3>${ec ? "Edit Collection: " + esc(ec.title) : "Create New Collection"}</h3>
+        <h3>${ec ? "Edit Collection: " + esc(ec.title) : "Create Manual or Smart Collection"}</h3>
         <div class="grid-3" style="gap:10px;">
           <input required id="acTitle" class="input" placeholder="Collection Title *" value="${esc(ec?.title || "")}" />
           <input id="acSlug" class="input" placeholder="Slug (auto)" value="${esc(ec?.slug || "")}" />
           <select id="acType" class="select">${["CURATED", "OCCASION", "RECIPIENT", "BUDGET", "PERSONALIZED"].map((t) => `<option value="${t}" ${ec?.collectionType === t ? "selected" : ""}>${t}</option>`).join("")}</select>
         </div>
         <textarea id="acDesc" rows="2" class="textarea" placeholder="Collection Description">${esc(ec?.description || "")}</textarea>
+        <div style="background:#f7f2eb;border:1px solid #e3d6c6;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:12px;">⚡ Shopify Smart Collection Auto-Rules</strong>
+            <button type="button" class="pill-btn" style="background:var(--ink);color:#fff;" onclick="applySmartColRule()">Apply Smart Rule</button>
+          </div>
+          <div class="grid-3" style="gap:8px;align-items:center;">
+            <input id="srMaxPrice" type="number" class="input" placeholder="Max Price ₹ (e.g. 500)" />
+            <input id="srTag" class="input" placeholder="Tag / Keyword (e.g. pooja, krishna)" />
+            <label style="font-size:12px;"><input type="checkbox" id="srBest" /> Best Sellers only</label>
+          </div>
+        </div>
         <label style="font-size:12px;"><input type="checkbox" id="acFeat" ${ec?.isFeatured ? "checked" : ""} /> Featured on Homepage</label>
         <div style="max-height:160px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:10px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:12px;">
           ${DATA.products.map((p) => `<label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" class="acProdChk" value="${esc(p.slug)}" ${ec?.productSlugs?.includes(p.slug) ? "checked" : ""} /> ${esc(p.title.slice(0, 42))}</label>`).join("")}
@@ -1222,15 +1385,24 @@ function renderAdmin() {
       <div class="card"><h3 style="margin-bottom:12px;">Customer CRM Directory (${DATA.seedCustomers.length})</h3><table class="data-table"><thead><tr><th>Customer</th><th>Segment</th><th>Orders</th><th>LTV</th><th>360°</th></tr></thead><tbody>${DATA.seedCustomers.map((c) => `<tr><td><strong>${esc(c.firstName)} ${esc(c.lastName || "")}</strong><div style="font-size:11px;color:#797068;">${esc(c.email)}</div></td><td>${esc(c.segment)}</td><td>${c.ordersCount}</td><td>${fmtInr(c.totalSpent)}</td><td><button class="pill-btn" onclick="state.editingCustomerEmail='${esc(c.email)}';render();">Edit / Notes</button></td></tr>`).join("")}</tbody></table></div>`;
   } else if (state.adminTab === "homepage") {
     body = `
-      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
-        <h3>No-Code Homepage Visual CMS</h3>
-        <p style="font-size:12.5px;color:#797068;">Changes publish immediately to the live Uphariq storefront.</p>
-        <label style="font-size:12px;font-weight:600;">Announcement Bar<input id="cmsAnn" class="input" value="${esc(cmsOverride.announcement || DATA.sections[0]?.title || "")}" /></label>
-        <label style="font-size:12px;font-weight:600;">Hero Headline<input id="cmsHeroT" class="input" value="${esc(cmsOverride.heroTitle || DATA.sections[1]?.title || "")}" /></label>
-        <label style="font-size:12px;font-weight:600;">Hero Subtitle<textarea id="cmsHeroS" rows="3" class="textarea">${esc(cmsOverride.heroSubtitle || DATA.sections[1]?.subtitle || "")}</textarea></label>
-        <div style="display:flex;gap:10px;">
-          <button class="btn-primary" onclick="localStorage.setItem('${LS_CMS}',JSON.stringify({announcement:document.getElementById('cmsAnn').value,heroTitle:document.getElementById('cmsHeroT').value,heroSubtitle:document.getElementById('cmsHeroS').value}));toast('Homepage published live!');">Publish Changes</button>
-          <a href="#/" class="btn-outline">Preview Live Storefront</a>
+      <div class="grid-2" style="gap:18px;align-items:start;">
+        <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+          <p class="eyebrow" style="margin-bottom:0;">Online Store 2.0 Visual Customizer</p>
+          <h3>Homepage Banners, Offer Bar &amp; CTAs</h3>
+          <label style="font-size:12px;font-weight:600;">Announcement Bar Text<input id="cmsAnn" class="input" value="${esc(cmsOverride.announcement || DATA.sections[0]?.title || "")}" /></label>
+          <label style="font-size:12px;font-weight:600;">Hero Headline<input id="cmsHeroT" class="input" value="${esc(cmsOverride.heroTitle || DATA.sections[1]?.title || "")}" /></label>
+          <label style="font-size:12px;font-weight:600;">Hero Subtitle<textarea id="cmsHeroS" rows="3" class="textarea">${esc(cmsOverride.heroSubtitle || DATA.sections[1]?.subtitle || "")}</textarea></label>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button class="btn-primary" onclick="localStorage.setItem('${LS_CMS}',JSON.stringify({announcement:document.getElementById('cmsAnn').value,heroTitle:document.getElementById('cmsHeroT').value,heroSubtitle:document.getElementById('cmsHeroS').value}));toast('Homepage published live!');render();">Publish Theme Live</button>
+            <a href="#/" class="btn-outline">Open Full Live Storefront →</a>
+          </div>
+        </div>
+        <div class="card" style="padding:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;">
+            <strong>Live Storefront Preview</strong>
+            <span style="color:#797068;">Updates instantly on Publish</span>
+          </div>
+          <iframe src="./#/" style="width:100%;height:420px;border:1px solid var(--border);border-radius:12px;background:#fff;"></iframe>
         </div>
       </div>`;
   } else if (state.adminTab === "seo") {
@@ -1246,7 +1418,83 @@ function renderAdmin() {
         </div>
       </div>`;
   } else if (state.adminTab === "integrations") {
-    body = `<div class="grid-2">${DATA.integrations.map((it) => `<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong style="font-size:14px;">${esc(it.name)}</strong><span class="badge-save">${esc(it.category)}</span></div><p style="font-size:12px;color:#5b534b;">${esc(it.description)}</p><p style="font-size:11px;color:#797068;margin-top:8px;">Status: Configure encrypted keys in full Next.js server deployment</p></div>`).join("")}</div>`;
+    const essKeys = Object.keys(GH_INTG_GUIDES);
+    const essDone = essKeys.filter((k) => savedIntg[k]?.connected).length;
+    const activeIt = state.activeIntgKey ? DATA.integrations.find((x) => x.key === state.activeIntgKey) : null;
+    const activeGuide = activeIt ? (GH_INTG_GUIDES[activeIt.key] || { mins: 2, tag: activeIt.category, url: "https://github.com/growthlavya-code/uphariq", urlLabel: "Setup Docs ↗", fields: [{ k: "publicId", l: "Public Account / Pixel ID", p: "Enter ID", req: true }, { k: "secret", l: "API Secret / Token", p: "Enter secret", sec: true }], steps: ["Copy your API credentials from the provider dashboard.", "Paste them below and click Save & Connect."] }) : null;
+    const activeSaved = activeIt ? savedIntg[activeIt.key] : null;
+    body = `
+      <div class="card" style="background:var(--ink);color:var(--bg);margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <div>
+            <p class="eyebrow" style="color:var(--gold);margin-bottom:4px;">⚡ Guided 1-Click Integration Hub</p>
+            <h2 style="font-size:20px;">Connect India D2C Stack in Minutes — Zero Developer Needed</h2>
+            <p style="font-size:12.5px;color:#cfc5ba;">Click any essential app below for direct API-key links, 1-click Webhook/Feed copy &amp; instant validation.</p>
+          </div>
+          <div style="background:#332e2a;border:1px solid #4a433d;border-radius:14px;padding:10px 16px;text-align:right;">
+            <div style="font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;">India Launch Stack</div>
+            <div style="font-size:20px;font-weight:700;">${essDone}/6 <span style="font-size:12px;font-weight:400;color:#cfc5ba;">Connected</span></div>
+          </div>
+        </div>
+        <div class="grid-3" style="gap:10px;">
+          ${essKeys.map((k) => {
+            const it = DATA.integrations.find((x) => x.key === k);
+            const st = savedIntg[k];
+            if (!it) return "";
+            return `<button onclick="state.activeIntgKey='${esc(k)}';render();" style="text-align:left;padding:12px;border-radius:14px;border:1px solid ${st?.connected ? "#4c9a64" : "#453e38"};background:${st?.connected ? "rgba(44,94,59,.3)" : "#2e2a26"};color:#fff;">
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--gold);margin-bottom:4px;"><span>~${GH_INTG_GUIDES[k].mins} min</span><span>${st?.connected ? "✓ Connected" : "Setup →"}</span></div>
+              <div style="font-weight:700;font-size:13px;">${esc(it.name)}</div>
+              <div style="font-size:11px;color:#cfc5ba;margin-top:2px;">${esc(GH_INTG_GUIDES[k].tag)}</div>
+            </button>`;
+          }).join("")}
+        </div>
+      </div>
+
+      ${activeIt && activeGuide ? `
+        <div class="card" style="border:2px solid var(--accent);margin-bottom:20px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <p class="eyebrow" style="margin-bottom:2px;">Guided Setup Wizard · ~${activeGuide.mins} Min</p>
+              <h3>${esc(activeIt.name)}</h3>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <a href="${esc(activeGuide.url)}" target="_blank" class="btn-primary" style="padding:8px 14px;font-size:12px;">${esc(activeGuide.urlLabel)}</a>
+              <button class="pill-btn" onclick="state.activeIntgKey=null;render();">✕ Close</button>
+            </div>
+          </div>
+          <ol style="margin-left:18px;font-size:12.5px;color:#443e38;line-height:1.7;background:#f7f2eb;padding:12px 16px 12px 28px;border-radius:12px;">
+            ${activeGuide.steps.map((s) => `<li>${esc(s)}</li>`).join("")}
+          </ol>
+          ${activeGuide.copyVal ? `<div style="display:flex;gap:8px;align-items:center;"><input readonly class="input" value="${esc(activeGuide.copyVal)}" /><button type="button" class="pill-btn" onclick="navigator.clipboard?.writeText('${esc(activeGuide.copyVal)}');toast('${esc(activeGuide.copyLabel)} copied!');">Copy ${esc(activeGuide.copyLabel)}</button></div>` : ""}
+          <div class="grid-3" style="gap:10px;">
+            ${activeGuide.fields.map((f) => `<label style="font-size:11.5px;font-weight:600;color:#5b534b;">${esc(f.l)}${f.req ? " *" : ""}<input id="igf_${esc(f.k)}" type="${f.sec ? "password" : "text"}" class="input" placeholder="${esc(f.p || "")}" value="${esc(f.sec ? "" : (activeSaved?.vals?.[f.k] || ""))}" /></label>`).join("")}
+            <label style="font-size:11.5px;font-weight:600;color:#5b534b;">Mode<select id="igMode" class="select"><option value="TEST" ${activeSaved?.mode !== "PRODUCTION" ? "selected" : ""}>Test / Sandbox</option><option value="PRODUCTION" ${activeSaved?.mode === "PRODUCTION" ? "selected" : ""}>Live Production</option></select></label>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            ${activeSaved?.connected ? `<button class="pill-btn" style="color:#b91c1c;" onclick="saveGhIntegration('${esc(activeIt.key)}','disconnect')">Disconnect App</button>` : `<span style="font-size:11px;color:#797068;">In full Next.js deployment, secrets encrypt with AES-256-GCM on PostgreSQL server.</span>`}
+            <button class="btn-primary" onclick="saveGhIntegration('${esc(activeIt.key)}','connect')">✓ Save &amp; Connect ${esc(activeIt.name)}</button>
+          </div>
+        </div>` : ""}
+
+      <div class="grid-3" style="gap:14px;">
+        ${DATA.integrations.map((it) => {
+          const st = savedIntg[it.key];
+          const g = GH_INTG_GUIDES[it.key];
+          return `<div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
+                <div>
+                  <span style="font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;">${esc(it.category)}${g ? ` · ~${g.mins}m` : ""}</span>
+                  <h4 style="font-size:14px;margin-top:2px;">${esc(it.name)}</h4>
+                </div>
+                <span class="badge-save" style="background:${st?.connected ? "#2c5e3b" : "var(--linen)"};color:${st?.connected ? "#fff" : "#5b534b"};">${st?.connected ? `Connected (${st.mode})` : "Ready"}</span>
+              </div>
+              <p style="font-size:12px;color:#5b534b;">${esc(it.description)}</p>
+            </div>
+            <button class="${st?.connected ? "btn-outline" : "btn-primary"}" style="padding:8px 14px;font-size:12px;" onclick="state.activeIntgKey='${esc(it.key)}';render();window.scrollTo(0,0);">${st?.connected ? "Manage Settings" : "Guided Setup →"}</button>
+          </div>`;
+        }).join("")}
+      </div>`;
   }
 
   return `
@@ -1260,6 +1508,7 @@ function renderAdmin() {
           <h1 style="font-size:22px;">${esc(fullTabs.find((t) => t[0] === state.adminTab)?.[1] || "Admin")}</h1>
           <div style="display:flex;align-items:center;gap:8px;">
             <button class="btn-primary" style="padding:8px 16px;font-size:12.5px;" onclick="state.adminTab='products';state.editingProdSlug=null;state.prodImgUpload='';render();">+ Add Product</button>
+            <button class="pill-btn" onclick="state.adminTab='integrations';render();">⚡ Integrations</button>
             <a href="#/" class="pill-btn">← Storefront</a>
           </div>
         </div>
