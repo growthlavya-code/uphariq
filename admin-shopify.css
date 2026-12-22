@@ -196,7 +196,7 @@
 .sh-card-flush { padding: 0; overflow: hidden; }
 .sh-kpi-strip {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid rgba(28, 34, 40, 0.09);
   border-radius: 20px;
@@ -204,7 +204,7 @@
   overflow: hidden;
   box-shadow: 0 10px 28px rgba(20, 18, 15, 0.05);
 }
-.sh-kpi-cell { padding: 16px 20px; border-right: 1px solid rgba(28, 34, 40, 0.08); }
+.sh-kpi-cell { padding: 15px 16px; border-right: 1px solid rgba(28, 34, 40, 0.08); }
 .sh-kpi-cell:last-child { border-right: none; }
 .sh-kpi-label { font-size: 12px; color: #686159; margin-bottom: 4px; font-weight: 500; }
 .sh-kpi-val { font-size: 20px; font-weight: 700; color: #16191d; letter-spacing: -0.02em; }
@@ -226,18 +226,19 @@
   font-size: 12.5px;
   background: #ffffff;
 }
-.sh-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sh-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .sh-table th {
   text-align: left;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   color: #686159;
-  padding: 11px 16px;
+  padding: 10px 10px;
   background: #faf7f2;
   border-bottom: 1px solid rgba(28, 34, 40, 0.08);
+  white-space: nowrap;
 }
 .sh-table td {
-  padding: 11px 16px;
+  padding: 10px 10px;
   border-bottom: 1px solid rgba(28, 34, 40, 0.06);
   vertical-align: middle;
   color: #1e2228;
@@ -374,36 +375,37 @@
   margin: 8px 0;
 }
 
-/* Floating Liquid-Glass AI Concierge Pill */
+/* Floating Liquid-Glass AI Concierge Pill (bottom-right corner so it never overlaps table/editor center) */
 .sh-sidekick-bar {
   position: fixed;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: 16px;
+  right: 20px;
+  left: auto;
+  transform: none;
   z-index: 60;
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: rgba(255, 255, 255, 0.86);
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(150, 96, 44, 0.22);
+  border: 1px solid rgba(150, 96, 44, 0.24);
   border-radius: 9999px;
-  padding: 7px 16px;
-  box-shadow: 0 12px 32px rgba(20, 18, 15, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  font-size: 13px;
+  padding: 6px 14px;
+  box-shadow: 0 10px 28px rgba(20, 18, 15, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  font-size: 12.5px;
   color: #4f4943;
 }
 .sh-sidekick-dot {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 9999px;
   background: linear-gradient(135deg, #a66d35, #d4af37);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
 }
 
@@ -504,13 +506,14 @@
     background: rgba(12, 15, 20, 0.54);
     backdrop-filter: blur(4px);
   }
-  .sh-main { padding: 14px 14px 80px; }
+  .sh-main { padding: 14px 14px 86px; }
   .sh-topbar { margin-bottom: 14px; gap: 10px; }
   .sh-page-title { font-size: 18px !important; }
   .sh-editor-grid { grid-template-columns: 1fr; }
   .sh-kpi-strip { grid-template-columns: repeat(2, 1fr); }
   .sh-kpi-cell { padding: 12px 14px; border-right: 1px solid rgba(28, 34, 40, 0.08); border-bottom: 1px solid rgba(28, 34, 40, 0.08); }
   .sh-kpi-cell:nth-child(2n) { border-right: none; }
+  .sh-kpi-cell:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: none; }
   .sh-kpi-val { font-size: 17px; }
   .sh-sidekick-bar { display: none; }
 }

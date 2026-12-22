@@ -212,22 +212,25 @@
 .st-modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--st-border); background: #faf7f2; }
 .st-savebar {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(620px, calc(100vw - 24px));
   z-index: 900;
-  background: rgba(20, 24, 30, 0.9);
+  background: rgba(20, 24, 30, 0.94);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-bottom: 1px solid rgba(212, 175, 55, 0.24);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  border-radius: 9999px;
   color: #fff;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 24px;
+  gap: 12px;
+  padding: 10px 18px;
   font-size: 13px;
   font-weight: 600;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
   font-family: 'Inter', 'Plus Jakarta Sans', 'DM Sans', system-ui, sans-serif;
 }
 .st-savebar .sh-btn:not(.sh-btn-dark) { background: rgba(255, 255, 255, 0.08) !important; color: #fff !important; border-color: rgba(255, 255, 255, 0.22) !important; }

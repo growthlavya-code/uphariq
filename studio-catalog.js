@@ -13,7 +13,7 @@
     const s = document.createElement("style");
     s.id = "st-css-catalog";
     s.textContent = `
-.st-catalog-thumbcell{display:flex;align-items:center;gap:10px;min-width:220px}
+.st-catalog-thumbcell{display:flex;align-items:center;gap:8px;min-width:170px;max-width:260px}
 .st-catalog-thumbcell img,.st-catalog-ph{width:38px;height:38px;border-radius:8px;object-fit:cover;border:1px solid #DEE4EA;background:#F3F5F7;flex:none}
 .st-catalog-ttl{font-weight:600;color:#18212A;line-height:1.3}
 .st-catalog-media{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}

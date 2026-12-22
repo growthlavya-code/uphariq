@@ -2118,7 +2118,7 @@ function renderMain() {
               </div>
             </div>
             <div style="position:relative;">
-              <img src="./brand/brand-story.jpg" alt="Uphariq Jodhpur framing and devotional wall art craft" loading="lazy" style="width:100%;border-radius:22px;aspect-ratio:4/3;object-fit:cover;box-shadow:0 18px 42px rgba(24,28,34,0.12);" />
+              <img src="./brand/hero-mobile.jpg" alt="Uphariq Jodhpur framing and devotional wall art craft" loading="lazy" style="width:100%;border-radius:22px;aspect-ratio:4/3;object-fit:cover;box-shadow:0 18px 42px rgba(24,28,34,0.12);" />
               <div class="card" style="margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;padding:16px;">
                 <div><div style="font-size:20px;font-weight:700;color:var(--accent-deep);">${prodCount}+</div><div style="font-size:11.5px;color:#6b635b;">Curated Designs</div></div>
                 <div><div style="font-size:20px;font-weight:700;color:var(--accent-deep);">300 GSM</div><div style="font-size:11.5px;color:#6b635b;">Matte Art Print</div></div>
