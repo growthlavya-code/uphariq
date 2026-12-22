@@ -97,7 +97,7 @@ export default async function AboutUsPage() {
             <div className="space-y-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/brand/brand-story.jpg"
+                src="/brand/hero-mobile.jpg"
                 alt="Uphariq Jodhpur framing and devotional wall art craft"
                 className="w-full rounded-3xl aspect-[4/3] object-cover shadow-md"
               />
