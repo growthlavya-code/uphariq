@@ -386,6 +386,7 @@ function renderHeader() {
           <a href="#/pages/gift-finder" class="${r === "/pages/gift-finder" ? "active" : ""}">Gift Finder</a>
           <a href="#/pages/corporate-gifting" class="${r === "/pages/corporate-gifting" ? "active" : ""}">Corporate</a>
           <a href="#/blogs/news" class="${r.startsWith("/blogs") ? "active" : ""}">Journal</a>
+          <a href="#/pages/about-us" class="${r === "/pages/about-us" || r === "/pages/about" || r === "/about-us" || r === "/about" ? "active" : ""}">About</a>
         </nav>
         <div class="header-actions">
           <a href="#/pages/wishlist" class="icon-btn header-wish-btn" title="Wishlist">${ic(state.wishlist.length ? "heartFill" : "heart", 15)} ${state.wishlist.length ? `<span class="badge-count">${state.wishlist.length}</span>` : ""}</a>
@@ -415,6 +416,7 @@ function renderMobileDrawer() {
     ["/pages/gift-finder", "Gift Finder"],
     ["/pages/corporate-gifting", "Corporate Gifting"],
     ["/blogs/news", "Uphariq Journal (Blog)"],
+    ["/pages/about-us", "About Uphariq"],
     ["/search", "Search Catalog"],
     ["/cart", "Shopping Cart"],
     ["/pages/wishlist", "Saved Wishlist"],
@@ -2061,6 +2063,165 @@ function renderMain() {
   if (pageSlug === "cities" || r === "/cities") {
     const cities = [["Jaipur", "2–4 days", "302xxx"], ["Ahmedabad", "3–4 days", "380xxx"], ["Mumbai", "3–5 days", "400xxx"], ["Delhi NCR", "3–5 days", "110xxx"], ["Pune", "3–5 days", "411xxx"], ["Bengaluru", "4–6 days", "560xxx"], ["Hyderabad", "4–6 days", "500xxx"], ["Chennai", "4–6 days", "600xxx"], ["Kolkata", "4–6 days", "700xxx"]];
     return `${pageHero({ breadcrumbs: [["Home", "#/"], ["Pan-India Delivery"]], eyebrow: "Dispatched From Jodhpur, Rajasthan", title: "Pan-India Delivery & City Guide", subtitle: "All Uphariq orders ship in corner-protected packaging from Jodhpur within 24–48 hours. Free shipping above ₹499.", bgImage: "./brand/hero-desktop.jpg", compact: true })}<div class="container section" style="padding-top:36px;"><div class="grid-3">${cities.map(([c, t, p]) => `<div class="card"><h3>${c}</h3><p style="font-size:12px;color:var(--accent);font-weight:600;margin:4px 0;">Estimated Transit: ${t}</p><p style="font-size:12px;color:#797068;">Serviceable PINs: ${p} · UPI &amp; COD Supported</p></div>`).join("")}</div></div>`;
+  }
+  if (pageSlug === "about-us" || pageSlug === "about" || r === "/about-us" || r === "/about") {
+    const prodCount = DATA.products.length;
+    const colCount = DATA.collections.length;
+    const featuredCols = DATA.collections.slice(0, 4);
+    const aboutSchema = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "AboutPage",
+      name: "About Uphariq",
+      url: "https://www.uphariq.com/pages/about-us",
+      description: "Learn about Uphariq — handcrafted personalised photo frames, Hindu devotional wall art, and pooja room decor crafted in Jodhpur, Rajasthan.",
+      mainEntity: {
+        "@type": "Organization",
+        name: "Uphariq",
+        legalName: "Uphariq Enterprises",
+        url: "https://www.uphariq.com",
+        email: "Uphariq@gmail.com",
+        telephone: "+91-9166279396",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Jodhpur",
+          addressRegion: "Rajasthan",
+          postalCode: "342005",
+          addressCountry: "IN",
+        },
+      },
+    });
+    return `
+      <script type="application/ld+json">${aboutSchema}</script>
+      ${pageHero({
+        breadcrumbs: [["Home", "#/"], ["About Uphariq"]],
+        eyebrow: "Handcrafted in Jodhpur, Rajasthan · Pan-India Delivery",
+        title: "About Uphariq — Pieces With Meaning",
+        subtitle: "We craft personalised photo frames, Hindu devotional wall art, pooja room decor, and thoughtful keepsakes designed to make Indian homes feel closer, calmer, and more personal.",
+        bgImage: "./brand/hero-desktop.jpg",
+      })}
+
+      <section class="container sec">
+        <div class="sec-island sec-island-cream uph-reveal">
+          <div class="grid-2" style="gap:32px;align-items:center;">
+            <div>
+              <span class="eyebrow">Our Story</span>
+              <h2 class="sec-title" style="margin-top:8px;">More Than Gifts — Art &amp; Keepsakes Made With Intention</h2>
+              <p style="font-size:15px;color:#4a433c;line-height:1.8;margin-top:14px;">
+                Uphariq was started in <strong>Jodhpur, Rajasthan</strong> with a straightforward belief: the art you hang on your wall and the gifts you give your family should feel personal — never random, never rushed.
+              </p>
+              <p style="font-size:15px;color:#4a433c;line-height:1.8;margin-top:12px;">
+                Whether it is a Neem Karoli Baba or Radha Krishna frame for your pooja room, a personalised family crossword or birthday calendar for a milestone, or a clean botanical or motivational print for a work desk, every Uphariq piece is prepared to order with consistent archival print and framing standards.
+              </p>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;">
+                <a href="#/collections/all" class="btn btn-primary">Explore ${prodCount} Designs ${ic("arrowRight", 14)}</a>
+                <a href="#/pages/customize" class="btn btn-outline">Open Personalise Studio</a>
+              </div>
+            </div>
+            <div style="position:relative;">
+              <img src="./brand/brand-story.jpg" alt="Uphariq Jodhpur framing and devotional wall art craft" loading="lazy" style="width:100%;border-radius:22px;aspect-ratio:4/3;object-fit:cover;box-shadow:0 18px 42px rgba(24,28,34,0.12);" />
+              <div class="card" style="margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;padding:16px;">
+                <div><div style="font-size:20px;font-weight:700;color:var(--accent-deep);">${prodCount}+</div><div style="font-size:11.5px;color:#6b635b;">Curated Designs</div></div>
+                <div><div style="font-size:20px;font-weight:700;color:var(--accent-deep);">300 GSM</div><div style="font-size:11.5px;color:#6b635b;">Matte Art Print</div></div>
+                <div><div style="font-size:20px;font-weight:700;color:var(--accent-deep);">24–48h</div><div style="font-size:11.5px;color:#6b635b;">Jodhpur Dispatch</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container sec" style="padding-top:0;">
+        <div class="sec-island sec-island-linen uph-reveal">
+          <div class="sec-head">
+            <div>
+              <span class="eyebrow">Brand Values &amp; Craftsmanship</span>
+              <h2 class="sec-title">How Every Uphariq Frame Is Made</h2>
+              <p class="sec-sub">Honest materials, glare-free matte finishes, and protective packaging built for pan-India transit.</p>
+            </div>
+          </div>
+          <div class="grid-4 grid-cols-mobile-2">
+            <div class="card" style="padding:22px;">
+              <div style="width:40px;height:40px;border-radius:9999px;background:rgba(150,96,44,0.12);color:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:12px;">${ic("layers", 18)}</div>
+              <h3 style="font-size:15.5px;margin-bottom:6px;">300 GSM Matte Prints</h3>
+              <p style="font-size:13px;color:#544c44;line-height:1.6;">Rich archival-grade matte laminated paper that keeps devotional and photo artwork crisp without harsh reflections.</p>
+            </div>
+            <div class="card" style="padding:22px;">
+              <div style="width:40px;height:40px;border-radius:9999px;background:rgba(150,96,44,0.12);color:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:12px;">${ic("shield", 18)}</div>
+              <h3 style="font-size:15.5px;margin-bottom:6px;">Glassfree Fiber Frames</h3>
+              <p style="font-size:13px;color:#544c44;line-height:1.6;">Lightweight, shatter-safe sleek black fiber frames that arrive ready to hang and stay safe in transit and family homes.</p>
+            </div>
+            <div class="card" style="padding:22px;">
+              <div style="width:40px;height:40px;border-radius:9999px;background:rgba(150,96,44,0.12);color:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:12px;">${ic("sparkles", 18)}</div>
+              <h3 style="font-size:15.5px;margin-bottom:6px;">Thoughtful Personalisation</h3>
+              <p style="font-size:13px;color:#544c44;line-height:1.6;">Interactive live previews for Family Crossword, Birthday Calendar, and LOVE Collage frames before you place your order.</p>
+            </div>
+            <div class="card" style="padding:22px;">
+              <div style="width:40px;height:40px;border-radius:9999px;background:rgba(150,96,44,0.12);color:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:12px;">${ic("truck", 18)}</div>
+              <h3 style="font-size:15.5px;margin-bottom:6px;">Corner-Safe Delivery</h3>
+              <p style="font-size:13px;color:#544c44;line-height:1.6;">Multi-layer protective dispatch from Jodhpur within 24–48 business hours, backed by our 7-day damage replacement cover.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container sec" style="padding-top:0;">
+        <div class="sec-island sec-island-cream uph-reveal">
+          <div class="sec-head">
+            <div>
+              <span class="eyebrow">What We Create · ${colCount} Collections</span>
+              <h2 class="sec-title">Our Product Philosophy</h2>
+            </div>
+            <a href="#/collections" class="btn btn-outline">View All Collections ${ic("arrowRight", 14)}</a>
+          </div>
+          <div class="grid-4 grid-cols-mobile-2">
+            ${featuredCols.map((c) => `
+              <a href="#/collections/${esc(c.slug)}" class="col-card">
+                <div class="col-card-img"><img src="${esc(opt(c.image || "./brand/hero-desktop.jpg", 640))}" alt="${esc(c.title)}" loading="lazy" /></div>
+                <div class="col-card-info">
+                  <div class="col-card-title">${esc(c.title)}</div>
+                  <div class="col-card-sub">${esc((c.description || "Explore curated Uphariq designs").slice(0, 72))}</div>
+                </div>
+              </a>
+            `).join("")}
+          </div>
+        </div>
+      </section>
+
+      <section class="container sec" style="padding-top:0;">
+        <div class="sec-island sec-island-linen uph-reveal">
+          <div class="grid-2" style="gap:24px;">
+            <div class="card" style="padding:24px;">
+              <span class="eyebrow">Verified Business Details</span>
+              <h3 style="font-size:19px;margin:8px 0 14px;">Uphariq Enterprises</h3>
+              <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;color:#4a433c;">
+                <div style="display:flex;align-items:center;gap:10px;">${ic("pin", 15, "color:#96602c;")} <span>Jodhpur, Rajasthan 342005, India</span></div>
+                <div style="display:flex;align-items:center;gap:10px;">${ic("phone", 15, "color:#96602c;")} <a href="tel:+919166279396" style="color:inherit;font-weight:600;">+91 9166279396</a></div>
+                <div style="display:flex;align-items:center;gap:10px;">${ic("mail", 15, "color:#96602c;")} <a href="mailto:Uphariq@gmail.com" style="color:inherit;font-weight:600;">Uphariq@gmail.com</a></div>
+                <div style="display:flex;align-items:center;gap:10px;">${ic("clock", 15, "color:#96602c;")} <span>Support Hours: Mon–Sat, 10:00 AM – 7:00 PM IST</span></div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;">
+                <a href="#/pages/contact" class="btn btn-primary">Contact Studio</a>
+                <a href="#/pages/corporate-gifting" class="btn btn-outline">Corporate &amp; Bulk Orders</a>
+              </div>
+            </div>
+            <div class="card" style="padding:24px;">
+              <span class="eyebrow">Customer Commitments</span>
+              <h3 style="font-size:19px;margin:8px 0 14px;">Our Promise On Every Order</h3>
+              <ul style="margin:0 0 16px 18px;font-size:14px;color:#4a433c;line-height:1.9;">
+                <li><strong>Transparent Pricing:</strong> Clear INR pricing on every size and finish, with no hidden charges at checkout.</li>
+                <li><strong>Free Shipping ₹499+:</strong> Fast pan-India delivery in 3–7 business days from Jodhpur.</li>
+                <li><strong>Safe Transit Guarantee:</strong> Free replacement within 7 days if any frame arrives damaged.</li>
+                <li><strong>Real Support:</strong> Direct human assistance from our Jodhpur studio via phone and email.</li>
+              </ul>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <a href="#/policies/shipping-policy" class="pill-btn">Shipping Policy</a>
+                <a href="#/policies/refund-policy" class="pill-btn">Return &amp; Refund Policy</a>
+                <a href="#/pages/faqs" class="pill-btn">Read FAQs</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
   }
   if (pageSlug === "contact" || pageSlug === "contact-us" || r === "/contact") {
     if (window.UphariqTheme?.renderContactPage) {

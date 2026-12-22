@@ -756,6 +756,7 @@
               <a href="#/collections" class="${r === "/collections" || (r.startsWith("/collections/") && r !== "/collections/all") ? "active" : ""}">Collections</a>
               ${s.showPersonaliseLink !== false ? `<a href="#/pages/customize" class="${r.includes("customize") || r.includes("crossword") || r.includes("birthday-calendar") || r.includes("love-collage") ? "active" : ""}" style="color:#ffd37a;font-weight:600;display:inline-flex;align-items:center;gap:4px;">Personalise ${ic("sparkles", 13)}</a>` : ""}
               <a href="#/blogs/news" class="${r.startsWith("/blogs") || r.startsWith("/blog") ? "active" : ""}">Journal</a>
+              <a href="#/pages/about-us" class="${r === "/pages/about-us" || r === "/pages/about" || r === "/about-us" || r === "/about" ? "active" : ""}">About</a>
               <a href="#/pages/contact" class="${r === "/pages/contact" || r === "/contact" ? "active" : ""}">Contact</a>
             </nav>
             <div class="header-actions">
