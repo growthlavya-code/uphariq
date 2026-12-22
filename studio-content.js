@@ -381,7 +381,7 @@
           },
         ],
         rowActions: (r) => [
-          { label: "Preview on store", run: () => window.open("#/blog/" + encodeURIComponent(r.slug), "_blank") },
+          { label: "Preview on store", run: () => window.open("#/blogs/" + encodeURIComponent(blogOf(r)) + "/" + encodeURIComponent(r.slug), "_blank") },
           { label: "Duplicate", run: () => duplicatePost(r.slug) },
           { label: "Delete", danger: true, run: () => deletePost(r.slug) },
         ],
@@ -643,11 +643,11 @@
         ${S.input({ id: "stc-ts-accent", type: "color", label: "Accent colour", value: ts.accent })}` : ""}
     `);
 
-    const shareUrl = `${S.DEMO_SITE}/#/blog/${d.slug}`;
+    const shareUrl = `${S.DEMO_SITE}/#/blogs/${blogOf(src)}/${d.slug}`;
     const actions = isNew ? "" :
       S.prevNext("blogs", keys, slug, "edit") +
       S.btn("Duplicate", S.on(() => duplicatePost(slug))) +
-      S.btn("Preview", S.on(() => window.open("#/blog/" + encodeURIComponent(slug), "_blank"))) +
+      S.btn("Preview", S.on(() => window.open("#/blogs/" + encodeURIComponent(blogOf(src)) + "/" + encodeURIComponent(slug), "_blank"))) +
       S.btn("Share link", S.on(() => S.modal({ title: "Share link", body: S.copyBox(shareUrl, "Live demo URL") + S.copyBox(`${S.SITE}/blogs/${blogOf(src)}/${slug}`, "Production URL") + (postStatus(src) !== "published" ? `<div class="st-notice st-notice-warn">This post isn't published yet — visitors may not see it.</div>` : "") }))) +
       S.more([
         { label: postStatus(src) === "hidden" ? "Make visible" : "Hide post", run: () => { src.status = postStatus(src) === "hidden" ? "published" : "hidden"; safePersist(); S.toast("Visibility updated"); S.clearDirty(); S.ui.params = { edit: slug }; S.rerender(); } },
@@ -773,7 +773,7 @@
           { label: "Delete", danger: true, run: (rows) => S.confirm(`Delete ${rows.length} page(s)?`, () => { const k = new Set(rows.map((r) => r.slug)); D().pages = pages.filter((p) => !k.has(p.slug)); safePersist(); S.t.clearSel("content-pages"); S.toast("Deleted"); S.rerender(); }, "Delete pages") },
         ],
         rowActions: (r) => [
-          { label: "View on store", run: () => window.open("#/page/" + encodeURIComponent(r.slug), "_blank") },
+          { label: "View on store", run: () => window.open("#/pages/" + encodeURIComponent(r.slug), "_blank") },
           { label: "Delete", danger: true, run: () => deletePage(r.slug) },
         ],
         onOpen: (r) => S.go("pages", { edit: r.slug }),
@@ -827,7 +827,7 @@
       title: isNew ? "Add page" : d.title || "Page",
       back: "pages",
       badges: S.pill(d.visibility === "hidden" ? "Hidden" : "Visible", d.visibility === "hidden" ? "muted" : "ok"),
-      actions: isNew ? "" : S.prevNext("pages", pages.map((p) => p.slug), slug, "edit") + S.btn("View", S.on(() => window.open("#/page/" + encodeURIComponent(slug), "_blank"))) + S.more([{ label: "Delete page", danger: true, run: () => deletePage(slug) }]),
+      actions: isNew ? "" : S.prevNext("pages", pages.map((p) => p.slug), slug, "edit") + S.btn("View", S.on(() => window.open("#/pages/" + encodeURIComponent(slug), "_blank"))) + S.more([{ label: "Delete page", danger: true, run: () => deletePage(slug) }]),
       body: `${takeFlash()}<div class="st-layout"><div class="st-stack">
         ${S.card("Page details & content", `${S.input({ id: "stc-pg-title", label: "Title", value: d.title, required: true })}
           <div class="sh-label" style="margin-top:10px;margin-bottom:6px">Content</div>

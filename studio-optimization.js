@@ -87,7 +87,7 @@
         <div style="font-weight:700;margin-bottom:4px;color:#ffc669;display:flex;align-items:center;gap:6px;">${ic("lock", 14)} <span>Privacy &amp; Cookie Consent (DPDP Compliant)</span></div>
         <p style="color:rgba(255,255,255,0.85);line-height:1.45;margin-bottom:10px;">
           We use essential cookies for your cart &amp; checkout, and optional analytics/marketing cookies only with your consent.
-          <a href="#/page/privacy-policy" style="text-decoration:underline;color:#ffc669;">Privacy Policy</a>
+          <a href="#/policies/privacy-policy" style="text-decoration:underline;color:#ffc669;">Privacy Policy</a>
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-primary" style="padding:6px 14px;font-size:12px;" onclick="window.setUphariqConsent('all')">Accept All</button>
@@ -184,6 +184,7 @@
     const esc = window.esc || ((s) => String(s ?? ""));
     const fmt = window.fmtInr || ((n) => "₹" + n);
     const ic = window.ic || (() => "");
+    const opt = window.optImg || ((u) => u);
     const hits = semanticSearchProducts(searchQuery);
     const intent = parseSemanticIntent(searchQuery);
     return `
@@ -194,8 +195,8 @@
               ${hits
                 .map((p) => {
                   const minP = p.variants?.length ? Math.min(...p.variants.map((v) => v.price)) : p.salePrice || p.regularPrice;
-                  return `<a href="#/product/${esc(p.slug)}" onclick="window.closeSmartSearchModal()" style="display:flex;gap:10px;align-items:center;padding:8px;border:1px solid #e5e5e5;border-radius:8px;background:#fff;">
-                    <img src="${esc(p.media?.[0]?.url || "./brand/hero-desktop.jpg")}" alt="${esc(p.title)}" style="width:48px;height:48px;border-radius:6px;object-fit:cover;" />
+                  return `<a href="#/products/${esc(p.slug)}" onclick="window.closeSmartSearchModal()" style="display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid rgba(28,34,40,0.1);border-radius:14px;background:#fff;">
+                    <img src="${esc(opt(p.media?.[0]?.url || "./brand/hero-desktop.jpg", 140))}" alt="${esc(p.title)}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;" loading="lazy" />
                     <div style="min-width:0;">
                       <div style="font-size:13px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.title)}</div>
                       <div style="font-size:12px;color:#96602c;font-weight:700;">From ${fmt(minP)}</div>
@@ -203,6 +204,9 @@
                   </a>`;
                 })
                 .join("")}
+            </div>
+            <div style="margin-top:12px;text-align:right;">
+              <a href="#/search${searchQuery ? `?q=${encodeURIComponent(searchQuery)}` : ""}" onclick="window.closeSmartSearchModal()" class="pill-btn" style="font-size:12px;padding:6px 14px;">Open Full Search Page (/search) ${ic("arrowRight", 12)}</a>
             </div>`
           : `<p style="font-size:13px;color:#666;padding:12px 0;">No matching frames found. Try "Ganesh", "Pooja room under 600", or "Crossword".</p>`
       }`;
@@ -213,16 +217,16 @@
     const esc = window.esc || ((s) => String(s ?? ""));
     const ic = window.ic || (() => "");
     return `
-      <div class="overlay no-print" style="justify-content:center;align-items:flex-start;padding:60px 16px;" onclick="if(event.target===this)window.closeSmartSearchModal()">
-        <div style="background:#fff;border-radius:12px;max-width:740px;width:100%;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,0.3);">
-          <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
-            <input id="uph-smart-q" class="input" value="${esc(searchQuery)}" oninput="window.updateSmartSearchQ(this.value)" placeholder="Search products or ask naturally: 'pooja room frame under 600'..." />
+      <div class="overlay no-print" style="justify-content:center;align-items:flex-start;padding:56px 12px;" onclick="if(event.target===this)window.closeSmartSearchModal()">
+        <div style="background:rgba(255,255,255,0.97);backdrop-filter:blur(18px);border-radius:22px;max-width:740px;width:100%;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,0.3);">
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+            <input id="uph-smart-q" class="input input-pill" style="flex:1;min-width:180px;" value="${esc(searchQuery)}" oninput="window.updateSmartSearchQ(this.value)" placeholder="Search products or ask: 'pooja room frame under 600'..." />
             <button type="button" class="pill-btn" style="display:inline-flex;align-items:center;gap:5px;" onclick="window.startVoiceSearch()" title="Voice Search (en-IN)">${ic("mic", 14)} ${voiceListening ? "Listening" : "Voice"}</button>
             <button type="button" class="pill-btn" style="display:inline-flex;align-items:center;" onclick="window.closeSmartSearchModal()" aria-label="Close search">${ic("close", 14)}</button>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;font-size:11.5px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;font-size:11.5px;align-items:center;">
             <span style="color:#777;">Popular:</span>
-            ${["Neem Karoli Baba", "Pooja room under 600", "Radha Krishna", "Office Vastu", "Gaming poster"].map((q) => `<button type="button" class="pill-btn" style="padding:3px 9px;font-size:11.5px;" onclick="document.getElementById('uph-smart-q').value='${q}';window.updateSmartSearchQ('${q}')">${q}</button>`).join("")}
+            ${["Neem Karoli Baba", "Pooja room under 600", "Radha Krishna", "Office Vastu", "Gaming poster"].map((q) => `<button type="button" class="pill-btn" style="padding:3px 10px;font-size:11.5px;" onclick="document.getElementById('uph-smart-q').value='${q}';window.updateSmartSearchQ('${q}')">${q}</button>`).join("")}
           </div>
           <div id="uph-smart-results">${renderSmartSearchResults()}</div>
         </div>

@@ -102,22 +102,167 @@
       }
     }
   };
-  Studio.ALIASES = { overview: "home", integrations: "apps", homepage: "theme-editor", operations: "production", bulk: "products", crm: "customers" };
+  Studio.ALIASES = {
+    overview: "home",
+    integrations: "apps",
+    homepage: "theme-editor",
+    operations: "production",
+    bulk: "products",
+    crm: "customers",
+    draft_orders: "drafts",
+    checkouts: "abandoned",
+    purchase_orders: "po",
+    gift_cards: "gift-cards",
+    articles: "blogs",
+  };
+  Studio.ADMIN_PATHS = {
+    home: "/admin",
+    orders: "/admin/orders",
+    drafts: "/admin/draft_orders",
+    abandoned: "/admin/checkouts",
+    returns: "/admin/returns",
+    production: "/admin/production",
+    products: "/admin/products",
+    collections: "/admin/collections",
+    inventory: "/admin/inventory",
+    po: "/admin/purchase_orders",
+    transfers: "/admin/transfers",
+    "gift-cards": "/admin/gift_cards",
+    reviews: "/admin/reviews",
+    categories: "/admin/categories",
+    customers: "/admin/customers",
+    segments: "/admin/segments",
+    campaigns: "/admin/marketing",
+    automations: "/admin/automations",
+    discounts: "/admin/discounts",
+    blogs: "/admin/articles",
+    "blog-manage": "/admin/blogs",
+    comments: "/admin/comments",
+    pages: "/admin/pages",
+    files: "/admin/files",
+    menus: "/admin/menus",
+    metaobjects: "/admin/metaobjects",
+    "custom-fields": "/admin/metafields",
+    markets: "/admin/markets",
+    analytics: "/admin/analytics",
+    reports: "/admin/reports",
+    themes: "/admin/themes",
+    "theme-editor": "/admin/themes/current/editor",
+    templates: "/admin/templates",
+    "offer-display": "/admin/offers",
+    checkout: "/admin/settings/checkout",
+    releases: "/admin/releases",
+    optimization: "/admin/seo/optimization",
+    seo: "/admin/seo",
+    redirects: "/admin/redirects",
+    sitemap: "/admin/sitemap",
+    "structured-data": "/admin/structured-data",
+    "knowledge-base": "/admin/knowledge-base",
+    "data-health": "/admin/data-health",
+    "channel-google": "/admin/channels/google",
+    "channel-meta": "/admin/channels/meta",
+    "channel-ai": "/admin/channels/ai",
+    apps: "/admin/apps",
+    "app-embeds": "/admin/apps/embeds",
+    "customer-events": "/admin/settings/customer_events",
+    personalization: "/admin/personalization",
+    settings: "/admin/settings",
+    payments: "/admin/settings/payments",
+    "shipping-docs": "/admin/settings/shipping",
+  };
+  Studio.pathFor = (tab, params) => {
+    const resolved = Studio.resolve(tab);
+    const p = params || {};
+    if (resolved === "products" && p.edit) {
+      return p.edit === "new" ? "/admin/products/new" : "/admin/products/" + encodeURIComponent(p.edit);
+    }
+    if (resolved === "collections" && p.edit) {
+      return p.edit === "new" ? "/admin/collections/new" : "/admin/collections/" + encodeURIComponent(p.edit);
+    }
+    if (resolved === "blogs" && p.edit) {
+      return p.edit === "new" ? "/admin/articles/new" : "/admin/articles/" + encodeURIComponent(p.edit);
+    }
+    if (resolved === "pages" && p.edit) {
+      return p.edit === "new" ? "/admin/pages/new" : "/admin/pages/" + encodeURIComponent(p.edit);
+    }
+    return Studio.ADMIN_PATHS[resolved] || ("/admin/" + encodeURIComponent(resolved));
+  };
+  Studio.syncFromRoute = (subPath) => {
+    const clean = String(subPath || "").replace(/^\/+|\/+$/g, "");
+    if (!clean) {
+      window.state.adminTab = window.state.adminTab || "home";
+      return;
+    }
+    const parts = clean.split("/");
+    const head = parts[0];
+    const rest = parts[1] ? decodeURIComponent(parts.slice(1).join("/")) : "";
+    if (head === "products") {
+      window.state.adminTab = "products";
+      Studio.ui.params = rest ? { edit: rest } : {};
+      return;
+    }
+    if (head === "collections") {
+      window.state.adminTab = "collections";
+      Studio.ui.params = rest ? { edit: rest } : {};
+      return;
+    }
+    if (head === "articles") {
+      window.state.adminTab = "blogs";
+      Studio.ui.params = rest ? { edit: rest } : {};
+      return;
+    }
+    if (head === "pages") {
+      window.state.adminTab = "pages";
+      Studio.ui.params = rest ? { edit: rest } : {};
+      return;
+    }
+    if (clean === "themes/current/editor") {
+      window.state.adminTab = "theme-editor";
+      Studio.ui.params = {};
+      return;
+    }
+    const matched = Object.entries(Studio.ADMIN_PATHS).find(([, path]) => path === "/admin/" + clean);
+    if (matched) {
+      window.state.adminTab = matched[0];
+      Studio.ui.params = {};
+      return;
+    }
+    const fallback = Studio.resolve(head);
+    if (Studio.modules[fallback]) {
+      window.state.adminTab = fallback;
+      Studio.ui.params = {};
+    }
+  };
   Studio.resolve = (tab) => Studio.ALIASES[tab] || tab;
+  Studio.toggleMobileNav = (open) => {
+    Studio.ui.mobileNavOpen = typeof open === "boolean" ? open : !Studio.ui.mobileNavOpen;
+    Studio.rerender();
+  };
   Studio.go = (tab, params) => {
     if (Studio.dirty && !window.confirm("You have unsaved changes. Leave this page and discard them?")) return;
     Studio.clearDirty();
-    window.state.adminTab = tab;
+    const resolved = Studio.resolve(tab);
+    window.state.adminTab = resolved;
     Studio.ui.params = params || {};
+    Studio.ui.mobileNavOpen = false;
     window.shProductEditorOpen = false;
     window.shBlogEditorOpen = false;
-    if (window.state.route !== "/admin") location.hash = "#/admin";
+    const nextHash = "#" + Studio.pathFor(resolved, Studio.ui.params);
+    if (location.hash !== nextHash) {
+      Studio.__internalHashJump = true;
+      location.hash = nextHash;
+    }
     window.render();
     window.scrollTo(0, 0);
   };
   Studio.param = (k) => (Studio.ui.params || {})[k];
   Studio.setParam = (k, v) => {
     Studio.ui.params = { ...(Studio.ui.params || {}), [k]: v };
+    const nextHash = "#" + Studio.pathFor(window.state.adminTab || "home", Studio.ui.params);
+    if (location.hash !== nextHash) {
+      Studio.__internalHashJump = true;
+      location.hash = nextHash;
+    }
     Studio.rerender();
   };
   Studio.register = (tab, def) => {
@@ -163,18 +308,21 @@
       if (n.children && inGroup) html += n.children.filter((c) => c[0] !== n.id || n.children.length > 1).map((c) => item(c[0], "", c[1], true)).join("");
       return html;
     }).join("");
-    return `<aside class="sh-sidebar">
+    return `<aside class="sh-sidebar ${Studio.ui.mobileNavOpen ? "is-open" : ""}">
       <div>
         <div class="sh-brand">
           <div style="display:flex;align-items:center;gap:8px;"><span class="sh-brand-mark">U</span><strong style="color:#fff;font-size:14px;">Uphariq Studio</strong></div>
-          <a href="#/" style="color:#C9D2DC;display:inline-flex;align-items:center;" title="View online store">${Studio.ic("external", 14)}</a>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <a href="#/" style="color:#d3cec7;display:inline-flex;align-items:center;padding:4px;" title="View online store">${Studio.ic("external", 14)}</a>
+            <button type="button" class="sh-sidebar-close" onclick="Studio.toggleMobileNav(false)" aria-label="Close navigation">${Studio.ic("close", 16)}</button>
+          </div>
         </div>
         <button class="sh-search-pill" onclick="Studio.palette()"><span style="display:inline-flex;align-items:center;gap:6px;">${Studio.ic("search", 13)} Search admin</span><kbd>Ctrl+K</kbd></button>
         <nav class="sh-nav-group" aria-label="Admin navigation">${rows}</nav>
       </div>
       <div class="sh-store-foot">
         <span class="sh-avatar">UQ</span>
-        <div style="min-width:0;"><div style="font-size:12.5px;font-weight:600;color:#fff;">Uphariq</div><div style="font-size:10.5px;color:#8D9AA7;">Owner · static demo</div></div>
+        <div style="min-width:0;"><div style="font-size:12.5px;font-weight:600;color:#fff;">Uphariq</div><div style="font-size:10.5px;color:#aba49b;">Owner · Jodhpur Studio</div></div>
       </div>
     </aside>`;
   };
@@ -190,7 +338,20 @@
       console.error(err);
       body = Studio.page({ title: mod.title || tab, body: `<div class="sh-card"><strong style="color:#B83838">This module failed to render.</strong><pre class="st-code">${Studio.esc(err && err.stack)}</pre></div>` });
     }
-    return `<div class="sh-admin-shell ${tab === "theme-editor" ? "st-theme-full" : ""}">${Studio.sidebar(tab)}<div class="sh-main">${Studio.demoBanner()}${body}</div></div>
+    const mobileBar = `
+      <header class="sh-mobile-bar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <button type="button" class="sh-mob-menu-btn" onclick="Studio.toggleMobileNav()" aria-label="Open Studio menu">${Studio.ic("menu", 18)}</button>
+          <span class="sh-brand-mark" style="width:26px;height:26px;font-size:12px;">U</span>
+          <strong style="color:#fff;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Uphariq Studio</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="sh-mob-icon-btn" onclick="Studio.palette()" aria-label="Search Admin">${Studio.ic("search", 15)}</button>
+          <a href="#/" class="sh-mob-store-pill">${Studio.ic("external", 12)} Store</a>
+        </div>
+      </header>
+      ${Studio.ui.mobileNavOpen ? `<div class="sh-sidebar-backdrop" onclick="Studio.toggleMobileNav(false)"></div>` : ""}`;
+    return `${mobileBar}<div class="sh-admin-shell ${tab === "theme-editor" ? "st-theme-full" : ""}">${Studio.sidebar(tab)}<div class="sh-main">${Studio.demoBanner()}${body}</div></div>
       <div class="sh-sidekick-bar"><span class="sh-sidekick-dot">${Studio.ic("sparkles", 13)}</span><span>Uphariq AI assistant</span><button class="sh-btn" style="padding:3px 10px;border-radius:999px;font-size:11.5px;" onclick="state.aiOpen=true;render();">Ask</button></div>`;
   };
   Studio.demoBanner = () =>

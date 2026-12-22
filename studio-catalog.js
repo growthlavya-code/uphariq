@@ -398,7 +398,7 @@
 
   /* ═════════════════════════ PRODUCTS LIST ═════════════════════════ */
   const persistProducts = (msg) => { syncAllCollections(); S.persistCatalog(); if (msg) toast(msg); };
-  const previewOnStore = (slug) => window.open(location.pathname + "#/product/" + encodeURIComponent(slug), "_blank");
+  const previewOnStore = (slug) => window.open(location.pathname + "#/products/" + encodeURIComponent(slug), "_blank");
   const findIdx = (slug) => products().findIndex((p) => p.slug === slug);
   const deleteProducts = (slugs) => {
     const set = new Set(slugs);
@@ -673,7 +673,7 @@
       back: "products",
       backLabel: "Back to products",
       badges: S.pill(d.status),
-      subtitle: key === "new" ? "New product — saved as a draft until you set it active." : `<a href="#/product/${esc(storeSlug)}" target="_blank">/products/${esc(storeSlug)}</a> · ${d.variants.length} variant(s) · ${totalStock(d)} in stock`,
+      subtitle: key === "new" ? "New product — saved as a draft until you set it active." : `<a href="#/products/${esc(storeSlug)}" target="_blank">/products/${esc(storeSlug)}</a> · ${d.variants.length} variant(s) · ${totalStock(d)} in stock`,
       actions,
       body: `${S.liveNotice(d.status)}<div class="st-layout"><div class="st-stack">${main}</div><div class="st-stack">${side}</div></div>`,
     });
@@ -1062,7 +1062,7 @@
         { label: "Delete", danger: true, run: (rows) => S.confirm(`Delete ${rows.length} collection(s)? Products are not deleted.`, () => { const set = new Set(rows.map((r) => r.slug)); D().collections = cols.filter((c) => !set.has(c.slug)); syncAllCollections(); S.persistCatalog(); S.t.clearSel("collections"); toast("Deleted"); }, "Delete") },
       ],
       rowActions: (c) => [
-        { label: "View on store", run: () => window.open(location.pathname + "#/collection/" + encodeURIComponent(c.slug), "_blank") },
+        { label: "View on store", run: () => window.open(location.pathname + "#/collections/" + encodeURIComponent(c.slug), "_blank") },
         { label: "Duplicate", run: () => { const n = S.clone(c); n.title += " (Copy)"; n.slug = uniqueSlug(c.slug + "-copy", -1, cols); n.published = false; cols.push(n); S.persistCatalog(); toast("Duplicated (hidden)"); S.rerender(); } },
       ],
       onOpen: (c) => S.go("collections", { edit: c.slug }),
@@ -1138,7 +1138,7 @@
       title: key === "new" ? "Create collection" : d.title || "Untitled collection",
       back: "collections",
       badges: S.pill(d.published ? "active" : "draft"),
-      actions: key === "new" ? "" : `${S.prevNext("collections", keys, key, "edit")}${S.btn("View", on(() => window.open(location.pathname + "#/collection/" + encodeURIComponent(key), "_blank")))}${S.more([{ label: "Delete collection", danger: true, run: () => S.confirm("Delete this collection? Products are not deleted.", () => { S.clearDirty(); D().collections = collections().filter((c) => c.slug !== key); syncAllCollections(); S.persistCatalog(); S.go("collections"); }, "Delete") }])}`,
+      actions: key === "new" ? "" : `${S.prevNext("collections", keys, key, "edit")}${S.btn("View", on(() => window.open(location.pathname + "#/collections/" + encodeURIComponent(key), "_blank")))}${S.more([{ label: "Delete collection", danger: true, run: () => S.confirm("Delete this collection? Products are not deleted.", () => { S.clearDirty(); D().collections = collections().filter((c) => c.slug !== key); syncAllCollections(); S.persistCatalog(); S.go("collections"); }, "Delete") }])}`,
       body: `${S.liveNotice(d.published ? "active" : "draft")}<div class="st-layout"><div class="st-stack">${main}</div><div class="st-stack">${side}</div></div>`,
     });
   };

@@ -1,43 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Uphariq — Personalised Photo Frames, Divine Wall Art &amp; Gifts Online India</title>
-  <meta name="description" content="Shop personalised photo frames, Hindu devotional wall art, pooja room decor, botanical framed paintings, and meaningful Indian gifts crafted with care in Jodhpur." />
-  <meta property="og:title" content="Uphariq — Personalised Photo Frames &amp; Spiritual Wall Art" />
-  <meta property="og:description" content="Meaningful gifts, divine wall frames, and custom keepsakes made for Indian homes." />
-  <meta property="og:image" content="https://growthlavya-code.github.io/uphariq/brand/hero-desktop.jpg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600;700&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Uphariq",
-    "legalName": "Uphariq Enterprises",
-    "url": "https://growthlavya-code.github.io/uphariq/",
-    "email": "Uphariq@gmail.com",
-    "telephone": "+91-9166279396",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Jodhpur",
-      "addressRegion": "Rajasthan",
-      "postalCode": "342005",
-      "addressCountry": "IN"
-    }
-  }
+  <title>Redirecting · Uphariq</title>
+  <script>
+    (function () {
+      var loc = window.location;
+      var base = "/uphariq";
+      var path = loc.pathname || "/";
+      if (path.indexOf(base) === 0) {
+        path = path.slice(base.length) || "/";
+      }
+      if (path.charAt(0) !== "/") path = "/" + path;
+      var target = loc.origin + base + "/#" + path + (loc.search || "");
+      loc.replace(target);
+    })();
   </script>
 </head>
-<body>
-  <div id="app">
-    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Jost',sans-serif;color:#797068;">
-      Loading Uphariq Storefront...
-    </div>
-  </div>
-  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-  <script src="./app.js" defer></script>
+<body style="background:#12161b;color:#f5dba0;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">
+  Redirecting to Uphariq Storefront…
 </body>
 </html>

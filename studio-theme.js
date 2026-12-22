@@ -57,7 +57,7 @@
         showTimer: true,
         showAlertBtn: true,
         ctaText: "",
-        ctaHref: "#/offers",
+        ctaHref: "#/collections/offers",
         bg: "#991b1b",
         color: "#ffffff",
       },
@@ -104,7 +104,7 @@
         ctaLabel: "Shop Personalised Gifts",
         ctaLink: "#/collections",
         secondaryLabel: "Explore All Frames",
-        secondaryLink: "#/shop",
+        secondaryLink: "#/collections/all",
         image: "./brand/hero-desktop.jpg",
         trust1: "Fast 24–48h Dispatch",
         trust2: "Free Shipping ₹499+",
@@ -178,7 +178,7 @@
         bullet3: "Personalised family crossword, birthday calendar & LOVE collages",
         bullet4: "Multi-layer corner-protected packaging dispatched from Jodhpur",
         ctaLabel: "Read Our Story",
-        ctaLink: "#/page/about-us",
+        ctaLink: "#/pages/about-us",
         image: "./brand/hero-desktop.jpg",
       },
       schema: [
@@ -240,7 +240,7 @@
         heading: "Bring Memories and Motivation Into Your Space Today",
         subheading: "Handcrafted frames, verified quality, and corner-protected delivery across India.",
         primaryLabel: "Shop Best Sellers",
-        primaryLink: "#/best-sellers",
+        primaryLink: "#/collections/best-sellers",
         secondaryLabel: "Explore Collections",
         secondaryLink: "#/collections",
       },
@@ -662,11 +662,11 @@
     return p?.reviews || [];
   };
 
-  const renderCardFallback = (p, idx) => {
+    const renderCardFallback = (p, idx) => {
     if (typeof window.productCardHtml === "function") return window.productCardHtml(p, idx);
     const opt = window.optImg || ((u) => u);
     const minP = p.variants?.length ? Math.min(...p.variants.map((v) => v.price)) : p.salePrice || p.regularPrice;
-    return `<article class="prod-card"><div class="prod-img-wrap"><img src="${esc(opt(p.media?.[0]?.url || "./brand/hero-desktop.jpg", 540))}" alt="${esc(p.title)}" loading="lazy" decoding="async"/></div><div class="prod-body"><a class="prod-title" href="#/product/${esc(p.slug)}">${esc(p.title)}</a><span class="price-now">${S.inr(minP)}</span></div></article>`;
+    return `<article class="prod-card"><div class="prod-img-wrap"><img src="${esc(opt(p.media?.[0]?.url || "./brand/hero-desktop.jpg", 540))}" alt="${esc(p.title)}" loading="lazy" decoding="async"/></div><div class="prod-body"><a class="prod-title" href="#/products/${esc(p.slug)}">${esc(p.title)}</a><span class="price-now">${S.inr(minP)}</span></div></article>`;
   };
 
   const wrapHook = (sec, group, label, html, hooks) => {
@@ -711,10 +711,10 @@
           <div class="announce-inner">
             <div class="announce-left">
               <span class="offer-alert-badge">${ic("flame", 11)} ${esc(clean(s.badgeText || "OFFER ENDING"))}</span>
-              <span style="font-weight:600;display:inline-flex;align-items:center;gap:4px;">${ic("zap", 12)} ${esc(clean(s.text || "Extra 10% OFF:"))}</span>
+              <span class="announce-headline" style="font-weight:600;display:inline-flex;align-items:center;gap:4px;">${ic("zap", 12)} ${esc(clean(s.text || "Extra 10% OFF:"))}</span>
               ${code ? `<span class="offer-code-chip">${esc(code)}</span>` : ""}
-              ${s.subText ? `<span style="font-size:11.5px;color:rgba(255,255,255,0.82);">· ${esc(s.subText)}</span>` : ""}
-              ${s.ctaText ? `<a href="${esc(s.ctaHref || "#/offers")}">${esc(s.ctaText)}</a>` : ""}
+              ${s.subText ? `<span class="announce-subtext" style="font-size:11.5px;color:rgba(255,255,255,0.82);">· ${esc(s.subText)}</span>` : ""}
+              ${s.ctaText ? `<a href="${esc(s.ctaHref || "#/collections/offers")}">${esc(s.ctaText)}</a>` : ""}
             </div>
             <div class="announce-right">
               ${
@@ -727,8 +727,8 @@
                     </span>`
                   : ""
               }
-              ${code ? `<button type="button" class="btn-primary" style="padding:5px 14px;font-size:11px;" onclick="navigator.clipboard?.writeText('${esc(code)}');toast('Coupon ${esc(code)} copied!');">Copy Code</button>` : ""}
-              ${s.showAlertBtn !== false ? `<button type="button" onclick="window.toggleOfferExpiryAlert && window.toggleOfferExpiryAlert()" style="display:inline-flex;align-items:center;gap:5px;background:${alertArmed ? "rgba(36,107,53,0.9)" : "rgba(255,255,255,0.14)"};backdrop-filter:blur(8px);color:#fff;border:1px solid ${alertArmed ? "#a7f3d0" : "rgba(255,211,122,0.55)"};border-radius:9999px;padding:5px 12px;font-size:11px;font-weight:600;">${ic("bell", 11)} ${alertArmed ? "Alert On" : "Alert Me"}</button>` : ""}
+              ${code ? `<button type="button" class="btn-primary announce-copy-btn" style="padding:5px 14px;font-size:11px;" onclick="navigator.clipboard?.writeText('${esc(code)}');toast('Coupon ${esc(code)} copied!');">Copy Code</button>` : ""}
+              ${s.showAlertBtn !== false ? `<button type="button" class="announce-alert-btn" onclick="window.toggleOfferExpiryAlert && window.toggleOfferExpiryAlert()" style="display:inline-flex;align-items:center;gap:5px;background:${alertArmed ? "rgba(36,107,53,0.9)" : "rgba(255,255,255,0.14)"};backdrop-filter:blur(8px);color:#fff;border:1px solid ${alertArmed ? "#a7f3d0" : "rgba(255,211,122,0.55)"};border-radius:9999px;padding:5px 12px;font-size:11px;font-weight:600;">${ic("bell", 11)} ${alertArmed ? "Alert On" : "Alert Me"}</button>` : ""}
             </div>
           </div>
         </div>
@@ -752,16 +752,16 @@
             </a>
             <nav class="nav" aria-label="Main navigation">
               <a href="#/" class="${r === "/" ? "active" : ""}">Home</a>
-              <a href="#/shop" class="${r === "/shop" ? "active" : ""}">Catalog</a>
-              <a href="#/collections" class="${r.startsWith("/collection") ? "active" : ""}">Collections</a>
-              ${s.showPersonaliseLink !== false ? `<a href="#/customize" class="${r.startsWith("/customize") ? "active" : ""}" style="color:#ffd37a;font-weight:600;display:inline-flex;align-items:center;gap:4px;">Personalise ${ic("sparkles", 13)}</a>` : ""}
-              <a href="#/blog" class="${r.startsWith("/blog") ? "active" : ""}">Journal</a>
-              <a href="#/contact" class="${r === "/contact" ? "active" : ""}">Contact</a>
+              <a href="#/collections/all" class="${r === "/collections/all" || r === "/shop" ? "active" : ""}">Catalog</a>
+              <a href="#/collections" class="${r === "/collections" || (r.startsWith("/collections/") && r !== "/collections/all") ? "active" : ""}">Collections</a>
+              ${s.showPersonaliseLink !== false ? `<a href="#/pages/customize" class="${r.includes("customize") || r.includes("crossword") || r.includes("birthday-calendar") || r.includes("love-collage") ? "active" : ""}" style="color:#ffd37a;font-weight:600;display:inline-flex;align-items:center;gap:4px;">Personalise ${ic("sparkles", 13)}</a>` : ""}
+              <a href="#/blogs/news" class="${r.startsWith("/blogs") || r.startsWith("/blog") ? "active" : ""}">Journal</a>
+              <a href="#/pages/contact" class="${r === "/pages/contact" || r === "/contact" ? "active" : ""}">Contact</a>
             </nav>
             <div class="header-actions">
-              ${s.showSearch !== false ? `<button class="icon-btn" onclick="window.openSmartSearchModal && window.openSmartSearchModal()" title="Search & Voice Search">${ic("search", 15)} <span style="font-size:12px">Search</span></button>` : ""}
-              <a href="#/wishlist" class="icon-btn" title="Wishlist" aria-label="Wishlist">${ic((st.wishlist || []).length ? "heartFill" : "heart", 15)} ${(st.wishlist || []).length ? `<span class="badge-count">${st.wishlist.length}</span>` : ""}</a>
-              ${s.showAdminBtn !== false ? `<a href="#/admin" class="pill-btn">Admin Studio</a>` : ""}
+              ${s.showSearch !== false ? `<button class="icon-btn header-search-btn" onclick="window.openSmartSearchModal && window.openSmartSearchModal()" title="Search & Voice Search" aria-label="Search">${ic("search", 15)} <span class="hdr-btn-label" style="font-size:12px">Search</span></button>` : ""}
+              <a href="#/pages/wishlist" class="icon-btn header-wish-btn" title="Wishlist" aria-label="Wishlist">${ic((st.wishlist || []).length ? "heartFill" : "heart", 15)} ${(st.wishlist || []).length ? `<span class="badge-count">${st.wishlist.length}</span>` : ""}</a>
+              ${s.showAdminBtn !== false ? `<a href="#/admin" class="pill-btn header-admin-btn">Admin Studio</a>` : ""}
               <button class="icon-btn" onclick="state.cartOpen=true;render();" title="Shopping Cart" aria-label="Shopping Cart">
                 ${ic("cart", 16)} ${c.totalQty ? `<span class="badge-count">${c.totalQty}</span>` : ""}
               </button>
@@ -785,18 +785,18 @@
             ${blks.filter((b) => b.type === "badge").map((b) => `<div style="margin-bottom:10px;"><span class="badge-save">${esc(b.settings.text)}</span></div>`).join("")}
             <h1>${esc(s.heading)}</h1>
             <p class="lead">${esc(s.subheading)}</p>
-            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;">
+            <div class="hero-cta-row" style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;">
               ${s.ctaLabel ? `<a href="${esc(s.ctaLink || "#/collections")}" class="btn-primary">${esc(s.ctaLabel)} ${ic("arrowRight", 15)}</a>` : ""}
-              ${s.secondaryLabel ? `<a href="${esc(s.secondaryLink || "#/shop")}" class="btn-glass">${esc(s.secondaryLabel)}</a>` : ""}
-              ${blks.filter((b) => b.type === "button").map((b) => `<a href="${esc(b.settings.link || "#/customize")}" class="btn-glass">${esc(clean(b.settings.text))}</a>`).join("")}
+              ${s.secondaryLabel ? `<a href="${esc(s.secondaryLink || "#/collections/all")}" class="btn-glass">${esc(s.secondaryLabel)}</a>` : ""}
+              ${blks.filter((b) => b.type === "button").map((b) => `<a href="${esc(b.settings.link || "#/pages/customize")}" class="btn-glass">${esc(clean(b.settings.text))}</a>`).join("")}
             </div>
             <div class="hero-trust-strip">
               <span style="display:inline-flex;align-items:center;gap:6px;">${ic("truck", 14)} ${esc(clean(s.trust1 || "Fast 24–48h Dispatch"))}</span>
-              <span style="opacity:0.4;">•</span>
+              <span class="trust-sep" style="opacity:0.4;">•</span>
               <span style="display:inline-flex;align-items:center;gap:6px;">${ic("box", 14)} ${esc(clean(s.trust2 || "Free Shipping ₹499+"))}</span>
-              <span style="opacity:0.4;">•</span>
+              <span class="trust-sep" style="opacity:0.4;">•</span>
               <span style="display:inline-flex;align-items:center;gap:6px;">${ic("refresh", 14)} ${esc(clean(s.trust3 || "Transit Damage Cover"))}</span>
-              <span style="opacity:0.4;">•</span>
+              <span class="trust-sep" style="opacity:0.4;">•</span>
               <span style="display:inline-flex;align-items:center;gap:6px;">${ic("award", 14)} ${esc(clean(s.trust4 || "300 GSM Matte Art"))}</span>
             </div>
           </div>
@@ -819,11 +819,11 @@
               </div>
               <a href="#/collections" class="pill-btn">All Collections ${ic("arrowRight", 13)}</a>
             </div>
-            <div class="grid-4">
+            <div class="grid-4 grid-cols-mobile-2">
               ${list
                 .map(
                   (c, idx) => `
-                <a href="#/collection/${esc(c.slug)}" class="col-card uph-stagger-item" style="--stagger-i:${idx}">
+                <a href="#/collections/${esc(c.slug)}" class="col-card uph-stagger-item" style="--stagger-i:${idx}">
                   <div class="col-card-img">
                     <img src="${esc(opt(c.heroImage || "./brand/hero-desktop.jpg", 600))}" alt="${esc(c.title)}" loading="lazy" decoding="async" />
                   </div>
@@ -858,7 +858,7 @@
                 <h2>${esc(s.heading)}</h2>
                 ${s.subheading ? `<p class="sec-sub">${esc(s.subheading)}</p>` : ""}
               </div>
-              <a href="${col ? `#/collection/${esc(col.slug)}` : "#/shop"}" class="btn-outline">Explore All ${(D.products || []).length} Designs ${ic("arrowRight", 14)}</a>
+              <a href="${col ? `#/collections/${esc(col.slug)}` : "#/collections/all"}" class="btn-outline">Explore All ${(D.products || []).length} Designs ${ic("arrowRight", 14)}</a>
             </div>
             <div class="grid-4">${items.map((p, idx) => renderCardFallback(p, idx)).join("")}</div>
           </div>
@@ -901,8 +901,8 @@
                 <p style="color:#4f4a45;margin-bottom:20px;font-size:15.5px;line-height:1.68;">${esc(s.body || "")}</p>
                 ${bullets.length ? `<ul style="list-style:none;margin:0 0 26px 0;display:flex;flex-direction:column;gap:10px;">${bullets.map((b) => `<li style="font-size:14px;color:#2b2e33;display:flex;align-items:center;gap:10px;"><span style="width:24px;height:24px;border-radius:9999px;background:rgba(36,107,53,0.12);color:#246b35;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${ic("check", 13)}</span> ${esc(b)}</li>`).join("")}</ul>` : ""}
                 <div style="display:flex;flex-wrap:wrap;gap:12px;">
-                  ${s.ctaLabel ? `<a href="${esc(s.ctaLink || "#/page/about-us")}" class="btn-primary">${esc(s.ctaLabel)} ${ic("arrowRight", 14)}</a>` : ""}
-                  <a href="#/customize" class="btn-outline">Personalise a Frame</a>
+                  ${s.ctaLabel ? `<a href="${esc(s.ctaLink || "#/pages/about-us")}" class="btn-primary">${esc(s.ctaLabel)} ${ic("arrowRight", 14)}</a>` : ""}
+                  <a href="#/pages/customize" class="btn-outline">Personalise a Frame</a>
                 </div>
               </div>
               <div class="hero-media">
@@ -933,7 +933,7 @@
               ${spaces
                 .map(
                   (sp, idx) => `
-                <a href="#/shop" class="space-glass-card uph-stagger-item" style="--stagger-i:${idx}">
+                <a href="#/collections/all" class="space-glass-card uph-stagger-item" style="--stagger-i:${idx}">
                   <div class="space-glass-img">
                     <img src="${esc(opt(sp.image, 600))}" alt="${esc(sp.title)}" loading="lazy" decoding="async" />
                   </div>
@@ -1012,9 +1012,9 @@
                 <h2>${esc(s.heading)}</h2>
                 ${s.subheading ? `<p class="sec-sub">${esc(s.subheading)}</p>` : ""}
               </div>
-              <a href="#/gift-finder" class="pill-btn">Open Gift Finder ${ic("arrowRight", 13)}</a>
+              <a href="#/pages/gift-finder" class="pill-btn">Open Gift Finder ${ic("arrowRight", 13)}</a>
             </div>
-            <div class="grid-4">
+            <div class="grid-4 grid-cols-mobile-2">
               ${occs
                 .slice(0, 4)
                 .map(
@@ -1047,7 +1047,7 @@
               <h2 style="font-size:clamp(28px,3.8vw,42px);font-weight:700;color:#ffffff;margin-bottom:12px;line-height:1.15;">${esc(s.heading)}</h2>
               <p style="color:rgba(255,255,255,0.8);margin-bottom:28px;font-size:16px;">${esc(s.subheading || "")}</p>
               <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;">
-                ${s.primaryLabel ? `<a href="${esc(s.primaryLink || "#/best-sellers")}" class="btn-orange">${esc(s.primaryLabel)} ${ic("arrowRight", 15)}</a>` : ""}
+                ${s.primaryLabel ? `<a href="${esc(s.primaryLink || "#/collections/best-sellers")}" class="btn-orange">${esc(s.primaryLabel)} ${ic("arrowRight", 15)}</a>` : ""}
                 ${s.secondaryLabel ? `<a href="${esc(s.secondaryLink || "#/collections")}" class="btn-glass">${esc(s.secondaryLabel)}</a>` : ""}
               </div>
             </div>
@@ -1067,13 +1067,13 @@
                 <span class="eyebrow">Uphariq Journal &amp; Vastu Guides</span>
                 <h2>${esc(s.heading)}</h2>
               </div>
-              <a href="#/blog" class="pill-btn">View All Articles ${ic("arrowRight", 13)}</a>
+              <a href="#/blogs/news" class="pill-btn">View All Articles ${ic("arrowRight", 13)}</a>
             </div>
             <div class="grid-3">
               ${posts
                 .map(
                   (b, idx) => `
-                <a href="#/blog/${esc(b.slug)}" class="prod-card uph-stagger-item" style="--stagger-i:${idx}">
+                <a href="#/blogs/${esc(b.blogHandle || "news")}/${esc(b.slug)}" class="prod-card uph-stagger-item" style="--stagger-i:${idx}">
                   ${b.featuredImage ? `<div style="aspect-ratio:16/10;overflow:hidden;margin:8px 8px 0;border-radius:16px;"><img src="${esc(opt(b.featuredImage, 640))}" alt="${esc(b.title)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;transition:transform 0.55s cubic-bezier(0.22,1,0.36,1);" /></div>` : ""}
                   <div style="padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-between;">
                     <div>
@@ -1259,7 +1259,7 @@
 
       const html = `
         ${pageHero({
-          breadcrumbs: [["Home", "#/"], [p.category?.name || "Catalog", "#/shop"], [p.title]],
+          breadcrumbs: [["Home", "#/"], [p.category?.name || "Catalog", "#/collections/all"], [p.title]],
           eyebrow: `${p.brand || "UPHARIQ"} · ${p.category?.name || "Wall Art"} · Jodhpur Studio`,
           title: p.title,
           subtitle: p.shortDescription || "",
@@ -1387,7 +1387,7 @@
       if (related.length < 4) related = [...related, ...(D.products || []).filter((x) => (!p || x.slug !== p.slug) && !related.includes(x))];
       related = related.slice(0, Math.max(1, Number(s.limit) || 4));
       if (!related.length) return "";
-      const html = `<div class="container" style="padding:12px 20px 56px;"><h2 style="font-size:28px;font-weight:700;color:#111;margin-bottom:20px;text-align:center;">${esc(s.heading || "You May Also Like")}</h2><div class="grid-4">${related.map(renderCardFallback).join("")}</div><div style="text-align:center;margin-top:22px;"><a href="#/shop" class="btn-outline">View All Products</a></div></div>`;
+      const html = `<div class="container" style="padding:12px 20px 56px;"><h2 style="font-size:28px;font-weight:700;color:#111;margin-bottom:20px;text-align:center;">${esc(s.heading || "You May Also Like")}</h2><div class="grid-4">${related.map(renderCardFallback).join("")}</div><div style="text-align:center;margin-top:22px;"><a href="#/collections/all" class="btn-outline">View All Products</a></div></div>`;
       return wrapHook(sec, group, label, html, hooks);
     }
 
@@ -1421,7 +1421,7 @@
         <div class="container section" style="padding-top:32px;">
           ${
             s.showFilterBar !== false
-              ? `<div class="card" style="padding:14px 18px;margin-bottom:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+              ? `<div class="card filter-bar-card" style="padding:14px 18px;margin-bottom:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
                   <input class="input input-pill" style="max-width:280px;" placeholder="Search frames, deities, quotes..." value="${esc(st.searchQ || "")}" oninput="state.searchQ=this.value;render();" />
                   <select class="select" style="max-width:220px;border-radius:9999px;" onchange="state.filterCat=this.value;render();">
                     <option value="">All Categories</option>
@@ -1453,7 +1453,7 @@
       const relProds = (relSlugs.length ? (D.products || []).filter((p) => relSlugs.includes(p.slug)) : (D.products || []).slice(0, 3)).slice(0, 3);
       const html = `
         ${pageHero({
-          breadcrumbs: [["Home", "#/"], ["Journal", "#/blog"], [b.title]],
+          breadcrumbs: [["Home", "#/"], ["Journal", "#/blogs/news"], [b.title]],
           eyebrow: `${b.category || "Journal"} · ${b.readingTimeMin || 4} min read · By ${b.authorName || "Uphariq Editorial"}`,
           title: b.title,
           subtitle: S.strip(b.excerptHtml || b.excerpt || ""),
@@ -1473,7 +1473,7 @@
                       <span class="eyebrow">Featured In This Guide</span>
                       <h2 style="font-size:26px;font-weight:700;color:#15181c;">Shop This Story — Recommended Frames</h2>
                     </div>
-                    <a href="#/shop" class="pill-btn">Browse All Frames ${ic("arrowRight", 13)}</a>
+                    <a href="#/collections/all" class="pill-btn">Browse All Frames ${ic("arrowRight", 13)}</a>
                   </div>
                   <div class="grid-3" style="overflow:visible;">${relProds.map((p, idx) => renderCardFallback(p, idx)).join("")}</div>
                 </div>
@@ -1534,13 +1534,13 @@
               <div>
                 <h4>QUICK LINKS</h4>
                 <ul>
-                  <li><a href="#/shop">Catalog (${(D.products || []).length} Frames)</a></li>
+                  <li><a href="#/collections/all">Catalog (${(D.products || []).length} Frames)</a></li>
                   <li><a href="#/collections">All Collections</a></li>
-                  <li><a href="#/best-sellers">Best Sellers</a></li>
-                  <li><a href="#/offers">Offers &amp; Flash Deals</a></li>
-                  <li><a href="#/corporate">Corporate Gifting</a></li>
-                  <li><a href="#/blog">Uphariq Blog</a></li>
-                  <li><a href="#/track-order">Track Order</a></li>
+                  <li><a href="#/collections/best-sellers">Best Sellers</a></li>
+                  <li><a href="#/collections/offers">Offers &amp; Flash Deals</a></li>
+                  <li><a href="#/pages/corporate-gifting">Corporate Gifting</a></li>
+                  <li><a href="#/blogs/news">Uphariq Blog</a></li>
+                  <li><a href="#/pages/track-order">Track Order</a></li>
                 </ul>
               </div>
               <div>
@@ -1549,10 +1549,10 @@
                   <li style="display:flex;align-items:center;gap:6px;">${ic("pin", 13)} ${esc(s.address || "Jodhpur, Rajasthan 342005, India")}</li>
                   <li style="display:flex;align-items:center;gap:6px;">${ic("phone", 13)} ${esc(s.phone || "+91 9166279396")}</li>
                   <li style="display:flex;align-items:center;gap:6px;">${ic("mail", 13)} ${esc(s.email || "Uphariq@gmail.com")}</li>
-                  <li style="margin-top:8px;"><a href="#/page/shipping-policy">Shipping Policy</a></li>
-                  <li><a href="#/page/return-and-refund-policy">Return &amp; Refund Policy</a></li>
-                  <li><a href="#/page/privacy-policy">Privacy &amp; DPDP Policy</a></li>
-                  <li><a href="#/page/terms-and-conditions">Terms &amp; Conditions</a></li>
+                  <li style="margin-top:8px;"><a href="#/policies/shipping-policy">Shipping Policy</a></li>
+                  <li><a href="#/policies/refund-policy">Return &amp; Refund Policy</a></li>
+                  <li><a href="#/policies/privacy-policy">Privacy &amp; DPDP Policy</a></li>
+                  <li><a href="#/policies/terms-of-service">Terms &amp; Conditions</a></li>
                 </ul>
               </div>
               <div>
@@ -1613,7 +1613,7 @@
       applyLiveThemeVars();
       const D = window.DATA || {};
       const p = (D.products || []).find((x) => x.slug === slug);
-      if (!p) return `<div class="container section"><h1>Product not found</h1><a href="#/shop" class="btn-primary">Back to Shop</a></div>`;
+      if (!p) return `<div class="container section"><h1>Product not found</h1><a href="#/collections/all" class="btn-primary">Back to Catalog</a></div>`;
       const cfg = getLiveConfig();
       const tk = resolveTemplateKey(cfg, p.template || p.templateSuffix, "product.default-product");
       const tpl = cfg.templates[tk] || cfg.templates["product.default-product"];
@@ -1892,19 +1892,19 @@
     if (tpl.type === "product") {
       previewResources = (D.products || []).map((p) => [p.slug, p.title]);
       ctx.product = (D.products || []).find((p) => p.slug === ED.previewSlug) || (D.products || [])[0];
-      if (ctx.product) liveHref = `#/product/${ctx.product.slug}`;
+      if (ctx.product) liveHref = `#/products/${ctx.product.slug}`;
     } else if (tpl.type === "collection") {
       previewResources = (D.collections || []).map((c) => [c.slug, c.title]);
       ctx.collection = (D.collections || []).find((c) => c.slug === ED.previewSlug) || (D.collections || [])[0];
-      if (ctx.collection) liveHref = `#/collection/${ctx.collection.slug}`;
+      if (ctx.collection) liveHref = `#/collections/${ctx.collection.slug}`;
     } else if (tpl.type === "article") {
       previewResources = (D.blogs || []).map((b) => [b.slug, b.title]);
       ctx.article = (D.blogs || []).find((b) => b.slug === ED.previewSlug) || (D.blogs || [])[0];
-      if (ctx.article) liveHref = `#/blog/${ctx.article.slug}`;
+      if (ctx.article) liveHref = `#/blogs/${ctx.article.blogHandle || "news"}/${ctx.article.slug}`;
     } else if (tpl.type === "page") {
       previewResources = (D.pages || []).map((p) => [p.slug, p.title]);
       ctx.page = (D.pages || []).find((p) => p.slug === ED.previewSlug) || (D.pages || [])[0];
-      if (ctx.page) liveHref = `#/page/${ctx.page.slug}`;
+      if (ctx.page) liveHref = `#/pages/${ctx.page.slug}`;
     }
 
     ctx.hooks = {

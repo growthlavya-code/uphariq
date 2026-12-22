@@ -166,8 +166,16 @@ function navTo(hash) {
 }
 
 function getRoute() {
-  const h = window.location.hash.replace(/^#/, "") || "/";
-  return h.startsWith("/") ? h : "/" + h;
+  const raw = window.location.hash.replace(/^#/, "") || "/";
+  const path = raw.split("?")[0] || "/";
+  const clean = path.length > 1 ? path.replace(/\/+$/, "") : path;
+  return clean.startsWith("/") ? clean : "/" + clean;
+}
+
+function getRouteQuery() {
+  const raw = window.location.hash.replace(/^#/, "");
+  const qIndex = raw.indexOf("?");
+  return new URLSearchParams(qIndex >= 0 ? raw.slice(qIndex + 1) : "");
 }
 
 function getProductReviews(p) {
@@ -226,7 +234,7 @@ function productCardHtml(p, idx) {
   return `
     <article class="prod-card uph-stagger-item" style="--stagger-i:${staggerIndex}" itemscope itemtype="https://schema.org/Product">
       <div class="prod-img-wrap">
-        <a href="#/product/${esc(p.slug)}">
+        <a href="#/products/${esc(p.slug)}">
           <img itemprop="image" src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" decoding="async" />
         </a>
         ${singleBadge ? `<div class="prod-badges">${singleBadge}</div>` : ""}
@@ -241,10 +249,10 @@ function productCardHtml(p, idx) {
             ${
               avg
                 ? `<span class="prod-rating-pill" aria-label="${avg} out of 5 stars"><span class="stars-gold">${ic("starFill", 11)}</span> ${avg} <span style="opacity:0.7;font-weight:500;">(${revs.length})</span></span>`
-                : `<a href="#/product/${esc(p.slug)}" style="font-size:11px;color:#847a70;font-weight:600;">New</a>`
+                : `<a href="#/products/${esc(p.slug)}" style="font-size:11px;color:#847a70;font-weight:600;">New</a>`
             }
           </div>
-          <a href="#/product/${esc(p.slug)}" class="prod-title" itemprop="name">${esc(p.title)}</a>
+          <a href="#/products/${esc(p.slug)}" class="prod-title" itemprop="name">${esc(p.title)}</a>
         </div>
         <div>
           <div class="prod-price-row">
@@ -252,7 +260,7 @@ function productCardHtml(p, idx) {
             ${hasSave ? `<span class="price-old">${fmtInr(p.regularPrice)}</span>` : ""}
           </div>
           <div class="prod-cta-row">
-            <a href="#/product/${esc(p.slug)}" class="btn-view-prod">View Product</a>
+            <a href="#/products/${esc(p.slug)}" class="btn-view-prod">View Product</a>
             <button type="button" class="btn-quick-bag" onclick="addToCart('${esc(p.slug)}','${esc(firstSku)}',1)" title="Quick Add to Bag" aria-label="Quick Add to Bag">${ic("cart", 15)}</button>
           </div>
         </div>
@@ -357,7 +365,7 @@ function renderHeader() {
         </div>
         <div class="announce-right">
           <span class="offer-timer-pill"><strong class="uphariq-timer-mmss">${t.formatted}</strong></span>
-          <a href="#/offers">Claim Deal →</a>
+          <a href="#/collections/offers">Claim Deal →</a>
         </div>
       </div>
     </div>
@@ -372,18 +380,18 @@ function renderHeader() {
         </a>
         <nav class="nav">
           <a href="#/" class="${r === "/" ? "active" : ""}">Home</a>
-          <a href="#/shop" class="${r === "/shop" ? "active" : ""}">Shop All</a>
-          <a href="#/customize" class="${r.startsWith("/customize") ? "active" : ""}" style="color:var(--accent);font-weight:700;display:inline-flex;align-items:center;gap:4px;">Personalise ${ic("sparkles", 13)}</a>
-          <a href="#/collections" class="${r.startsWith("/collection") ? "active" : ""}">Collections</a>
-          <a href="#/gift-finder" class="${r === "/gift-finder" ? "active" : ""}">Gift Finder</a>
-          <a href="#/corporate" class="${r === "/corporate" ? "active" : ""}">Corporate</a>
-          <a href="#/blog" class="${r.startsWith("/blog") ? "active" : ""}">Journal</a>
+          <a href="#/collections/all" class="${r === "/collections/all" || r === "/shop" ? "active" : ""}">Shop All</a>
+          <a href="#/pages/customize" class="${r.includes("customize") ? "active" : ""}" style="color:var(--accent);font-weight:700;display:inline-flex;align-items:center;gap:4px;">Personalise ${ic("sparkles", 13)}</a>
+          <a href="#/collections" class="${r === "/collections" ? "active" : ""}">Collections</a>
+          <a href="#/pages/gift-finder" class="${r === "/pages/gift-finder" ? "active" : ""}">Gift Finder</a>
+          <a href="#/pages/corporate-gifting" class="${r === "/pages/corporate-gifting" ? "active" : ""}">Corporate</a>
+          <a href="#/blogs/news" class="${r.startsWith("/blogs") ? "active" : ""}">Journal</a>
         </nav>
         <div class="header-actions">
-          <a href="#/wishlist" class="icon-btn" title="Wishlist">${ic(state.wishlist.length ? "heartFill" : "heart", 15)} ${state.wishlist.length ? `<span class="badge-count">${state.wishlist.length}</span>` : ""}</a>
-          <a href="#/admin" class="pill-btn">Admin CMS</a>
+          <a href="#/pages/wishlist" class="icon-btn header-wish-btn" title="Wishlist">${ic(state.wishlist.length ? "heartFill" : "heart", 15)} ${state.wishlist.length ? `<span class="badge-count">${state.wishlist.length}</span>` : ""}</a>
+          <a href="#/admin" class="pill-btn header-admin-btn">Admin CMS</a>
           <button class="icon-btn" onclick="state.cartOpen=true;render();" title="Shopping Bag">
-            ${ic("bag", 15)} Bag ${c.totalQty ? `<span class="badge-count">${c.totalQty}</span>` : ""}
+            ${ic("bag", 15)} <span class="hdr-btn-label">Bag</span> ${c.totalQty ? `<span class="badge-count">${c.totalQty}</span>` : ""}
           </button>
           <button class="icon-btn mobile-menu-btn" onclick="state.mobileMenuOpen=true;render();" aria-label="Open menu">${ic("menu", 18)}</button>
         </div>
@@ -399,22 +407,29 @@ function renderMobileDrawer() {
   const ic = window.ic || (() => "");
   const links = [
     ["/", "Home"],
-    ["/shop", "Shop All Products"],
-    ["/customize", "Personalise Studio (Crossword / Calendar / LOVE)"],
-    ["/collections", "Collections (28)"],
-    ["/offers", "Offers & 30-Min Deal"],
-    ["/gift-finder", "Gift Finder"],
-    ["/corporate", "Corporate Gifting"],
-    ["/guides", "Buying Guides"],
-    ["/blog", "Uphariq Journal (Blog)"],
-    ["/track-order", "Track Order"],
-    ["/admin", "Uphariq Commerce OS Admin"],
+    ["/collections/all", "Catalog — All Frames"],
+    ["/collections", "All Collections"],
+    ["/pages/customize", "Personalise Studio (Crossword / Calendar / LOVE)"],
+    ["/collections/best-sellers", "Best Sellers"],
+    ["/collections/offers", "Offers & Flash Deals"],
+    ["/pages/gift-finder", "Gift Finder"],
+    ["/pages/corporate-gifting", "Corporate Gifting"],
+    ["/blogs/news", "Uphariq Journal (Blog)"],
+    ["/search", "Search Catalog"],
+    ["/cart", "Shopping Cart"],
+    ["/pages/wishlist", "Saved Wishlist"],
+    ["/pages/track-order", "Track Order"],
+    ["/pages/contact", "Contact Us"],
+    ["/admin", "Uphariq Studio Admin"],
   ];
   return `
     <div class="overlay no-print" onclick="if(event.target===this){state.mobileMenuOpen=false;render();}">
       <div class="drawer" style="max-width:320px;">
         <div class="drawer-head">
-          <strong>UPHARIQ Menu</strong>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="brand-mark" style="width:28px;height:28px;font-size:13px;">U</span>
+            <strong>UPHARIQ Menu</strong>
+          </div>
           <button class="icon-btn" onclick="state.mobileMenuOpen=false;render();" aria-label="Close menu">${ic("close", 16)}</button>
         </div>
         <nav class="mobile-nav-links">
@@ -447,31 +462,31 @@ function renderFooter() {
           <div>
             <h4>Explore</h4>
             <ul>
-              <li><a href="#/shop">Shop All 24 Frames</a></li>
-              <li><a href="#/collections">All 12 Collections</a></li>
-              <li><a href="#/best-sellers">Best Sellers</a></li>
-              <li><a href="#/offers">Offers &amp; Bundles</a></li>
-              <li><a href="#/blog">Uphariq Journal (10 Guides)</a></li>
-              <li><a href="#/track-order">Track Order</a></li>
+              <li><a href="#/collections/all">Shop All Frames</a></li>
+              <li><a href="#/collections">All Collections</a></li>
+              <li><a href="#/collections/best-sellers">Best Sellers</a></li>
+              <li><a href="#/collections/offers">Offers &amp; Bundles</a></li>
+              <li><a href="#/blogs/news">Uphariq Journal</a></li>
+              <li><a href="#/pages/track-order">Track Order</a></li>
             </ul>
           </div>
           <div>
             <h4>Policies &amp; Care</h4>
             <ul>
-              <li><a href="#/page/about-us">About Us</a></li>
-              <li><a href="#/contact">Contact Us</a></li>
-              <li><a href="#/faqs">FAQs</a></li>
-              <li><a href="#/page/shipping-policy">Shipping Policy</a></li>
-              <li><a href="#/page/return-and-refund-policy">Return &amp; Refund Policy</a></li>
-              <li><a href="#/page/cancellation-policy">Cancellation Policy</a></li>
-              <li><a href="#/page/privacy-policy">Privacy Policy</a></li>
-              <li><a href="#/page/terms-and-conditions">Terms &amp; Conditions</a></li>
+              <li><a href="#/pages/about-us">About Us</a></li>
+              <li><a href="#/pages/contact">Contact Us</a></li>
+              <li><a href="#/pages/faqs">FAQs</a></li>
+              <li><a href="#/policies/shipping-policy">Shipping Policy</a></li>
+              <li><a href="#/policies/refund-policy">Return &amp; Refund Policy</a></li>
+              <li><a href="#/policies/cancellation-policy">Cancellation Policy</a></li>
+              <li><a href="#/policies/privacy-policy">Privacy Policy</a></li>
+              <li><a href="#/policies/terms-of-service">Terms &amp; Conditions</a></li>
             </ul>
           </div>
           <div>
             <h4>Platform &amp; SEO</h4>
             <ul>
-              <li><a href="#/admin">Shopify-Level Admin Console</a></li>
+              <li><a href="#/admin">Uphariq Studio Admin</a></li>
               <li><a href="./sitemap.xml" target="_blank">XML Sitemap ↗</a></li>
               <li><a href="./robots.txt" target="_blank">robots.txt ↗</a></li>
               <li><a href="./llms.txt" target="_blank">llms.txt (AI Search) ↗</a></li>
@@ -1773,7 +1788,7 @@ function renderAiWidget() {
         ${state.aiMessages.map((m) => `
           <div style="align-self:${m.role === "user" ? "flex-end" : "flex-start"};max-width:90%;">
             <div style="padding:9px 12px;border-radius:14px;font-size:12px;background:${m.role === "user" ? "var(--ink)" : "#fff"};color:${m.role === "user" ? "#fff" : "var(--ink)"};border:1px solid var(--border);">${esc(m.text)}</div>
-            ${m.recs?.map((r) => `<a href="#/product/${esc(r.slug)}" onclick="state.aiOpen=false;" style="display:flex;gap:8px;align-items:center;background:#fff;padding:7px;border-radius:10px;border:1px solid var(--border);margin-top:6px;"><img src="${esc(r.img)}" style="width:36px;height:36px;border-radius:6px;object-fit:cover;" /><div style="font-size:11px;"><strong>${esc(r.title.slice(0, 38))}</strong><div style="color:var(--accent);">From ${fmtInr(r.price)}</div></div></a>`).join("") || ""}
+            ${m.recs?.map((r) => `<a href="#/products/${esc(r.slug)}" onclick="state.aiOpen=false;" style="display:flex;gap:8px;align-items:center;background:#fff;padding:7px;border-radius:10px;border:1px solid var(--border);margin-top:6px;"><img src="${esc(r.img)}" style="width:36px;height:36px;border-radius:6px;object-fit:cover;" /><div style="font-size:11px;"><strong>${esc(r.title.slice(0, 38))}</strong><div style="color:var(--accent);">From ${fmtInr(r.price)}</div></div></a>`).join("") || ""}
           </div>`).join("")}
       </div>
       <div style="padding:8px 10px;background:#fff;border-top:1px solid var(--border);display:flex;gap:6px;overflow-x:auto;">
@@ -1789,48 +1804,163 @@ function renderAiWidget() {
   `;
 }
 
+function renderCartPage() {
+  const pageHero = window.renderPageHero || (() => "");
+  const opt = window.optImg || ((u) => u);
+  const c = calcCart();
+  return `
+    ${pageHero({
+      breadcrumbs: [["Home", "#/"], ["Cart"]],
+      eyebrow: `Shopping Bag · ${c.totalQty} Item(s)`,
+      title: "Your Shopping Cart",
+      subtitle: "Free pan-India shipping above ₹499 · Corner-protected Jodhpur packaging.",
+      bgImage: "./brand/hero-desktop.jpg",
+      compact: true,
+    })}
+    <div class="container section" style="max-width:980px;padding-top:32px;">
+      ${
+        c.items.length === 0
+          ? `<div class="card" style="text-align:center;padding:52px 24px;"><h2>Your cart is empty</h2><p style="color:#797068;margin:10px 0 22px;">Explore handcrafted frames, devotional wall art, and custom keepsakes.</p><a href="#/collections/all" class="btn-primary">Continue Shopping</a></div>`
+          : `<div class="pdp-grid" style="grid-template-columns:1.35fr 1fr;align-items:start;">
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                ${c.items
+                  .map(
+                    (item, idx) => `
+                  <div class="card" style="padding:14px;display:flex;gap:14px;align-items:center;">
+                    <img src="${esc(opt(item.product.media[0]?.url || "./brand/hero-desktop.jpg", 180))}" style="width:82px;height:82px;border-radius:14px;object-fit:cover;flex-shrink:0;" loading="lazy" />
+                    <div style="flex:1;min-width:0;">
+                      <a href="#/products/${esc(item.product.slug)}" style="font-size:14.5px;font-weight:600;display:block;">${esc(item.product.title)}</a>
+                      <div style="font-size:12px;color:#797068;margin-top:2px;">${esc(item.variant.title)}</div>
+                      ${item.customName ? `<div style="font-size:11.5px;color:var(--accent);margin-top:2px;">Plaque: ${esc(item.customName)} (+₹99)</div>` : ""}
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap;">
+                        <div style="display:inline-flex;align-items:center;gap:6px;">
+                          <button class="pill-btn" style="padding:3px 10px;" onclick="state.cart[${idx}].qty<=1?state.cart.splice(${idx},1):state.cart[${idx}].qty--;saveState();render();">−</button>
+                          <span style="padding:0 6px;font-size:13px;font-weight:600;">${item.qty}</span>
+                          <button class="pill-btn" style="padding:3px 10px;" onclick="state.cart[${idx}].qty++;saveState();render();">+</button>
+                        </div>
+                        <strong style="font-size:15px;">${fmtInr(item.line)}</strong>
+                      </div>
+                    </div>
+                  </div>`
+                  )
+                  .join("")}
+              </div>
+              <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+                <h3>Order Summary</h3>
+                <div style="display:flex;gap:8px;">
+                  <input id="cartPageCoupon" class="input input-pill" placeholder="Coupon (WELCOME10)" value="${esc(state.coupon)}" />
+                  <button class="pill-btn" onclick="state.coupon=document.getElementById('cartPageCoupon').value;toast('Coupon applied');render();">Apply</button>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:13.5px;"><span>Subtotal</span><span>${fmtInr(c.subtotal)}</span></div>
+                ${c.discountTotal ? `<div style="display:flex;justify-content:space-between;font-size:13.5px;color:var(--green);"><span>Discount (${esc(c.appliedCode)})</span><span>−${fmtInr(c.discountTotal)}</span></div>` : ""}
+                <div style="display:flex;justify-content:space-between;font-size:13.5px;"><span>Shipping</span><span>${c.shipping === 0 ? "FREE" : fmtInr(c.shipping)}</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;border-top:1px solid var(--border);padding-top:10px;"><span>Total (incl. GST)</span><span>${fmtInr(c.grandTotal)}</span></div>
+                <a href="#/checkout" class="btn-primary" style="width:100%;">Proceed to Checkout →</a>
+              </div>
+            </div>`
+      }
+    </div>`;
+}
+
+function renderSearchPage() {
+  const qp = getRouteQuery();
+  const initialQ = qp.get("q");
+  if (initialQ != null && initialQ !== state.searchQ && !window.__searchSyncedOnce) {
+    state.searchQ = initialQ;
+    window.__searchSyncedOnce = true;
+  }
+  return renderCatalog("Search Uphariq Catalog", "Search photo frames, Hindu deities, Vastu art, motivational quotes, and custom gifts.", DATA.products, {
+    eyebrow: "Shopify-Compatible Search (/search)",
+    compact: true,
+  });
+}
+
+function renderPolicyPage(policySlug) {
+  const pageHero = window.renderPageHero || (() => "");
+  const aliasMap = {
+    "refund-policy": "return-and-refund-policy",
+    "terms-of-service": "terms-and-conditions",
+    "shipping-policy": "shipping-policy",
+    "privacy-policy": "privacy-policy",
+    "cancellation-policy": "cancellation-policy",
+  };
+  const resolvedSlug = aliasMap[policySlug] || policySlug;
+  if (window.UphariqTheme?.renderStaticPage) {
+    const h = window.UphariqTheme.renderStaticPage(resolvedSlug);
+    if (h) return h;
+  }
+  const pg = DATA.pages.find((x) => x.slug === resolvedSlug || x.slug === policySlug);
+  if (pg) {
+    return `${pageHero({ breadcrumbs: [["Home", "#/"], ["Policies", "#/policies/privacy-policy"], [pg.title]], eyebrow: "Official Uphariq Store Policy", title: pg.title, bgImage: "./brand/hero-desktop.jpg", compact: true })}<div class="container section" style="max-width:880px;padding-top:36px;"><div class="card prose">${pg.contentHtml}</div></div>`;
+  }
+  return `${pageHero({ breadcrumbs: [["Home", "#/"], ["Policies"]], eyebrow: "Store Policies", title: "Policy Not Found", bgImage: "./brand/hero-desktop.jpg", compact: true })}`;
+}
+
+function renderOffersView() {
+  const pageHero = window.renderPageHero || (() => "");
+  const t = getOfferTimerParts();
+  return `
+    ${pageHero({
+      breadcrumbs: [["Home", "#/"], ["Collections", "#/collections"], ["Offers & Flash Deals"]],
+      eyebrow: "Limited Window · Verified Discounts",
+      title: "Offers & Bundle Savings",
+      subtitle: "Use WELCOME10 for 10% off, FESTIVE150 for ₹150 off ₹999+, or buy 2+ frames for automatic 15% off.",
+      bgImage: "./brand/hero-desktop.jpg",
+      compact: true,
+    })}
+    <div class="container" style="padding-top:28px;">
+      <div class="offer-timer-banner">
+        <div>
+          <div style="margin-bottom:8px;"><span class="offer-alert-badge" style="display:inline-flex;align-items:center;gap:5px;">${ic("flame", 12)} OFFER ENDING SOON</span></div>
+          <h2 class="editorial" style="font-size:28px;line-height:1.15;margin-bottom:6px;">Save 10% + 15% Bundle Off Before Timer Ends</h2>
+          <p style="font-size:13.5px;color:#ffe4e6;">Use code <strong style="color:#ffc669;">WELCOME10</strong> at checkout or buy 2+ frames for automatic 15% off.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div class="offer-timer-banner-tile">
+            <div class="uphariq-timer-mm" style="font-size:24px;font-weight:700;font-family:monospace;color:#ffc669;">${t.mm}</div>
+            <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff;">Min</div>
+          </div>
+          <span style="font-size:22px;font-weight:700;color:#ffc669;">:</span>
+          <div class="offer-timer-banner-tile">
+            <div class="uphariq-timer-ss" style="font-size:24px;font-weight:700;font-family:monospace;color:#ffc669;">${t.ss}</div>
+            <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff;">Sec</div>
+          </div>
+          <button class="btn-primary" onclick="navigator.clipboard?.writeText('WELCOME10');toast('Coupon WELCOME10 copied!');">Copy WELCOME10</button>
+        </div>
+      </div>
+    </div>
+    ${renderCatalog("Offers & Bundle Savings", "", DATA.products, { hideHero: true })}`;
+}
+
 function renderMain() {
   const r = state.route;
   const pageHero = window.renderPageHero || (() => "");
   const opt = window.optImg || ((u) => u);
+
   if (r === "/" || r === "") return renderHome();
-  if (r === "/shop" || r === "/products") return renderCatalog("Shop All Uphariq Designs", "All real photo frames, devotional wall art & personalised keepsakes handcrafted in Jodhpur.", DATA.products);
-  if (r === "/best-sellers") return renderCatalog("Best Sellers", "Most loved devotional and gifting frames across India.", DATA.products.filter((p) => p.isBestSeller));
-  if (r === "/offers") {
-    const t = getOfferTimerParts();
-    return `
-      ${pageHero({
-        breadcrumbs: [["Home", "#/"], ["Offers & Flash Deals"]],
-        eyebrow: "Limited Window · Verified Discounts",
-        title: "Offers & Bundle Savings",
-        subtitle: "Use WELCOME10 for 10% off, FESTIVE150 for ₹150 off ₹999+, or buy 2+ frames for automatic 15% off.",
-        bgImage: "./brand/hero-desktop.jpg",
-        compact: true,
-      })}
-      <div class="container" style="padding-top:28px;">
-        <div class="offer-timer-banner">
-          <div>
-            <div style="margin-bottom:8px;"><span class="offer-alert-badge" style="display:inline-flex;align-items:center;gap:5px;">${ic("flame", 12)} OFFER ENDING SOON</span></div>
-            <h2 class="editorial" style="font-size:30px;line-height:1.15;margin-bottom:6px;">Save 10% + 15% Bundle Off Before Timer Ends</h2>
-            <p style="font-size:13.5px;color:#ffe4e6;">Use code <strong style="color:#ffc669;">WELCOME10</strong> at checkout or buy 2+ frames for automatic 15% off.</p>
-          </div>
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-            <div class="offer-timer-banner-tile">
-              <div class="uphariq-timer-mm" style="font-size:24px;font-weight:700;font-family:monospace;color:#ffc669;">${t.mm}</div>
-              <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff;">Min</div>
-            </div>
-            <span style="font-size:22px;font-weight:700;color:#ffc669;">:</span>
-            <div class="offer-timer-banner-tile">
-              <div class="uphariq-timer-ss" style="font-size:24px;font-weight:700;font-family:monospace;color:#ffc669;">${t.ss}</div>
-              <div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#ffffff;">Sec</div>
-            </div>
-            <button class="btn-primary" onclick="navigator.clipboard?.writeText('WELCOME10');toast('Coupon WELCOME10 copied!');">Copy WELCOME10</button>
-          </div>
-        </div>
-      </div>
-      ${renderCatalog("Offers & Bundle Savings", "", DATA.products, { hideHero: true })}`;
+  if (r === "/admin" || r.startsWith("/admin/")) return renderAdmin();
+
+  // Shopify /cart & /search & /checkout & /orders/:num
+  if (r === "/cart") return renderCartPage();
+  if (r === "/search") return renderSearchPage();
+  if (r === "/checkout") return renderCheckout();
+  if (r.startsWith("/orders/")) return renderOrderReceipt(r.replace("/orders/", ""));
+  if (r.startsWith("/order/")) return renderOrderReceipt(r.replace("/order/", ""));
+
+  // Shopify /collections/:col/products/:handle & /products/:handle (plus legacy /product/:handle)
+  const colProdMatch = r.match(/^\/collections\/[^/]+\/products\/([^/]+)$/);
+  if (colProdMatch) return renderPdp(decodeURIComponent(colProdMatch[1]));
+  if (r.startsWith("/products/")) return renderPdp(decodeURIComponent(r.replace("/products/", "")));
+  if (r.startsWith("/product/")) return renderPdp(decodeURIComponent(r.replace("/product/", "")));
+
+  // Shopify /collections/all, /collections/best-sellers, /collections/offers, /collections, /collections/:handle
+  if (r === "/collections/all" || r === "/shop" || r === "/products") {
+    return renderCatalog("Shop All Uphariq Designs", "All real photo frames, devotional wall art & personalised keepsakes handcrafted in Jodhpur.", DATA.products);
   }
-  if (r === "/wishlist") return renderCatalog("Your Saved Wishlist", "Frames you saved for later.", DATA.products.filter((p) => state.wishlist.includes(p.slug)), { compact: true });
+  if (r === "/collections/best-sellers" || r === "/best-sellers") {
+    return renderCatalog("Best Sellers", "Most loved devotional and gifting frames across India.", DATA.products.filter((p) => p.isBestSeller));
+  }
+  if (r === "/collections/offers" || r === "/offers") return renderOffersView();
   if (r === "/collections") {
     return `
       ${pageHero({
@@ -1842,12 +1972,12 @@ function renderMain() {
       })}
       <div class="sec-band uph-reveal">
         <section class="sec-island sec-island-glass">
-          <div class="grid-3">${DATA.collections.map((c, idx) => `<a href="#/collection/${esc(c.slug)}" class="col-card uph-stagger-item" style="--stagger-i:${idx % 6}"><div class="col-card-img"><img src="${esc(opt(c.heroImage, 600))}" alt="${esc(c.title)}" loading="lazy" decoding="async" /></div><div class="col-card-body"><div><h3>${esc(c.title)}</h3><div class="col-count">${c.productSlugs.length} Curated Designs</div></div><span class="col-card-arrow">${ic("arrowRight", 14)}</span></div></a>`).join("")}</div>
+          <div class="grid-3 grid-cols-mobile-2">${DATA.collections.map((c, idx) => `<a href="#/collections/${esc(c.slug)}" class="col-card uph-stagger-item" style="--stagger-i:${idx % 6}"><div class="col-card-img"><img src="${esc(opt(c.heroImage, 600))}" alt="${esc(c.title)}" loading="lazy" decoding="async" /></div><div class="col-card-body"><div><h3>${esc(c.title)}</h3><div class="col-count">${c.productSlugs.length} Curated Designs</div></div><span class="col-card-arrow">${ic("arrowRight", 14)}</span></div></a>`).join("")}</div>
         </section>
       </div>`;
   }
-  if (r.startsWith("/collection/")) {
-    const slug = r.replace("/collection/", "");
+  if (r.startsWith("/collections/") || r.startsWith("/collection/")) {
+    const slug = decodeURIComponent(r.replace(/^\/collections?\//, ""));
     if (window.UphariqTheme?.renderCollectionPage) {
       const h = window.UphariqTheme.renderCollectionPage(slug);
       if (h) return h;
@@ -1856,11 +1986,9 @@ function renderMain() {
     const prods = col ? DATA.products.filter((p) => col.productSlugs.includes(p.slug)) : DATA.products;
     return renderCatalog(col?.title || "Collection", col?.description || "", prods, { bgImage: col?.heroImage });
   }
-  if (r.startsWith("/product/")) return renderPdp(r.replace("/product/", ""));
-  if (r === "/checkout") return renderCheckout();
-  if (r.startsWith("/order/")) return renderOrderReceipt(r.replace("/order/", ""));
-  if (r === "/admin") return renderAdmin();
-  if (r === "/blog") {
+
+  // Shopify /blogs, /blogs/:blogHandle, /blogs/:blogHandle/:slug (plus legacy /blog & /blog/:slug)
+  if (r === "/blogs" || r === "/blogs/news" || r === "/blog") {
     return `
       ${pageHero({
         breadcrumbs: [["Home", "#/"], ["Journal"]],
@@ -1871,75 +1999,84 @@ function renderMain() {
       })}
       <div class="sec-band uph-reveal">
         <section class="sec-island sec-island-glass">
-          <div class="grid-3">${DATA.blogs.map((b, idx) => `<a href="#/blog/${esc(b.slug)}" class="prod-card uph-stagger-item" style="--stagger-i:${idx % 6}">${b.featuredImage ? `<div style="aspect-ratio:16/10;overflow:hidden;margin:8px 8px 0;border-radius:16px;"><img src="${esc(opt(b.featuredImage, 640))}" alt="${esc(b.title)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;" /></div>` : ""}<div style="padding:18px 20px 20px;"><span style="font-size:11px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.08em;">${esc(b.category)} · ${b.readingTimeMin} min read</span><h3 style="font-size:17px;margin:6px 0;">${esc(b.title)}</h3><p style="font-size:13.5px;color:#5b534b;">${esc((b.excerpt || "").slice(0, 120))}...</p></div></a>`).join("")}</div>
+          <div class="grid-3">${DATA.blogs.map((b, idx) => `<a href="#/blogs/${esc(b.blogHandle || "news")}/${esc(b.slug)}" class="prod-card uph-stagger-item" style="--stagger-i:${idx % 6}">${b.featuredImage ? `<div style="aspect-ratio:16/10;overflow:hidden;margin:8px 8px 0;border-radius:16px;"><img src="${esc(opt(b.featuredImage, 640))}" alt="${esc(b.title)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;" /></div>` : ""}<div style="padding:18px 20px 20px;"><span style="font-size:11px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.08em;">${esc(b.category)} · ${b.readingTimeMin} min read</span><h3 style="font-size:17px;margin:6px 0;">${esc(b.title)}</h3><p style="font-size:13.5px;color:#5b534b;">${esc((b.excerpt || "").slice(0, 120))}...</p></div></a>`).join("")}</div>
         </section>
       </div>`;
   }
-  if (r.startsWith("/blog/")) {
-    const slug = r.replace("/blog/", "");
+  const blogArticleMatch = r.match(/^\/blogs\/[^/]+\/([^/]+)$/);
+  if (blogArticleMatch || r.startsWith("/blog/")) {
+    const slug = decodeURIComponent(blogArticleMatch ? blogArticleMatch[1] : r.replace("/blog/", ""));
     if (window.UphariqTheme?.renderArticlePage) {
       const h = window.UphariqTheme.renderArticlePage(slug);
       if (h) return h;
     }
     const b = DATA.blogs.find((x) => x.slug === slug);
-    if (!b) return `${pageHero({ breadcrumbs: [["Home", "#/"], ["Journal", "#/blog"]], eyebrow: "Journal", title: "Article Not Found", bgImage: "./brand/hero-desktop.jpg", compact: true })}`;
+    if (!b) return `${pageHero({ breadcrumbs: [["Home", "#/"], ["Journal", "#/blogs/news"]], eyebrow: "Journal", title: "Article Not Found", bgImage: "./brand/hero-desktop.jpg", compact: true })}`;
     const relProds = DATA.products.slice(0, 3);
     return `
-      ${pageHero({ breadcrumbs: [["Home", "#/"], ["Journal", "#/blog"], [b.title]], eyebrow: `${b.category} · ${b.readingTimeMin} min read`, title: b.title, subtitle: b.excerpt || "", bgImage: b.featuredImage || "./brand/hero-desktop.jpg" })}
+      ${pageHero({ breadcrumbs: [["Home", "#/"], ["Journal", "#/blogs/news"], [b.title]], eyebrow: `${b.category} · ${b.readingTimeMin} min read`, title: b.title, subtitle: b.excerpt || "", bgImage: b.featuredImage || "./brand/hero-desktop.jpg" })}
       <article class="container section" style="max-width:880px;padding-top:36px;">${b.featuredImage ? `<img src="${esc(opt(b.featuredImage, 1100))}" style="border-radius:20px;margin-bottom:24px;width:100%;" loading="lazy" />` : ""}<div class="card prose">${b.contentHtml}</div></article>
       <section class="container" style="padding-bottom:56px;overflow:visible;"><div class="sec-island sec-island-linen"><div class="section-head"><div><span class="eyebrow">Featured In This Guide</span><h2>Shop This Story — Recommended Frames</h2></div></div><div class="grid-3">${relProds.map(productCardHtml).join("")}</div></div></section>`;
   }
-  if (r.startsWith("/page/")) {
-    const slug = r.replace("/page/", "");
-    if (window.UphariqTheme?.renderStaticPage) {
-      const h = window.UphariqTheme.renderStaticPage(slug);
-      if (h) return h;
-    }
-    const pg = DATA.pages.find((x) => x.slug === slug);
-    if (!pg) return `${pageHero({ breadcrumbs: [["Home", "#/"]], eyebrow: "Information", title: "Page Not Found", bgImage: "./brand/hero-desktop.jpg", compact: true })}`;
-    return `${pageHero({ breadcrumbs: [["Home", "#/"], [pg.title]], eyebrow: "Uphariq Official Information", title: pg.title, bgImage: "./brand/hero-desktop.jpg", compact: true })}<div class="container section" style="max-width:880px;padding-top:36px;"><div class="card prose">${pg.contentHtml}</div></div>`;
+
+  // Shopify /policies/:slug
+  if (r.startsWith("/policies/")) return renderPolicyPage(decodeURIComponent(r.replace("/policies/", "")));
+
+  // Shopify /pages/:slug (handles customizers, contact, faqs, wishlist, track-order, gift-finder, corporate-gifting, guides, cities & CMS pages)
+  const pageSlug = r.startsWith("/pages/") ? decodeURIComponent(r.replace("/pages/", "")) : r.startsWith("/page/") ? decodeURIComponent(r.replace("/page/", "")) : null;
+
+  if (pageSlug === "wishlist" || r === "/wishlist") {
+    return renderCatalog("Your Saved Wishlist", "Frames you saved for later.", DATA.products.filter((p) => state.wishlist.includes(p.slug)), { compact: true });
   }
-  if (r === "/faqs") {
+  if (pageSlug === "customize" || r === "/customize") {
+    return typeof window.renderGhCustomizeHub === "function" ? window.renderGhCustomizeHub() : renderHome();
+  }
+  if (pageSlug === "crossword" || r === "/customize/crossword") {
+    return typeof window.renderGhCrosswordCustomizer === "function" ? window.renderGhCrosswordCustomizer() : renderHome();
+  }
+  if (pageSlug === "birthday-calendar" || r === "/customize/birthday-calendar") {
+    return typeof window.renderGhCalendarCustomizer === "function" ? window.renderGhCalendarCustomizer() : renderHome();
+  }
+  if (pageSlug === "love-collage" || r === "/customize/love-collage") {
+    return typeof window.renderGhLoveCustomizer === "function" ? window.renderGhLoveCustomizer() : renderHome();
+  }
+  if (pageSlug === "faqs" || r === "/faqs") {
     return `${pageHero({ breadcrumbs: [["Home", "#/"], ["FAQs"]], eyebrow: "Helpful Answers · Ordering, Shipping & Framing", title: "Frequently Asked Questions", subtitle: "Clear, verified answers on Jodhpur dispatch, framing specs, personalisation, and returns.", bgImage: "./brand/hero-desktop.jpg", compact: true })}<div class="container section" style="max-width:860px;padding-top:36px;"><div style="display:flex;flex-direction:column;gap:12px;">${DATA.globalFaqs.map((f, idx) => `<details class="faq-glass-item uph-stagger-item" style="--stagger-i:${idx}"><summary style="font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;"><span>${esc(f.q)}</span><span class="faq-plus-pill">+</span></summary><p style="margin-top:10px;color:#544c44;">${esc(f.a)}</p></details>`).join("")}</div></div>`;
   }
-  if (r === "/track-order") {
+  if (pageSlug === "track-order" || r === "/track-order") {
     const allOrders = [...state.orders, ...DATA.seedOrders];
-    return `${pageHero({ breadcrumbs: [["Home", "#/"], ["Track Order"]], eyebrow: "Live Jodhpur Dispatch Tracker", title: "Track Your Order", subtitle: "Enter your Uphariq order reference number to view real-time status and GST invoice.", bgImage: "./brand/hero-desktop.jpg", compact: true })}<div class="container section" style="max-width:740px;padding-top:36px;"><div class="card" style="margin-bottom:20px;"><form onsubmit="event.preventDefault();navTo('/order/'+document.getElementById('trkNum').value.trim().toUpperCase());" style="display:flex;gap:10px;"><input id="trkNum" class="input input-pill" value="${esc(allOrders[0]?.orderNumber || "UPH-2026-1001")}" placeholder="Order # (e.g. UPH-2026-1001)" /><button class="btn-primary">Track</button></form></div></div>`;
+    return `${pageHero({ breadcrumbs: [["Home", "#/"], ["Track Order"]], eyebrow: "Live Jodhpur Dispatch Tracker", title: "Track Your Order", subtitle: "Enter your Uphariq order reference number to view real-time status and GST invoice.", bgImage: "./brand/hero-desktop.jpg", compact: true })}<div class="container section" style="max-width:740px;padding-top:36px;"><div class="card" style="margin-bottom:20px;"><form onsubmit="event.preventDefault();navTo('/orders/'+document.getElementById('trkNum').value.trim().toUpperCase());" style="display:flex;gap:10px;flex-wrap:wrap;"><input id="trkNum" class="input input-pill" style="flex:1;min-width:200px;" value="${esc(allOrders[0]?.orderNumber || "UPH-2026-1001")}" placeholder="Order # (e.g. UPH-2026-1001)" /><button class="btn-primary">Track</button></form></div></div>`;
   }
-  if (r === "/gift-finder") {
+  if (pageSlug === "gift-finder" || r === "/gift-finder") {
     const budget = state.filterMaxPrice || 1000;
     const picks = DATA.products.filter((p) => Math.min(...p.variants.map((v) => v.price)) <= budget).slice(0, 8);
-    return `${pageHero({ breadcrumbs: [["Home", "#/"], ["Gift Finder"]], eyebrow: "Interactive Discovery", title: "Uphariq Gift & Frame Finder", subtitle: "Filter verified Uphariq frames by budget, occasion, or recipient.", bgImage: "./brand/hero-desktop.jpg", compact: true })}<div class="container section" style="padding-top:32px;"><div class="card" style="margin-bottom:24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;"><label style="font-size:13px;">Max Budget: <strong>${fmtInr(budget)}</strong> <input type="range" min="200" max="1500" step="100" value="${budget}" onchange="state.filterMaxPrice=Number(this.value);render();" /></label><a href="#/collection/gifts-for-parents" class="pill-btn">For Parents</a><a href="#/collection/gifts-for-couples" class="pill-btn">For Couples</a><a href="#/collection/gifts-for-him" class="pill-btn">For Him</a><a href="#/collection/gifts-for-her" class="pill-btn">For Her</a><a href="#/collection/gifts-under-500" class="pill-btn">Under ₹500</a></div><div class="grid-4">${picks.map(productCardHtml).join("")}</div></div>`;
+    return `${pageHero({ breadcrumbs: [["Home", "#/"], ["Gift Finder"]], eyebrow: "Interactive Discovery", title: "Uphariq Gift & Frame Finder", subtitle: "Filter verified Uphariq frames by budget, occasion, or recipient.", bgImage: "./brand/hero-desktop.jpg", compact: true })}<div class="container section" style="padding-top:32px;"><div class="card" style="margin-bottom:24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;"><label style="font-size:13px;">Max Budget: <strong>${fmtInr(budget)}</strong> <input type="range" min="200" max="1500" step="100" value="${budget}" onchange="state.filterMaxPrice=Number(this.value);render();" /></label><a href="#/collections/gifts-for-parents" class="pill-btn">For Parents</a><a href="#/collections/gifts-for-couples" class="pill-btn">For Couples</a><a href="#/collections/gifts-for-him" class="pill-btn">For Him</a><a href="#/collections/gifts-for-her" class="pill-btn">For Her</a><a href="#/collections/gifts-under-500" class="pill-btn">Under ₹500</a></div><div class="grid-4">${picks.map(productCardHtml).join("")}</div></div>`;
   }
-  if (r === "/corporate") {
+  if (pageSlug === "corporate-gifting" || pageSlug === "bulk-order" || r === "/corporate") {
     return `${pageHero({ breadcrumbs: [["Home", "#/"], ["Corporate Gifting"]], eyebrow: "Uphariq B2B · Pan-India Dispatch", title: "Corporate & Bulk Gifting Solutions", subtitle: "Order Diwali gifts, employee onboarding desk frames, and Vastu office decor with custom logo cards, MOQ from 10 units, and GST invoicing.", bgImage: "./brand/hero-desktop.jpg" })}<div class="container section" style="max-width:960px;padding-top:36px;"><div class="grid-2" style="margin-bottom:24px;"><div class="card"><h3>Why Companies Choose Uphariq</h3><ul style="margin:12px 0 0 18px;font-size:13.5px;color:#544c44;line-height:1.9;"><li>MOQ starting at 10 framed pieces</li><li>Compliant B2B GST invoicing (HSN 4414)</li><li>Custom company logo inserts &amp; recipient name plaques</li><li>Direct multi-address shipping to Indian employees</li></ul></div><form class="card" style="display:flex;flex-direction:column;gap:10px;" onsubmit="event.preventDefault();toast('Corporate quotation request received! Our Jodhpur B2B team will contact you within 24h.');this.reset();"><h3>Request Bulk GST Quotation</h3><input required class="input" placeholder="Company Name *" /><input required type="email" class="input" placeholder="Work Email *" /><input required type="number" min="10" class="input" placeholder="Estimated Quantity (Min 10) *" /><button class="btn-primary">Submit Corporate Enquiry</button></form></div></div>`;
   }
-  if (r === "/guides") {
-    return `${pageHero({ breadcrumbs: [["Home", "#/"], ["Buying Guides"]], eyebrow: "Buying Research & Vastu", title: "Uphariq Buying Guide Hub", subtitle: "Compare archival frame finishes, Vastu placement tips, and budget gifting options.", bgImage: "./brand/hero-desktop.jpg", compact: true })}<div class="container section" style="padding-top:36px;"><div class="grid-3" style="margin-bottom:32px;"><a href="#/collection/gifts-under-500" class="card"><h3>Gifts Under ₹500 Guide</h3><p style="font-size:13px;color:#544c44;margin-top:6px;">Compare 300 GSM matte posters and budget wall frames.</p></a><a href="#/collection/personalized-gifts" class="card"><h3>Personalised Frame Guide</h3><p style="font-size:13px;color:#544c44;margin-top:6px;">Free gift message cards &amp; +₹99 custom engraved plaques.</p></a><a href="#/cities" class="card"><h3>Pan-India Delivery Guide</h3><p style="font-size:13px;color:#544c44;margin-top:6px;">Realistic Jodhpur-to-city transit timelines across India.</p></a></div><div class="grid-3">${DATA.blogs.slice(0, 6).map((b) => `<a href="#/blog/${esc(b.slug)}" class="card"><span style="font-size:11px;color:var(--accent);font-weight:600;">${esc(b.category)}</span><h3 style="font-size:15px;margin-top:6px;">${esc(b.title)}</h3></a>`).join("")}</div></div>`;
+  if (pageSlug === "guides" || r === "/guides") {
+    return `${pageHero({ breadcrumbs: [["Home", "#/"], ["Buying Guides"]], eyebrow: "Buying Research & Vastu", title: "Uphariq Buying Guide Hub", subtitle: "Compare archival frame finishes, Vastu placement tips, and budget gifting options.", bgImage: "./brand/hero-desktop.jpg", compact: true })}<div class="container section" style="padding-top:36px;"><div class="grid-3" style="margin-bottom:32px;"><a href="#/collections/gifts-under-500" class="card"><h3>Gifts Under ₹500 Guide</h3><p style="font-size:13px;color:#544c44;margin-top:6px;">Compare 300 GSM matte posters and budget wall frames.</p></a><a href="#/collections/personalized-gifts" class="card"><h3>Personalised Frame Guide</h3><p style="font-size:13px;color:#544c44;margin-top:6px;">Free gift message cards &amp; +₹99 custom engraved plaques.</p></a><a href="#/pages/cities" class="card"><h3>Pan-India Delivery Guide</h3><p style="font-size:13px;color:#544c44;margin-top:6px;">Realistic Jodhpur-to-city transit timelines across India.</p></a></div><div class="grid-3">${DATA.blogs.slice(0, 6).map((b) => `<a href="#/blogs/${esc(b.blogHandle || "news")}/${esc(b.slug)}" class="card"><span style="font-size:11px;color:var(--accent);font-weight:600;">${esc(b.category)}</span><h3 style="font-size:15px;margin-top:6px;">${esc(b.title)}</h3></a>`).join("")}</div></div>`;
   }
-  if (r === "/cities") {
+  if (pageSlug === "cities" || r === "/cities") {
     const cities = [["Jaipur", "2–4 days", "302xxx"], ["Ahmedabad", "3–4 days", "380xxx"], ["Mumbai", "3–5 days", "400xxx"], ["Delhi NCR", "3–5 days", "110xxx"], ["Pune", "3–5 days", "411xxx"], ["Bengaluru", "4–6 days", "560xxx"], ["Hyderabad", "4–6 days", "500xxx"], ["Chennai", "4–6 days", "600xxx"], ["Kolkata", "4–6 days", "700xxx"]];
     return `${pageHero({ breadcrumbs: [["Home", "#/"], ["Pan-India Delivery"]], eyebrow: "Dispatched From Jodhpur, Rajasthan", title: "Pan-India Delivery & City Guide", subtitle: "All Uphariq orders ship in corner-protected packaging from Jodhpur within 24–48 hours. Free shipping above ₹499.", bgImage: "./brand/hero-desktop.jpg", compact: true })}<div class="container section" style="padding-top:36px;"><div class="grid-3">${cities.map(([c, t, p]) => `<div class="card"><h3>${c}</h3><p style="font-size:12px;color:var(--accent);font-weight:600;margin:4px 0;">Estimated Transit: ${t}</p><p style="font-size:12px;color:#797068;">Serviceable PINs: ${p} · UPI &amp; COD Supported</p></div>`).join("")}</div></div>`;
   }
-  if (r === "/contact") {
+  if (pageSlug === "contact" || pageSlug === "contact-us" || r === "/contact") {
     if (window.UphariqTheme?.renderContactPage) {
       const h = window.UphariqTheme.renderContactPage();
       if (h) return h;
     }
     return `${pageHero({ breadcrumbs: [["Home", "#/"], ["Contact"]], eyebrow: "Jodhpur Studio · Customer Care", title: "Contact Uphariq", subtitle: "Reach our Jodhpur framing & gifting studio Monday to Saturday, 10 AM – 7 PM IST.", bgImage: "./brand/hero-desktop.jpg", compact: true })}<div class="container section" style="max-width:760px;padding-top:36px;"><div class="card" style="line-height:2;"><p><strong>Uphariq Enterprises</strong></p><p style="display:flex;align-items:center;gap:8px;">${ic("pin", 14, "color:#96602c;")} Jodhpur, Rajasthan 342005, India</p><p style="display:flex;align-items:center;gap:8px;">${ic("phone", 14, "color:#96602c;")} +91 9166279396</p><p style="display:flex;align-items:center;gap:8px;">${ic("mail", 14, "color:#96602c;")} Uphariq@gmail.com</p><p style="display:flex;align-items:center;gap:8px;">${ic("clock", 14, "color:#96602c;")} Mon–Sat, 10:00 AM – 7:00 PM IST</p></div></div>`;
   }
-  if (r === "/customize") return typeof window.renderGhCustomizeHub === "function" ? window.renderGhCustomizeHub() : renderHome();
-  if (r === "/customize/crossword") return typeof window.renderGhCrosswordCustomizer === "function" ? window.renderGhCrosswordCustomizer() : renderHome();
-  if (r === "/customize/birthday-calendar") return typeof window.renderGhCalendarCustomizer === "function" ? window.renderGhCalendarCustomizer() : renderHome();
-  if (r === "/customize/love-collage") return typeof window.renderGhLoveCustomizer === "function" ? window.renderGhLoveCustomizer() : renderHome();
-  if (r.startsWith("/blogs/news/")) {
-    const slug = r.replace("/blogs/news/", "");
-    if (window.UphariqTheme?.renderArticlePage) {
-      const h = window.UphariqTheme.renderArticlePage(slug);
+  if (pageSlug) {
+    if (window.UphariqTheme?.renderStaticPage) {
+      const h = window.UphariqTheme.renderStaticPage(pageSlug);
       if (h) return h;
     }
-    const b = DATA.blogs.find((x) => x.slug === slug);
-    if (b) return `${pageHero({ breadcrumbs: [["Home", "#/"], ["Journal", "#/blog"], [b.title]], eyebrow: `${b.category} · ${b.readingTimeMin} min read`, title: b.title, subtitle: b.excerpt || "", bgImage: b.featuredImage || "./brand/hero-desktop.jpg" })}<article class="container section" style="max-width:880px;padding-top:36px;">${b.featuredImage ? `<img src="${esc(opt(b.featuredImage, 1100))}" style="border-radius:20px;margin-bottom:24px;width:100%;" />` : ""}<div class="card prose">${b.contentHtml}</div></article>`;
+    const pg = DATA.pages.find((x) => x.slug === pageSlug);
+    if (!pg) return `${pageHero({ breadcrumbs: [["Home", "#/"]], eyebrow: "Information", title: "Page Not Found", bgImage: "./brand/hero-desktop.jpg", compact: true })}`;
+    return `${pageHero({ breadcrumbs: [["Home", "#/"], [pg.title]], eyebrow: "Uphariq Official Information", title: pg.title, bgImage: "./brand/hero-desktop.jpg", compact: true })}<div class="container section" style="max-width:880px;padding-top:36px;"><div class="card prose">${pg.contentHtml}</div></div>`;
   }
   return renderHome();
 }
@@ -1982,7 +2119,11 @@ function render() {
   window.DATA = DATA;
   window.state = state;
   const app = document.getElementById("app");
-  const isAdmin = state.route === "/admin";
+  const isAdmin = state.route === "/admin" || state.route.startsWith("/admin/");
+  if (isAdmin && window.Studio && typeof window.Studio.syncFromRoute === "function" && !window.Studio.__internalHashJump) {
+    window.Studio.syncFromRoute(state.route.replace(/^\/admin\/?/, ""));
+  }
+  if (window.Studio) window.Studio.__internalHashJump = false;
   document.body.classList.toggle("admin-mode", isAdmin);
   const consentBar = !isAdmin && window.UphariqOptimization?.renderConsentBanner ? window.UphariqOptimization.renderConsentBanner() : "";
   const searchModal = !isAdmin && window.UphariqOptimization?.renderSmartSearchModal ? window.UphariqOptimization.renderSmartSearchModal() : "";
@@ -2011,10 +2152,14 @@ window.state = state;
 
 window.addEventListener("hashchange", () => {
   state.route = getRoute();
+  window.__searchSyncedOnce = false;
   state.pdpVariantIdx = 0;
   state.pdpImg = null;
   state.pdpPinResult = null;
   state.showWriteReview = false;
+  if (state.route.startsWith("/admin") && window.Studio?.syncFromRoute && !window.Studio.__internalHashJump) {
+    window.Studio.syncFromRoute(state.route.replace(/^\/admin\/?/, ""));
+  }
   window.scrollTo(0, 0);
   render();
 });
@@ -2031,5 +2176,8 @@ window.addEventListener("hashchange", () => {
       if (Array.isArray(saved.customers) && saved.customers.length) DATA.seedCustomers = saved.customers;
     } catch {}
     state.route = getRoute();
+    if (state.route.startsWith("/admin") && window.Studio?.syncFromRoute) {
+      window.Studio.syncFromRoute(state.route.replace(/^\/admin\/?/, ""));
+    }
     render();
   });

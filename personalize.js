@@ -237,9 +237,9 @@
 
   window.renderGhCustomizeHub = function () {
     const items = [
-      ["/customize/crossword", "Up to 20 Names · Auto-Intersecting", "Family Crossword Photo Frame", "Type family names and preview intersecting wooden-style letter tiles with Lights-On / Lights-Off room preview.", "From ₹898"],
-      ["/customize/birthday-calendar", "Private Photo · Leap-Year Validated", "Birthday & Special Date Calendar", "Upload a cherished photo, pick any month & year, and highlight the special date with a heart.", "From ₹798"],
-      ["/customize/love-collage", "4-Photo Mask · Couples Gift", "LOVE 4-Photo Collage Frame", "Upload 4 photos inside L · O · V · E letter frames with couple names & custom anniversary quote.", "From ₹848"],
+      ["/pages/crossword", "Up to 20 Names · Auto-Intersecting", "Family Crossword Photo Frame", "Type family names and preview intersecting wooden-style letter tiles with Lights-On / Lights-Off room preview.", "From ₹898"],
+      ["/pages/birthday-calendar", "Private Photo · Leap-Year Validated", "Birthday & Special Date Calendar", "Upload a cherished photo, pick any month & year, and highlight the special date with a heart.", "From ₹798"],
+      ["/pages/love-collage", "4-Photo Mask · Couples Gift", "LOVE 4-Photo Collage Frame", "Upload 4 photos inside L · O · V · E letter frames with couple names & custom anniversary quote.", "From ₹848"],
     ];
     return `
       ${window.renderPageHero({
@@ -277,21 +277,21 @@
 
     return `
       ${window.renderPageHero({
-        breadcrumbs: [["Home", "#/"], ["Personalise", "#/customize"], ["Family Crossword"]],
+        breadcrumbs: [["Home", "#/"], ["Personalise", "#/pages/customize"], ["Family Crossword"]],
         eyebrow: "Personalization Studio · Up to 20 Names",
         title: "Family Crossword Photo Frame Customizer",
         subtitle: "Type family names and preview intersecting wooden-style letter tiles live.",
-        actionsHtml: `<a href="#/customize/birthday-calendar" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">Birthday Calendar</a><a href="#/customize/love-collage" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">LOVE Collage</a>`,
+        actionsHtml: `<a href="#/pages/birthday-calendar" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">Birthday Calendar</a><a href="#/pages/love-collage" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">LOVE Collage</a>`,
         compact: true,
       })}
       <div class="container section">
         <div class="pdp-grid">
-          <div style="background:${s.lightsOff ? "#121110" : "#f0eae1"};border-radius:24px;padding:28px;display:flex;flex-direction:column;align-items:center;gap:14px;">
+          <div style="background:${s.lightsOff ? "#121110" : "#f0eae1"};border-radius:24px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;">
             <div style="align-self:flex-end;">
               <button class="pill-btn" onclick="cwState.lightsOff=!cwState.lightsOff;render();">${s.lightsOff ? `${window.ic("sun", 13)} Lights On` : `${window.ic("moon", 13)} Lights Off`}</button>
             </div>
-            <div style="width:100%;max-width:380px;aspect-ratio:2/3;background:${s.bg};border:15px solid ${s.frame};border-radius:8px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:${s.lightsOff ? "0 0 55px rgba(212,176,140,.35)" : "0 20px 50px rgba(0,0,0,.2)"};">
-              <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+            <div style="width:100%;max-width:380px;aspect-ratio:2/3;background:${s.bg};border:15px solid ${s.frame};border-radius:8px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:${s.lightsOff ? "0 0 55px rgba(212,176,140,.35)" : "0 20px 50px rgba(0,0,0,.2)"};">
+              <div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;">
                 <div style="display:grid;grid-template-columns:repeat(${Math.max(1, layout.cols)},${px}px);gap:4px;">
                   ${Array.from({ length: layout.rows * layout.cols }).map((_, idx) => {
                     const r = Math.floor(idx / layout.cols), c = idx % layout.cols;
@@ -345,16 +345,16 @@
     const price = s.size === "12x18" ? 1098 : 798;
     return `
       ${window.renderPageHero({
-        breadcrumbs: [["Home", "#/"], ["Personalise", "#/customize"], ["Birthday Calendar"]],
+        breadcrumbs: [["Home", "#/"], ["Personalise", "#/pages/customize"], ["Birthday Calendar"]],
         eyebrow: "Leap-Year Validated Calendar Frame",
         title: "Birthday & Special Date Calendar Customizer",
         subtitle: "Upload a cherished photo and highlight your special milestone date.",
-        actionsHtml: `<a href="#/customize/crossword" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">Family Crossword</a><a href="#/customize/love-collage" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">LOVE Collage</a>`,
+        actionsHtml: `<a href="#/pages/crossword" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">Family Crossword</a><a href="#/pages/love-collage" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">LOVE Collage</a>`,
         compact: true,
       })}
       <div class="container section">
         <div class="pdp-grid">
-          <div style="background:#f0eae1;border-radius:24px;padding:28px;display:flex;flex-direction:column;align-items:center;">
+          <div style="background:#f0eae1;border-radius:24px;padding:20px;display:flex;flex-direction:column;align-items:center;">
             <div style="width:100%;max-width:370px;aspect-ratio:2/3;background:#faf7f2;border:14px solid #1f1d1b;border-radius:8px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;">
               <div style="aspect-ratio:4/3;overflow:hidden;border-radius:6px;border:1px solid var(--border);"><img src="${window.esc(s.photo)}" style="width:100%;height:100%;object-fit:cover;transform:scale(${s.zoom / 100});" /></div>
               <div style="text-align:center;"><div class="editorial" style="font-size:20px;font-weight:700;">${window.esc(s.name)}</div><div style="font-size:11px;letter-spacing:.18em;color:var(--accent);font-weight:700;text-transform:uppercase;">${months[s.month]} ${s.year}</div></div>
@@ -389,16 +389,16 @@
     const letters = ["L", "O", "V", "E"];
     return `
       ${window.renderPageHero({
-        breadcrumbs: [["Home", "#/"], ["Personalise", "#/customize"], ["LOVE Collage"]],
+        breadcrumbs: [["Home", "#/"], ["Personalise", "#/pages/customize"], ["LOVE Collage"]],
         eyebrow: "4-Photo Mask Collage",
         title: "LOVE 4-Photo Collage Frame Customizer",
         subtitle: "Upload 4 favourite photos inside L · O · V · E letter frames with couple names & quote.",
-        actionsHtml: `<a href="#/customize/crossword" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">Family Crossword</a><a href="#/customize/birthday-calendar" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">Birthday Calendar</a>`,
+        actionsHtml: `<a href="#/pages/crossword" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">Family Crossword</a><a href="#/pages/birthday-calendar" class="btn-glass" style="padding:9px 20px;font-size:12.5px;">Birthday Calendar</a>`,
         compact: true,
       })}
       <div class="container section">
         <div class="pdp-grid">
-          <div style="background:#f0eae1;border-radius:24px;padding:28px;display:flex;justify-content:center;">
+          <div style="background:#f0eae1;border-radius:24px;padding:20px;display:flex;justify-content:center;">
             <div style="width:100%;max-width:380px;aspect-ratio:2/3;background:#fffdf9;border:14px solid #1f1d1b;border-radius:8px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 ${letters.map((l, i) => `<div style="position:relative;aspect-ratio:1/1;border-radius:14px;overflow:hidden;"><img src="${window.esc(s.photos[i])}" style="width:100%;height:100%;object-fit:cover;" /><div style="position:absolute;inset:0;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;color:#fff;font-size:52px;font-weight:700;" class="editorial">${l}</div></div>`).join("")}
@@ -438,7 +438,7 @@
       <div class="card" style="margin-bottom:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <div><p class="eyebrow" style="margin-bottom:2px;">Personalization Production Queue</p><h3>Custom Framed Order Artwork Queue (${jobs.length})</h3></div>
-          <a href="#/customize" class="btn-primary" style="padding:8px 16px;font-size:12px;">Open Live Customizers ↗</a>
+          <a href="#/pages/customize" class="btn-primary" style="padding:8px 16px;font-size:12px;">Open Live Customizers ↗</a>
         </div>
         <table class="data-table"><thead><tr><th>Job / Order</th><th>Custom Product</th><th>Customer</th><th>Stage</th></tr></thead><tbody>
           ${jobs.map((j) => `<tr><td><strong>${window.esc(j.id)}</strong><div style="font-size:11px;color:#797068;">${window.esc(j.orderNumber)}</div></td><td>${window.esc(j.template)} (${window.esc(j.size)})</td><td>${window.esc(j.customer)}</td><td><select class="select" style="padding:4px 8px;font-size:11.5px;" onchange="updateGhJobStatus('${window.esc(j.id)}',this.value)">${stages.map((st) => `<option value="${st}" ${j.status === st ? "selected" : ""}>${st}</option>`).join("")}</select></td></tr>`).join("")}
